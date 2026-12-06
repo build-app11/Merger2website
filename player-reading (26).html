@@ -268,6 +268,18 @@ body.tray #ctl{display:none}
 /* ---- latihan: isi kosong (dropdown & seret) ---- */
 .rotabs{overflow-x:auto;scrollbar-width:none}.rotabs::-webkit-scrollbar{display:none}
 .rotab{flex:1 0 auto;white-space:nowrap}
+/* ---- latihan: menulis ---- */
+.wrl{font:700 .76rem var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.wrt{display:block;width:100%;min-height:5.4rem;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;background:var(--field);color:var(--fg);box-shadow:3px 3px 0 var(--shadow);font:500 1.06rem/1.55 var(--font-ui);resize:vertical}
+.wrt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrt:disabled{opacity:.85}
+.wrbtns{display:flex;flex-wrap:wrap;gap:8px}
+.wrh{margin:0;font:600 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:var(--muted);overflow-wrap:anywhere}
+.wra{padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);font:500 1.02rem/1.75 var(--font-ui);overflow-wrap:anywhere}
+.wrw{display:inline-block;padding:0 6px;margin:1px 3px 1px 0;border-radius:8px;font-weight:600}
+.wrw.ok{background:color-mix(in srgb,var(--ui) 16%,transparent);color:var(--ui)}
+.wrw.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);text-decoration:line-through}
+.wrm{background:var(--accent);color:#14162B;border-radius:6px;padding:0 4px;font-weight:700}
 .fbq{max-width:42rem;margin:0 auto;display:grid;gap:14px}
 .fbtx{padding:14px 16px;border:2px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;background:var(--field);font:500 1.08rem/2.5 var(--font-ui)}
 .fbp{margin:0 0 .7em;overflow-wrap:anywhere}.fbp:last-child{margin:0}
@@ -339,6 +351,24 @@ body.tray #ctl{display:none}
   .mcex{max-height:38dvh}
   .mpn{max-height:94dvh;max-width:40rem}
 }
+
+/* ---- menu pengaturan: tab Pengaturan / Practice ---- */
+.sptabs{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:12px;background:var(--line)}
+.sptab{flex:1;border:0;border-radius:9px;padding:9px 6px;font:700 .88rem var(--font-ui);background:transparent;color:var(--muted);cursor:pointer}
+.sptab[aria-selected="true"]{background:var(--field);color:var(--fg);box-shadow:inset 0 -3px 0 var(--accent)}
+.sptab:focus-visible,.spc:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#spSet{display:flex;flex-direction:column;gap:2px}
+#spPrac{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px}
+#spPrac[hidden],#spSet[hidden]{display:none}
+.spl{font:700 .85rem var(--font-ui)}
+.spcs{display:flex;flex-direction:column;gap:8px}
+.spc{width:100%;text-align:left;border:2px solid var(--ink);border-radius:14px;background:var(--field);color:var(--fg);padding:10px 12px;font:700 .9rem var(--font-ui);cursor:pointer}
+.spc small{display:block;margin-top:2px;font-weight:500}
+.spc[aria-pressed="true"]{background:var(--accent);color:#14162B;box-shadow:3px 3px 0 var(--shadow)}
+.spc[aria-pressed="true"] small{color:#14162B}
+.spc:disabled{opacity:.4;cursor:default}
+#spNote{font-size:.78rem;color:var(--muted)}
+.rotabs{display:none}  /* pilihan jenis practice sekarang dari tab Practice di menu */
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
 <link rel="canonical" href="https://learningfun.zone.id/player-reading.html">
@@ -362,8 +392,9 @@ body.tray #ctl{display:none}
   <select id="part" aria-label="Bagian"></select>
   <button class="rb" id="bSet" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="setp" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.6 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   <div id="setp" hidden role="dialog" aria-label="Pengaturan">
+    <div class="sptabs" role="tablist" aria-label="Menu"><button class="sptab" role="tab" data-sp="set" aria-selected="true" type="button">Pengaturan</button><button class="sptab" role="tab" data-sp="prac" aria-selected="false" type="button">Practice</button></div>
+    <div id="spSet">
     <button class="row" id="bAnn" type="button"><i aria-hidden="true">✎</i><b>Coret &amp; Catatan</b><span aria-hidden="true">›</span></button>
-    <button class="row" id="bRo" type="button" aria-haspopup="dialog"><i aria-hidden="true">🎯</i><b>Practice</b><span aria-hidden="true">›</span></button>
     <hr>
     <button class="row" id="dl" type="button"><i aria-hidden="true">📥</i><b>Unduh transkrip</b></button>
     <button class="row" id="fixIn" type="button"><i aria-hidden="true">📤</i><b>Impor koreksi</b></button>
@@ -399,6 +430,19 @@ body.tray #ctl{display:none}
     </details>
     <div id="srv"></div>
     <div id="pmsg" role="status"></div>
+    </div>
+    <div id="spPrac" hidden>
+      <div class="spl">Jenis practice</div>
+      <div class="spcs" id="spCs" role="group" aria-label="Jenis practice">
+        <button class="spc" type="button" data-t="ro" aria-pressed="false">🧩 Susun paragraf<small>Urutkan paragraf sesuai bacaan</small></button>
+        <button class="spc" type="button" data-t="mc" aria-pressed="false">✅ Pilihan ganda<small>Pilih kalimat yang ada di bacaan</small></button>
+        <button class="spc" type="button" data-t="dd" aria-pressed="false">🔽 Isi kosong: dropdown<small>Pilih kata yang tepat</small></button>
+        <button class="spc" type="button" data-t="dn" aria-pressed="false">🧲 Isi kosong: seret<small>Seret kata dari bank kata</small></button>
+        <button class="spc" type="button" data-t="wr" aria-pressed="false">✍️ Menulis<small>Tulis kalimat dari terjemahannya</small></button>
+      </div>
+      <div id="spNote"></div>
+      <button class="pill main" id="spGo" type="button">Mulai practice</button>
+    </div>
   </div>
 </header>
 <nav id="chbar" aria-label="Bab buku" hidden></nav>
@@ -449,7 +493,7 @@ body.tray #ctl{display:none}
 
 <div class="ro" id="rotray" hidden role="dialog" aria-modal="true" aria-label="Practice">
   <div class="roh"><button class="rb" id="roX" type="button" aria-label="Tutup latihan">✕</button><div class="rot"><b>Practice</b><span id="roSub"></span></div></div>
-  <div class="rotabs" role="tablist" aria-label="Jenis latihan"><button class="rotab" id="tabRo" role="tab" data-t="ro" type="button">🧩 Susun paragraf</button><button class="rotab" id="tabMc" role="tab" data-t="mc" type="button">✅ Pilihan ganda</button><button class="rotab" id="tabDd" role="tab" data-t="dd" type="button">🔽 Isi kosong: dropdown</button><button class="rotab" id="tabDn" role="tab" data-t="dn" type="button">🧲 Isi kosong: seret</button></div>
+  <div class="rotabs" role="tablist" aria-label="Jenis latihan"><button class="rotab" id="tabRo" role="tab" data-t="ro" type="button">🧩 Susun paragraf</button><button class="rotab" id="tabMc" role="tab" data-t="mc" type="button">✅ Pilihan ganda</button><button class="rotab" id="tabDd" role="tab" data-t="dd" type="button">🔽 Isi kosong: dropdown</button><button class="rotab" id="tabDn" role="tab" data-t="dn" type="button">🧲 Isi kosong: seret</button><button class="rotab" id="tabWr" role="tab" data-t="wr" type="button">✍️ Menulis</button></div>
   <div class="rom" id="roMain">
     <p class="rotip">Urutkan paragraf di bawah ini sesuai urutan di bacaan. Tekan dan seret ikon titik-titik di sisi kanan kartu ke posisi yang tepat, lalu tekan Cek urutan.</p>
     <ol class="rol" id="roList" aria-label="Paragraf yang perlu diurutkan"></ol>
@@ -474,6 +518,14 @@ body.tray #ctl{display:none}
   <div class="rof" id="fbFoot" hidden>
     <div class="r"><label>Jumlah kata kosong <select class="sel" id="fbN" aria-label="Jumlah kata kosong"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></label></div>
     <div class="r"><button class="pill main" id="fbCheck" type="button">Cek jawaban</button><button class="pill" id="fbShow" type="button" hidden>Lihat jawaban benar</button><button class="pill" id="fbNew" type="button">Soal baru</button></div>
+  </div>
+  <div class="rom" id="wrMain" hidden>
+    <p class="rotip" id="wrTip"></p>
+    <div class="mcq wrq" id="wrBox" aria-live="polite"></div>
+  </div>
+  <div class="rof" id="wrFoot" hidden>
+    <div class="r"><label>Jumlah kalimat <select class="sel" id="wrN" aria-label="Jumlah kalimat"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select></label></div>
+    <div class="r"><button class="pill" id="wrNew" type="button">Soal baru</button></div>
   </div>
 </div>
 
@@ -2130,6 +2182,7 @@ function roMove(pos,d){                              // cadangan lewat keyboard 
 }
 const RO_STEP=(()=>{try{return new URLSearchParams(location.search).get('step')==='practice'&&new URLSearchParams(location.search).get('from')==='path'}catch(e){return false}})();
 function roRecord(){
+  if(RO_STEP&&PQ.tab&&PQ.tab!=='wr')lsSet('lf:rd:pcyc',PQ.tab);   // giliran berikutnya: jenis sesudah ini
   try{const sl=D&&D.slug;if(!sl)return;const p=JSON.parse(localStorage.getItem('lf:path'))||{};if(!p.steps||typeof p.steps!=='object')p.steps={};
     const s=p.steps[sl]=p.steps[sl]||{};if(!s.practice){s.practice=Date.now();localStorage.setItem('lf:path',JSON.stringify(p));localStorage.setItem('lf:path:pending','null')}}catch(e){}
 }
@@ -2214,7 +2267,7 @@ function mcShow(){
   b.appendChild(mk('div','mcp',null)).append(mk('span',null,'Soal '+(PQ.i+1)+' dari '+n),mk('span',null,'Skor '+PQ.score));
   b.appendChild(mk('p','mcqt',q.q));
   if(q.quote)b.appendChild(mk('p','mcqq',q.quote));
-  if(q.excerpt){const ex=mk('div','mcex');ex.setAttribute('role','region');ex.setAttribute('aria-label','Kutipan bacaan');q.excerpt.forEach(t=>ex.appendChild(mk('p',null,t)));b.appendChild(ex)}
+  if(q.excerpt){const ex=mk('div','mcex');ex.setAttribute('role','region');ex.setAttribute('aria-label','Kutipan bacaan');ex.appendChild(mk('p',null,q.excerpt.map(t=>t.trim()).join(' ')));b.appendChild(ex)}   // paragraf disambung jadi satu blok, tanpa enter
   const ol=mk('div','mcol');ol.setAttribute('role','group');ol.setAttribute('aria-label','Pilihan jawaban');
   q.options.forEach((t,k)=>{
     const bt=mk('button','mco');bt.type='button';bt.append(mk('span','ron',String.fromCharCode(65+k)),mk('span',null,t));
@@ -2238,48 +2291,33 @@ function mcAnswer(k){
    Kutipan 1-2 paragraf dari bacaan; beberapa kata isi (huruf kecil, ≥5 huruf) dikosongkan.
    Pengecoh diambil dari kata lain di bacaan yang panjangnya mirip. */
 const FB={mode:'dd',S:{dd:null,dn:null},start:-1,menu:null};
-/* ---- jenis kata & pengecoh bertata bahasa ----
-   Kata kosong dipilih dari berbagai jenis (kata sambung, to be/have/do, pronoun, kata depan, kata kerja, kata sifat,
-   kata keterangan, kata benda). Pengecoh dibuat sejenis: kata sambung diganti kata sambung lain, to be diganti to be/have/do/modal lain,
-   kata kerja diganti bentuk lain (dasar, -s/-es, -ed, -ing), dst. Jenis kata kerja ditebak dari kata sebelumnya (to, modal, be, have). */
-const FBG={
-  conn:'although however therefore moreover whereas while because since but yet furthermore nevertheless instead consequently specifically otherwise thus hence besides meanwhile similarly likewise additionally nonetheless though unless until whether'.split(' '),
-  aux:'is are was were be been being am has have had do does did will would can could should may might must shall'.split(' '),
-  pron:'he she they we you them him her their his its our your these those this that which who whom whose'.split(' '),
-  prep:'at in on for with by from into over under between among during through about against within without across toward upon'.split(' ')
-};
+/* ---- jenis kata & pengecoh (v2) ----
+   Aturan: (1) pengecoh selalu sejenis dengan kata yang benar (kata kerja↔kata kerja, kata ganti↔kata ganti, dst.);
+   (2) pengecoh tidak boleh ikut benar: bentuk kata kerja dan to be/have/do dicek terhadap konteks (to/modal → bentuk dasar;
+   has/have/had → participle; be → -ing/participle; subjek tunggal → is/has/-s; dst.), bentuk yang ikut benar dibuang;
+   (3) kata sambung & kata depan memakai pengecoh dari kelompok makna yang jelas berlawanan. */
+const FBS=s=>new Set(s.split(' '));
 const FBK={conn:'kata sambung',aux:'to be / have / do',pron:'kata ganti',prep:'kata depan',verb:'kata kerja',adv:'kata keterangan',adj:'kata sifat',noun:'kata benda'};
 const FBFN=['conn','aux','pron','prep'];
-const FB_PRE=new Set(['to','can','could','will','would','should','may','might','must','shall','do','does','did','be','been','being','is','are','was','were','am','has','have','had']);
-const fbGroupOf=w=>{for(const k of FBFN)if(FBG[k].includes(w))return k;return ''};
-const FB_CLS={verb:/(ing|ed)$/,adv:/ly$/,adj:/(ive|ous|ful|less|able|ible|al|ic|ary|ent|ant)$/,noun:/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist|er|or|s)$/};
-function fbKind(w,prev){
-  const g=fbGroupOf(w);if(g)return g;
-  if(FB_PRE.has(prev)&&w.length>=4&&(prev==='to'||FBG.aux.includes(prev)&&/(ing|ed)$/.test(w)||/^(can|could|will|would|should|may|might|must|shall|do|does|did)$/.test(prev)))return'verb';
-  if(w.length<5)return'';
-  if(/ly$/.test(w)&&w.length>=6)return'adv';
-  if(/(ing|ed)$/.test(w))return'verb';
-  if(FB_CLS.adj.test(w)&&w.length>=6)return'adj';
-  return'noun';
-}
-const fbNeedE=b=>/[cvz]$/.test(b)||/([aeiou]|[lr])g$/.test(b)&&b.length>=4||/^[aeiou][sz]$/.test(b)||(/[^aeiou][aeiou][^aeiouwxy]$/.test(b)&&b.length<=4&&!/(en|er|el|on|ow|it|et|ot|at|an|in|id|ad|ap|ip|op|up)$/.test(b));
-function fbBase(w){   // tebakan bentuk dasar kata kerja dari bentuk -s/-es/-ed/-ing
-  if(/(ied|ies)$/.test(w))return w.slice(0,-3)+'y';
-  let b;
-  if(/ing$/.test(w))b=w.slice(0,-3);
-  else if(/ed$/.test(w))b=w.slice(0,-2);
-  else if(/(sses|shes|ches|xes|zes)$/.test(w))return w.slice(0,-2);
-  else if(/[^su]s$/.test(w))return w.slice(0,-1);
-  else return w;
-  if(/([^aeiou])\1$/.test(b)&&!/(ss|ll|ff|zz)$/.test(b))return b.slice(0,-1);
-  return fbNeedE(b)?b+'e':b;
-}
-function fbVerbForms(b){
-  const dbl=/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b)&&b.length<=3&&!/e$/.test(b)?b+b.slice(-1):b;
+/* tabel kata kerja tak beraturan: dasar / lampau / participle */
+const FB_IRR=('arise arose arisen,awake awoke awoken,bear bore borne,beat beat beaten,become became become,begin began begun,bend bent bent,bind bound bound,bite bit bitten,blow blew blown,break broke broken,bring brought brought,build built built,buy bought bought,catch caught caught,choose chose chosen,come came come,cost cost cost,cut cut cut,deal dealt dealt,dig dug dug,draw drew drawn,drink drank drunk,drive drove driven,eat ate eaten,fall fell fallen,feed fed fed,feel felt felt,fight fought fought,find found found,flee fled fled,fly flew flown,forbid forbade forbidden,forget forgot forgotten,forgive forgave forgiven,freeze froze frozen,get got got,give gave given,go went gone,grow grew grown,hang hung hung,hear heard heard,hide hid hidden,hit hit hit,hold held held,hurt hurt hurt,keep kept kept,know knew known,lay laid laid,lead led led,leave left left,lend lent lent,let let let,lose lost lost,make made made,mean meant meant,meet met met,pay paid paid,put put put,quit quit quit,read read read,ride rode ridden,ring rang rung,rise rose risen,run ran run,say said said,see saw seen,seek sought sought,sell sold sold,send sent sent,set set set,shake shook shaken,shine shone shone,shoot shot shot,show showed shown,shut shut shut,sing sang sung,sink sank sunk,sit sat sat,sleep slept slept,speak spoke spoken,spend spent spent,spread spread spread,stand stood stood,steal stole stolen,stick stuck stuck,strike struck struck,swear swore sworn,sweep swept swept,swim swam swum,swing swung swung,take took taken,teach taught taught,tear tore torn,tell told told,think thought thought,throw threw thrown,understand understood understood,wake woke woken,wear wore worn,win won won,withdraw withdrew withdrawn,write wrote written').split(',').map(x=>x.split(' '));
+const FB_REG='accept add agree allow appear apply argue ask attack avoid believe belong call carry cause change check claim clean close collect compare complete consider contain continue control cover create decide define deliver depend describe design destroy develop discuss divide earn enjoy enter establish examine exist expect explain express extend fail fill finish follow gain happen help hope identify imagine improve include increase indicate influence involve join jump kill learn like limit listen live look love manage mark matter measure mention move need notice obtain occur offer open order pass perform pick plan play point prepare present prevent produce promise protect prove provide pull push raise reach realize receive record reduce refer reflect refuse regard relate release remain remember remove repeat replace report represent require respond result return reveal save search seem serve share shift sign solve start state stay stop study suffer suggest supply support suppose surprise survive talk tend test thank touch train travel treat trust try turn use view visit vote wait walk want warn wash watch wish wonder work worry'.split(' ');
+const FB_DBL=FBS('begin forget forbid swim shut quit stop plan drop refer prefer occur admit permit commit submit control regret equip');
+function fbVerbForms(b){   // [dasar, -s, -ed, -ing]
+  const dbl=((/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(b)&&b.length<=3&&!/e$/.test(b))||FB_DBL.has(b))?b+b.slice(-1):b;
   const s3=/(s|x|z|ch|sh)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';
   const ed=/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':dbl+'ed';
   const ing=/ee$/.test(b)||!/e$/.test(b)?dbl+'ing':b.slice(0,-1)+'ing';
   return[b,s3,ed,ing];
+}
+let FBV=null;
+function fbVerbs(){   // peta bentuk kata → [{l:lemma,f:b|s|p|pp|g}]
+  if(FBV)return FBV;
+  const m=new Map(),lem=new Map(),put=(w,l,f)=>{if(!m.has(w))m.set(w,[]);m.get(w).push({l,f})};
+  FB_IRR.forEach(([b,p,pp])=>{const f=fbVerbForms(b);lem.set(b,{b,s:f[1],p,pp,g:f[3]})});
+  FB_REG.forEach(b=>{const f=fbVerbForms(b);lem.set(b,{b,s:f[1],p:f[2],pp:f[2],g:f[3]})});
+  lem.forEach((F,l)=>{put(F.b,l,'b');put(F.s,l,'s');put(F.p,l,'p');put(F.pp,l,'pp');put(F.g,l,'g')});
+  return FBV={m,lem};
 }
 function fbNounForms(w){
   if(/ies$/.test(w))return[w.slice(0,-3)+'y'];
@@ -2288,20 +2326,137 @@ function fbNounForms(w){
   if(/[^aeiou]y$/.test(w))return[w.slice(0,-1)+'ies'];
   return[/(s|x|ch|sh)$/.test(w)?w+'es':w+'s'];
 }
-function fbDis(ans,prev,kind,used,pool,k){
-  const lw=ans.toLowerCase(),out=[];
+const FB_MOD=FBS('can could will would should may might must shall'),FB_BE=FBS('am is are was were'),FB_BE2=FBS('am is are was were be been being'),FB_HV=FBS('has have had'),FB_DO=FBS('do does did');
+const FB_AUX='is are was were be been being am has have had do does did will would can could should may might must shall'.split(' ');
+const FB_ADVW=FBS('also always never often just still even only already usually really rarely sometimes then now not');
+const FB_PG=FBS('by of for in on about without after before through from at with into');
+const FB_SGD=FBS('a an this each every another one'),FB_PLD=FBS('these those many several few both various numerous two three four five six seven eight nine ten');
+const FB_DET=new Set([...FB_SGD,...FB_PLD,...'the his her their its our my your some any no most'.split(' ')]);
+const FB_NOTPL=FBS('news series species means physics economics politics mathematics business always perhaps');
+const FB_SKIP=FBS('first second third other another same best most least latter former next last several various numerous every either neither enough about above across after again against along among around because before behind below beneath beside between beyond during except inside outside since through under until within without');
+const FB_FAKELY=FBS('family supply apply reply rely assembly butterfly early only daily likely friendly lonely lovely holy ugly silly italy july');
+const FB_ADJL=FBS('large small major minor common different important single whole final recent public private national local global simple complex strong weak rapid slow modern ancient popular famous basic general special certain possible clear serious difficult necessary available');
+const FB_ADVF='quickly slowly rarely recently carefully directly mostly nearly gradually usually clearly easily finally highly deeply closely'.split(' ');
+const FB_NOUNF='problem system country student company history teacher river window mountain market garden village'.split(' ');
+const fbIsAdj=w=>FB_ADJL.has(w)||(w.length>=6&&/(ive|ous|ful|less|able|ible)$/.test(w));
+const fbPlural=w=>/s$/.test(w)&&!/(ss|us|is|ics)$/.test(w)&&!FB_NOTPL.has(w);
+/* kata sambung: kelompok makna & kelompok yang berlawanan */
+const FB_CG={contrast:'although though whereas while but however nevertheless nonetheless'.split(' '),result:'therefore thus hence consequently'.split(' '),cause:'because since'.split(' '),add:'moreover furthermore additionally likewise similarly'.split(' '),cond:['unless'],time:'meanwhile until'.split(' '),alt:'otherwise instead'.split(' ')};
+const FB_CAMB={while:['time'],since:['time']};   // kata bermakna ganda: dianggap masuk dua kelompok
+const FB_OPP={contrast:['result','cause'],result:['contrast','cond'],cause:['contrast','result'],add:['contrast','cond','alt'],cond:['cause','result','add'],time:['cause','contrast','cond'],alt:['add','cause']};
+const FB_ADVL=FBS('however nevertheless nonetheless therefore thus hence consequently moreover furthermore additionally likewise similarly meanwhile otherwise instead');
+const FB_CONN=new Set(Object.values(FB_CG).flat());
+const fbCG=w=>{const g=Object.keys(FB_CG).filter(k=>FB_CG[k].includes(w));if(FB_CAMB[w])g.push(...FB_CAMB[w]);return g};
+function fbConnDis(lw){
+  const ga=fbCG(lw);let al=ga.map(g=>FB_OPP[g]).reduce((a,b)=>a.filter(x=>b.includes(x)));
+  if(!al.length)al=[...new Set(ga.flatMap(g=>FB_OPP[g]))];
+  const pr=x=>FB_ADVL.has(x)===FB_ADVL.has(lw)?0:1;   // utamakan yang sama jenis sintaksisnya (however ↔ therefore)
+  const cand=shuf([...FB_CONN].filter(x=>x!==lw&&fbCG(x).every(g=>al.includes(g)))).sort((a,b)=>pr(a)-pr(b));
+  const by={},out=[];cand.forEach(x=>{const g=fbCG(x)[0];(by[g]=by[g]||[]).push(x)});
+  for(let r=0;;r++){let any=0;for(const g in by)if(by[g][r]){out.push(by[g][r]);any=1}if(!any)break}
+  return out;
+}
+/* kata depan: hanya yang punya lawan makna jelas */
+const FB_PA={with:['without','against'],without:['with','against'],for:['against','without'],against:['for','with'],over:['under','below','beneath'],under:['over','above','beyond'],above:['below','under','beneath'],below:['above','over','beyond'],before:['after','during'],after:['before','during'],from:['toward','into','beyond'],into:['from','outside','beyond'],toward:['from','against','beyond'],within:['without','outside','beyond'],beyond:['within','inside','below'],inside:['outside','beyond','without'],outside:['inside','within','beneath']};
+/* kata ganti: subjek / objek / milik; pengecoh dari kasus lain (pasti salah di posisinya) */
+const FB_PS=FBS('he she they we'),FB_PO=FBS('him them us me'),FB_PP=FBS('his their our your its my');
+const fbPron=w=>FB_PS.has(w)||FB_PO.has(w)||FB_PP.has(w)||w==='her';
+const fbPronDis=w=>FB_PS.has(w)?[...FB_PO,...FB_PP,'her']:[...FB_PS];
+/* konteks kata: kata sebelum (melewati adverb/not) dan sesudah */
+function fbCtx(ps,k){
+  const ws=[];let i=k;
+  while(ws.length<5&&i-2>=1&&/^\s+$/.test(ps[i-1])){ws.push(ps[i-2].toLowerCase().replace(/’/g,"'"));i-=2}
+  const ef=[];ws.forEach(t=>{if(FB_ADVW.has(t)||/ly$/.test(t))return;if(/n't$/.test(t)){const b=t.slice(0,-3);t={wo:'will',ca:'can',sha:'shall'}[b]||b}else if(t==='cannot')t='can';ef.push(t)});
+  let nx='';i=k;
+  while(i+2<ps.length&&/^\s+$/.test(ps[i+1])){const t=ps[i+2].toLowerCase();i+=2;if(FB_ADVW.has(t)||/ly$/.test(t))continue;nx=t;break}
+  return{e:ef[0]||'',e2:ef[1]||'',nx};
+}
+function fbNum(c){   // jumlah subjek: sg / pl / one (I) / unk
+  const e=c.e;
+  if(!e||FB_MOD.has(e)||FB_BE2.has(e)||FB_HV.has(e)||FB_DO.has(e)||e==='to')return'unk';
+  if(/^(he|she|it)$/.test(e))return'sg';if(/^(they|we|you)$/.test(e))return'pl';if(e==='i')return'one';
+  if(!/^\p{L}+$/u.test(e)||FB_PG.has(e)||FB_CONN.has(e))return'unk';
+  if(FB_SGD.has(c.e2)&&!fbPlural(e))return'sg';
+  if(e.length>=4&&fbPlural(e)&&!FB_DET.has(e))return'pl';
+  return'unk';
+}
+const fbAgr=(a,n)=>n==='sg'?!/^(are|were|have|do|am)$/.test(a):n==='pl'?!/^(is|was|has|does|am)$/.test(a):n==='one'?!/^(is|has|does|are|were)$/.test(a):true;
+function fbNT(t){   // jenis kata sesudah to be/have/do: ing / pp / base / been / be / being
+  if(!t)return'';if(t==='been'||t==='be'||t==='being')return t;if(t==='have')return'base';
+  const an=fbVerbs().m.get(t);if(!an)return'';const f=new Set(an.map(a=>a.f));
+  if(f.has('s')||(f.has('b')&&f.has('pp')))return'';   // ambigu (kata benda, set/put/cut/read/run…): soal dilewati
+  return f.has('g')?'ing':f.has('pp')?'pp':f.has('b')?'base':'';
+}
+function fbAuxOK(a,nt,c){   // apakah `a` benar secara tata bahasa di posisi ini?
+  const e=c.e;if(!e)return false;
+  if(e==='to'||FB_MOD.has(e))return nt==='ing'?a==='be':nt==='pp'?(a==='be'||a==='have'):nt==='been'?a==='have':false;
+  if(FB_HV.has(e))return a==='been'&&(nt==='ing'||nt==='pp');
+  if(FB_BE.has(e))return a==='being'&&nt==='pp';
+  if(FB_DO.has(e))return false;
+  const B=/^(am|is|are|was|were)$/,H=/^(has|have|had)$/,D=/^(do|does|did)$/;
+  const s=nt==='ing'||nt==='being'?B.test(a):nt==='pp'?(B.test(a)||H.test(a)):nt==='been'?H.test(a):nt==='base'?(FB_MOD.has(a)||D.test(a)):nt==='be'?FB_MOD.has(a):false;
+  return s&&fbAgr(a,fbNum(c));
+}
+function fbVerb(lw,c){   // slot kata kerja pasti, atau null
+  const V=fbVerbs(),an=V.m.get(lw),e=c.e,n=fbNum(c),pro=/^(he|she|it|they|we|you|i|who|which)$/.test(e),rel=e==='who'||e==='which';
+  let sl=null;
+  if(e==='to'||FB_MOD.has(e)||FB_DO.has(e))sl='base';else if(FB_HV.has(e))sl='pp';else if(FB_BE2.has(e))sl='ingpp';else if(FB_PG.has(e))sl='ger';else if(pro||n!=='unk')sl='fin';
+  if(!sl)return null;
+  const nsub=sl==='fin'&&!pro;
+  const okf=F=>({base:[F.b],pp:[F.pp],ingpp:[F.g,F.pp],ger:[F.g],fin:rel?[F.b,F.s,F.p]:n==='sg'?[F.s,F.p]:[F.b,F.p]})[sl];
+  const wrongOf=F=>{let all=[F.b,F.s,F.p,F.pp,F.g].filter((x,i,a)=>a.indexOf(x)===i);if(nsub)all=n==='sg'?[F.b]:[F.s];const ok=okf(F);return all.filter(x=>!ok.includes(x))};
+  for(const a of an){const F=V.lem.get(a.l);if(okf(F).includes(lw))return{F,wrongOf}}
+  return null;
+}
+function fbAnalyze(lw,ps,k){   // → {kind,…} atau null bila ambigu
+  const c=fbCtx(ps,k);
+  if(FB_CONN.has(lw))return{kind:'conn'};
+  if(FB_PA[lw])return{kind:'prep'};
+  if(fbPron(lw))return{kind:'pron'};
+  if(FB_AUX.includes(lw)){const nt=fbNT(c.nx);return nt&&fbAuxOK(lw,nt,c)?{kind:'aux',c,nt}:null}
+  if(lw.length<3)return null;
+  if(fbVerbs().m.has(lw)){const v=lw.length>=4||/^(run|get|see|say|put|set|let|cut|hit|win|dig|sit|buy|pay|fly|try|use)$/.test(lw)?fbVerb(lw,c):null;return v?{kind:'verb',v}:null}   // kata kerja hanya bila bentuknya pasti dari konteks
+  if(lw.length<5||FB_SKIP.has(lw)||FB_DET.has(lw))return null;
+  if(/ly$/.test(lw)){return lw.length>=6&&!FB_FAKELY.has(lw)?{kind:'adv'}:null}
+  if(/(ing|ed)$/.test(lw))return null;
+  if(fbIsAdj(lw))return{kind:'adj'};
+  if(FB_DET.has(c.e)||(fbIsAdj(c.e)&&FB_DET.has(c.e2)))return{kind:'noun',c};
+  return null;
+}
+let fbNE=null;
+function fbNounEv(){   // kata yang di bacaan muncul tepat setelah kata penentu (a, the, his, …): bukti kuat kata benda
+  if(fbNE&&fbNE.d===D)return fbNE.s;
+  const s=new Set(),re=/\b(?:the|a|an|this|these|those|his|her|their|its|our|my|your|some|many|each|every|another)\s+(\p{L}{4,15})\b/giu;
+  D.paras.forEach(p=>{if(!p.heading)for(const m of p.text.matchAll(re))s.add(m[1].toLowerCase())});
+  fbNE={d:D,s};return s;
+}
+function fbDis(c,used,pool,k){
+  const lw=c.lw,out=[],kd=c.kind,V=fbVerbs();
   const add=x=>{x=String(x||'').toLowerCase();if(x.length>1&&x!==lw&&!used.has(x)&&!out.includes(x)&&/^\p{L}+$/u.test(x))out.push(x)};
-  const fix=x=>ans[0]!==ans[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x;
-  if(FBG[kind]){shuf(FBG[kind]).forEach(add)}
-  else{
-    if(kind==='verb')shuf(fbVerbForms(fbBase(lw))).forEach(add);
-    else if(kind==='adv'){const adj=/(ably|ibly)$/.test(lw)?lw.slice(0,-1)+'e':/ily$/.test(lw)?lw.slice(0,-3)+'y':lw.slice(0,-2);if(adj.length>=4)add(adj)}
-    else if(kind==='adj'){if(!/ly$/.test(lw))add(lw+'ly')}
-    else if(/s$/.test(lw)||/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist)$/.test(lw))fbNounForms(lw).forEach(add);
-    const re=FB_CLS[kind];
-    if(re)shuf(pool.filter(x=>re.test(x)&&(kind==='verb'||kind==='noun'||x.length>=6))).forEach(add);
+  const fix=x=>c.w!==lw?x[0].toUpperCase()+x.slice(1):x;
+  if(kd==='conn')fbConnDis(lw).forEach(add);
+  else if(kd==='prep')shuf(FB_PA[lw]).forEach(add);
+  else if(kd==='pron')shuf(fbPronDis(lw)).forEach(add);
+  else if(kd==='aux')shuf(FB_AUX.filter(a=>!fbAuxOK(a,c.x.nt,c.x.c))).forEach(add);
+  else if(kd==='verb'){
+    const v=c.x.v;
+    shuf(v.wrongOf(v.F)).forEach(add);   // bentuk lain dari kata kerja yang sama, hanya yang pasti salah di konteks ini
+    if(out.length<k){   // kata kerja lain (dari bacaan dulu) dalam bentuk yang salah di konteks ini
+      const fromText=shuf([...new Set(pool.map(x=>(V.m.get(x)||[{}])[0].l).filter(Boolean))]),rest=shuf([...V.lem.keys()]);
+      for(const l of [...fromText,...rest]){if(out.length>=k)break;if(l===v.F.b)continue;const w=v.wrongOf(V.lem.get(l));if(w.length)add(pickOne(w))}
+    }
   }
-  if(out.length<k)shuf(pool.filter(x=>Math.abs(x.length-lw.length)<=3&&!mcLike(x,lw)&&(FBG[kind]||!fbGroupOf(x)))).forEach(add);
+  else if(kd==='adv'){shuf(pool.filter(x=>/ly$/.test(x)&&x.length>=6&&!FB_FAKELY.has(x)&&!mcLike(x,lw))).forEach(add);shuf(FB_ADVF).forEach(add)}
+  else if(kd==='adj'){shuf(pool.filter(x=>fbIsAdj(x)&&!V.m.has(x)&&!/ly$/.test(x)&&!mcLike(x,lw))).forEach(add);shuf([...FB_ADJL]).forEach(add)}
+  else{   // noun
+    const e=c.x.c.e,pl=fbPlural(lw);
+    if((FB_SGD.has(e)&&!pl)||(FB_PLD.has(e)&&pl))fbNounForms(lw).forEach(add);   // tunggal/jamak lain hanya bila kata penentu mengunci jumlahnya
+    const okN=x=>fbPlural(x)===pl&&(e!=='a'||!/^[aeiou]/.test(x))&&(e!=='an'||/^[aeiou]/.test(x));
+    const nounish=x=>x.length>=4&&!V.m.has(x)&&!FB_SKIP.has(x)&&!FB_DET.has(x)&&!FB_CONN.has(x)&&!FB_PA[x]&&!fbPron(x)&&!FB_AUX.includes(x)&&!/(ing|ed|ly)$/.test(x)&&!fbIsAdj(x);
+    const ev=fbNounEv();
+    shuf(pool.filter(x=>ev.has(x)&&nounish(x)&&okN(x)&&!mcLike(x,lw))).forEach(add);
+    shuf(FB_NOUNF.map(x=>pl?fbNounForms(x)[0]:x)).filter(okN).forEach(add);
+  }
   return out.slice(0,k).map(fix);
 }
 function fbBuild(n,first){
@@ -2316,8 +2471,8 @@ function fbBuild(n,first){
   raw.forEach((ps,p)=>{for(let k=1;k<ps.length;k+=2){
     const w=ps[k];if(/['’-]/.test(w))continue;
     const lw=w.toLowerCase(),prev=k>=3?ps[k-2].toLowerCase():'',lead=k===1||/[.!?]["')\]”’]*\s*$/.test(ps[k-1]);
-    if(w!==lw&&!(lead&&FBG.conn.includes(lw)&&w===lw[0].toUpperCase()+lw.slice(1)))continue;   // huruf besar hanya untuk kata sambung di awal kalimat
-    const kind=fbKind(lw,prev);if(kind)cands.push({p,k,w,lw,kind,prev});
+    if(w!==lw&&!(lead&&FB_CONN.has(lw)&&w===lw[0].toUpperCase()+lw.slice(1)))continue;   // huruf besar hanya untuk kata sambung di awal kalimat
+    const x=fbAnalyze(lw,ps,k);if(x)cands.push({p,k,w,lw,kind:x.kind,x});
   }});
   if(cands.length<3)return null;
   n=Math.min(n,cands.length);
@@ -2338,10 +2493,10 @@ function fbBuild(n,first){
   pick.sort((a,b)=>a.p-b.p||a.k-b.k);
   if(pick.length<3)return null;
   const pool=mcWords(),used=new Set(pick.map(c=>c.lw));
-  const blanks=pick.map((c,i)=>({id:i,ans:c.w,kind:c.kind,opts:shuf([c.w,...fbDis(c.w,c.prev,c.kind,used,pool,3)])}));
+  const blanks=pick.map((c,i)=>({id:i,ans:c.w,kind:c.kind,opts:shuf([c.w,...fbDis(c,used,pool,3)])}));
   if(blanks.some(b=>b.opts.length<2))return null;
   const extra=[];
-  shuf(pick).forEach(c=>{if(extra.length<2){const ex=new Set([...used,...extra.map(x=>x.toLowerCase())]),d=fbDis(c.w,c.prev,c.kind,ex,pool,1)[0];if(d)extra.push(d)}});
+  shuf(pick).forEach(c=>{if(extra.length<2){const ex=new Set([...used,...extra.map(x=>x.toLowerCase())]),d=fbDis(c,ex,pool,1)[0];if(d)extra.push(d)}});
   const bank=shuf([...pick.map(c=>c.w),...extra]).map((w,c)=>({c,w}));
   const paras=raw.map((ps,p)=>ps.map((t,k)=>{const b=pick.findIndex(c=>c.p===p&&c.k===k);return b>=0?{b}:{t}}));
   FB.start=s;
@@ -2458,7 +2613,7 @@ function fbDraw(){
 }
 function fbOpen(t){
   FB.mode=t;
-  $('fbTip').textContent=t==='dd'?'Ketuk bagian kosong, lalu pilih kata yang paling tepat dari daftar. Kata aslinya diambil dari bacaan; pilihan lain adalah pengecoh sejenis (bentuk kata kerja lain, kata sambung lain, to be/have, dst).':'Ketuk kotak kosong lalu ketuk kata di bank kata, atau seret kata ke kotaknya. Ada kata pengecoh sejenis yang tidak dipakai. Ketuk kotak yang sudah terisi untuk mengosongkannya.';
+  $('fbTip').textContent=t==='dd'?'Ketuk bagian kosong, lalu pilih kata yang paling tepat dari daftar. Kata aslinya diambil dari bacaan; pilihan lain adalah pengecoh sejenis yang pasti salah di kalimat itu (bentuk kata kerja yang tidak cocok, to be/have/do yang tidak cocok, kata sambung atau kata depan yang maknanya berlawanan, dst).':'Ketuk kotak kosong lalu ketuk kata di bank kata, atau seret kata ke kotaknya. Ada kata pengecoh sejenis yang tidak dipakai (salah secara tata bahasa atau maknanya berlawanan). Ketuk kotak yang sudah terisi untuk mengosongkannya.';
   $('fbN').value=String(pref.fbN||5);
   const S=FB.S[t];if(!S||S.d!==D)FB.S[t]=fbBuild(pref.fbN||5,true);
   $('roSub').textContent=FB.S[t]?FB.S[t].sub:'Isi kosong';
@@ -2475,15 +2630,120 @@ function fbShow(){
   S.blanks.forEach(b=>{if(FB.mode==='dd')S.vals[b.id]=b.ans;else{const x=S.bank.find(y=>y.w===b.ans);if(x)S.put[b.id]=x.c}});
   S.checked=true;S.shown=true;fbDraw();
 }
+/* ---------- Practice: menulis (terjemahan -> bahasa teks, mis. Indonesia -> Inggris) ----------
+   Soal = terjemahan satu kalimat; pengguna mengetik kalimat aslinya. Huruf besar/kecil dan tanda baca tidak dinilai.
+   Dibandingkan per kata (LCS): Tepat = semua kata sama; Hampir = >=80% kata cocok. Terjemahan yang belum ada
+   diterjemahkan otomatis (mtBatch) lalu disimpan, sama seperti tombol Terjemahkan di Pengaturan. */
+const WR={d:null,tl:'',items:[],i:0,pts:0,state:'idle',tok:0,msg:''};
+const wrLang=c=>{const b=baseOf(c),x=LANGS.find(l=>baseOf(l[0])===b);return x?x[1]:c};
+const wrW=t=>{const o=[],re=/[\p{L}\p{N}]+(?:['’‘`´][\p{L}\p{N}]+)*/gu;let m;while((m=re.exec(t)))o.push({t:m[0],i:m.index,k:m[0].toLowerCase().replace(/[’‘`´]/g,"'")});return o};
+const wrUsable=()=>D?SENTS.filter(x=>!x.heading&&x.words>=4&&x.words<=30):[];
+const wrCan=()=>!!D&&wrUsable().length>=3&&baseOf(pref.tl)!==baseOf(sl());
+function wrDiff(a,b){   // a = jawaban benar, b = jawaban pengguna
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i].k===b[j].k?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ma=Array(n).fill(false),mb=Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i].k===b[j].k){ma[i]=mb[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return{ma,mb,m:L[0][0]};
+}
+function wrPick(n,first){
+  const u=wrUsable();n=Math.min(n,u.length);if(n<1)return[];
+  if(first){let s=u.findIndex(x=>x.i>=cur);if(s<0)s=u.length-n;s=Math.max(0,Math.min(s,u.length-n));return u.slice(s,s+n)}   // soal pertama: dari kalimat yang sedang dibaca
+  const ix=u.map((_,k)=>k);for(let k=ix.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}
+  return ix.slice(0,n).sort((a,b)=>a-b).map(k=>u[k]);
+}
+async function wrStart(first){
+  const my=++WR.tok,d=D;
+  WR.d=D;WR.tl=pref.tl;WR.i=0;WR.pts=0;WR.items=[];WR.state='load';WR.msg='Menyiapkan soal…';
+  $('wrN').value=String(pref.wrN||5);wrDraw();
+  const pick=wrPick(pref.wrN||5,first),need=pick.filter(x=>!x.tr);
+  if(need.length){
+    WR.msg='Menerjemahkan '+need.length+' kalimat…';wrDraw();
+    try{await LF.ready;const out=await mtBatch(need.map(x=>x.text),pref.tl);need.forEach((x,k)=>{if(out&&out[k])setTr(x.i,out[k])});saveTr()}catch(e){}
+    if(my!==WR.tok||d!==D)return;
+  }
+  WR.items=pick.filter(x=>x.tr).map(x=>({s:x,res:null,ans:'',hint:false}));
+  WR.state=WR.items.length?'ask':'fail';wrDraw();
+}
+function wrPts(){return(Math.round(WR.pts*4)/4).toString().replace(/\.0+$/,'')}
+function wrDraw(){
+  const b=$('wrBox');b.textContent='';
+  $('roSub').textContent='Menulis · '+(D&&D.title||'');
+  if(WR.state==='load'){b.appendChild(mk('div','rofb',WR.msg||'Menyiapkan soal…'));return}
+  if(WR.state==='fail'){
+    const f=mk('div','rofb bad','Terjemahan belum tersedia (layanan terjemahan tidak terjangkau atau dibatasi). Coba lagi, atau tekan ▶ di Pengaturan › Terjemahan lebih dulu.');
+    const bt=mk('button','pill','Coba lagi');bt.type='button';bt.onclick=()=>wrStart(false);f.appendChild(bt);b.appendChild(f);return}
+  const n=WR.items.length;if(!n)return;
+  if(WR.i>=n){
+    const pass=WR.pts>=n*.6,f=mk('div','rofb mcfb '+(pass?'ok':'bad'));
+    f.appendChild(mk('p','mcsum','Skor '+wrPts()+' dari '+n));
+    f.appendChild(mk('div',null,pass?'Bagus! Tulisanmu sudah sesuai dengan bacaan.':'Coba lagi dengan Soal baru. Perhatikan kata yang ditandai kuning sebagai kata yang terlewat.'));
+    if(pass){roRecord();roFinBtn(f,'Latihan tercatat ✓ Kembali ke path')}else roFinBtn(f);
+    b.appendChild(f);$('roSub').textContent='Menulis · selesai';return;
+  }
+  const it=WR.items[WR.i],s=it.s;
+  b.appendChild(mk('div','mcp',null)).append(mk('span',null,'Kalimat '+(WR.i+1)+' dari '+n),mk('span',null,'Skor '+wrPts()));
+  b.appendChild(mk('div','wrl','Terjemahan · '+wrLang(pref.tl)));
+  b.appendChild(mk('p','mcqq',s.tr));
+  b.appendChild(mk('label','wrl','Tulis dalam '+wrLang(sl())));
+  const ta=mk('textarea','wrt');ta.id='wrIn';ta.rows=3;ta.value=it.ans;ta.lang=baseOf(sl());
+  ta.setAttribute('autocomplete','off');ta.setAttribute('autocapitalize','off');ta.setAttribute('autocorrect','off');ta.spellcheck=false;ta.enterKeyHint='done';
+  ta.placeholder='Ketik kalimatnya di sini…';ta.disabled=!!it.res;b.lastChild.htmlFor='wrIn';b.appendChild(ta);
+  if(it.hint){const w=wrW(s.text);b.appendChild(mk('p','wrh',w.map(x=>x.t[0]+'_'.repeat(Math.max(0,x.t.length-1))).join(' ')))}
+  if(!it.res){
+    const bar=mk('div','wrbtns');
+    const ck=mk('button','pill main','Cek jawaban'),ht=mk('button','pill','💡 Petunjuk'),sk=mk('button','pill','Lihat jawaban');
+    [ck,ht,sk].forEach(x=>x.type='button');
+    ck.onclick=wrCheck;ht.onclick=()=>{it.ans=ta.value;it.hint=true;wrDraw();$('wrIn').focus({preventScroll:true})};sk.onclick=()=>wrCheck(true);
+    ht.disabled=it.hint;bar.append(ck,ht,sk);b.appendChild(bar);
+    ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();wrCheck()}};
+    return;
+  }
+  const R=it.res,f=mk('div','rofb mcfb '+(R.kind==='ok'?'ok':R.kind==='near'?'':'bad'));f.setAttribute('role','status');
+  f.appendChild(mk('div',null,R.kind==='ok'?'✓ Tepat!'+(it.hint?' (dengan petunjuk, nilai setengah)':''):R.kind==='near'?'Hampir benar ('+Math.round(R.sim*100)+'% kata cocok). Cek kata yang ditandai.':R.kind==='skip'?'Ini jawaban yang benar.':'✗ Belum tepat. Bandingkan dengan jawaban yang benar di bawah.'));
+  b.appendChild(f);
+  if(R.kind!=='skip'){
+    b.appendChild(mk('div','wrl','Jawabanmu'));
+    const mine=mk('div','wra');R.B.forEach((x,k)=>mine.appendChild(mk('span','wrw '+(R.d.mb[k]?'ok':'bad'),x.t)));b.appendChild(mine);
+  }
+  b.appendChild(mk('div','wrl','Jawaban yang benar'));
+  const ans=mk('div','wra'),A=R.A;let p=0;
+  A.forEach((x,k)=>{if(x.i>p)ans.appendChild(document.createTextNode(s.text.slice(p,x.i)));ans.appendChild(R.kind!=='ok'&&!R.d.ma[k]?mk('span','wrm',x.t):document.createTextNode(x.t));p=x.i+x.t.length});
+  if(p<s.text.length)ans.appendChild(document.createTextNode(s.text.slice(p)));
+  b.appendChild(ans);
+  const acts=mk('div','wrbtns');
+  const lb=mk('button','pill','📖 Lihat di bacaan');lb.type='button';lb.onclick=()=>{const i=s.i;roClose();go(i);requestAnimationFrame(()=>{const e=SENTS[i]&&SENTS[i].el;if(e&&e.isConnected)e.scrollIntoView({block:'center'})})};
+  const nx=mk('button','pill main',WR.i+1>=n?'Lihat skor':'Kalimat berikutnya →');nx.type='button';nx.id='wrNext';nx.onclick=()=>{WR.i++;wrDraw();const t=$('wrIn');if(t)t.focus({preventScroll:true});$('wrMain').scrollTop=0};
+  acts.append(nx,lb);b.appendChild(acts);nx.focus({preventScroll:true});acts.scrollIntoView({block:'nearest'});   // jawaban benar + tombol lanjut langsung terlihat
+}
+function wrCheck(skip){
+  const it=WR.items[WR.i];if(!it||it.res)return;
+  const ta=$('wrIn'),v=ta?ta.value.trim():'';
+  const A=wrW(it.s.text);
+  if(skip===true){it.res={kind:'skip',sim:0,A,B:[],d:{ma:A.map(()=>false),mb:[],m:0}};wrDraw();return}
+  if(!v){if(ta)ta.focus();return}
+  it.ans=v;const B=wrW(v),d=wrDiff(A,B),sim=d.m/Math.max(1,A.length,B.length);
+  const kind=(d.m===A.length&&A.length===B.length)?'ok':sim>=.8?'near':'bad';
+  it.res={kind,sim,A,B,d};WR.pts+=kind==='ok'?(it.hint?.5:1):kind==='near'?(it.hint?.25:.5):0;
+  wrDraw();
+}
+function wrOpen(){
+  const lt=wrLang(sl()),lr=wrLang(pref.tl);
+  $('wrTip').textContent='Baca terjemahan ('+lr+') di bawah, lalu tulis kalimat aslinya dalam '+lt+'. Huruf besar/kecil dan tanda baca tidak dinilai. Tekan Enter untuk mengecek. Terjemahan yang belum ada akan dibuat otomatis.';
+  $('wrN').value=String(pref.wrN||5);
+  if(WR.d!==D||WR.tl!==pref.tl||WR.state==='idle')wrStart(true);else wrDraw();
+}
 function setTab(t){
   PQ.tab=t;pref.pt=t;savePref();closeFbMenu();
-  [['ro','tabRo'],['mc','tabMc'],['dd','tabDd'],['dn','tabDn']].forEach(([k,id])=>$(id).setAttribute('aria-selected',String(k===t)));
+  [['ro','tabRo'],['mc','tabMc'],['dd','tabDd'],['dn','tabDn'],['wr','tabWr']].forEach(([k,id])=>$(id).setAttribute('aria-selected',String(k===t)));
   const fb=t==='dd'||t==='dn';
   $('roMain').hidden=$('roFoot').hidden=t!=='ro';
   $('mcMain').hidden=$('mcFoot').hidden=t!=='mc';
   $('fbMain').hidden=$('fbFoot').hidden=!fb;
+  $('wrMain').hidden=$('wrFoot').hidden=t!=='wr';
   if(t==='mc'){if(PQ.d!==D)mcStart();else mcShow()}
   else if(fb)fbOpen(t);
+  else if(t==='wr')wrOpen();
   else if(RO.sub)$('roSub').textContent=RO.sub;
 }
 function roOpen(tab){
@@ -2491,17 +2751,43 @@ function roOpen(tab){
   const canRo=roUsable().length>=3;
   if(PQ.d!==D){PQ.qs=mcBuild(pref.mcN||5)}
   const canMc=PQ.qs.length>0||mcBuild(1).length>0;
-  const canFb=!!fbBuild(3,true);
-  if(!canRo&&!canMc&&!canFb){say('Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).',true);return}
-  $('tabRo').disabled=!canRo;$('tabMc').disabled=!canMc;$('tabDd').disabled=$('tabDn').disabled=!canFb;
+  const canFb=!!fbBuild(3,true),canWr=wrCan();
+  if(!canRo&&!canMc&&!canFb&&!canWr){say('Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).',true);return}
+  $('tabRo').disabled=!canRo;$('tabMc').disabled=!canMc;$('tabDd').disabled=$('tabDn').disabled=!canFb;$('tabWr').disabled=!canWr;
   stop();if(canRo)roPick(true);
-  const okT={ro:canRo,mc:canMc,dd:canFb,dn:canFb};
+  const okT={ro:canRo,mc:canMc,dd:canFb,dn:canFb,wr:canWr};
   let t=typeof tab==='string'?tab:pref.pt;
-  if(!okT[t])t=['ro','mc','dd'].find(k=>okT[k]);
+  if(RO_STEP&&typeof tab!=='string'){   // dari path: jenis practice bergilir tiap pelajaran (susun → pilihan ganda → isi kosong dropdown → isi kosong seret → ulang)
+    const cyc=['ro','mc','dd','dn'],last=cyc.indexOf(lsGet('lf:rd:pcyc','')),nx=[1,2,3,4].map(d=>cyc[(last+d)%4]).find(k=>okT[k]);
+    if(nx)t=nx;
+  }
+  if(!okT[t])t=['ro','mc','dd','dn','wr'].find(k=>okT[k]);
   $('rotray').hidden=false;setTab(t);$('roX').focus();
 }
 function roClose(){closeFbMenu();$('rotray').hidden=true;$('bSet').focus()}
-$('bRo').onclick=()=>{setPanel(false);roOpen()};$('roX').onclick=roClose;
+$('roX').onclick=roClose;
+/* menu pengaturan: tab Pengaturan / Practice (pilih jenis practice di sini, lalu Mulai) */
+let SPSEL=null;
+function spTab(k){
+  $('spSet').hidden=k!=='set';$('spPrac').hidden=k!=='prac';
+  document.querySelectorAll('.sptab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sp===k)));
+  if(k==='prac')spRefresh();
+}
+function spRefresh(){
+  const av={ro:false,mc:false,dd:false,dn:false,wr:false};
+  if(D){try{av.ro=roUsable().length>=3;av.mc=mcBuild(1).length>0;av.dd=av.dn=!!fbBuild(3,true);av.wr=wrCan()}catch(e){}}
+  const any=av.ro||av.mc||av.dd||av.wr;
+  if(!SPSEL||!av[SPSEL])SPSEL=av[pref.pt]?pref.pt:['ro','mc','dd','dn','wr'].find(k=>av[k])||null;
+  document.querySelectorAll('.spc').forEach(b=>{const k=b.dataset.t;b.disabled=!av[k];b.setAttribute('aria-pressed',String(k===SPSEL))});
+  $('spGo').disabled=!any;
+  $('spNote').textContent=any?'':(D?'Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).':'Buka bacaan dulu untuk memakai Practice.');
+}
+document.querySelectorAll('.sptab').forEach(b=>b.onclick=()=>spTab(b.dataset.sp));
+document.querySelectorAll('.spc').forEach(b=>b.onclick=()=>{if(b.disabled)return;SPSEL=b.dataset.t;spRefresh()});
+$('spGo').onclick=()=>{if(!SPSEL)return;setPanel(false);roOpen(SPSEL)};
+$('tabWr').onclick=()=>setTab('wr');
+$('wrNew').onclick=()=>wrStart(false);
+$('wrN').onchange=e=>{pref.wrN=+e.target.value;savePref();wrStart(false)};
 $('tabRo').onclick=()=>setTab('ro');$('tabMc').onclick=()=>setTab('mc');$('tabDd').onclick=()=>setTab('dd');$('tabDn').onclick=()=>setTab('dn');
 $('fbCheck').onclick=fbCheck;$('fbShow').onclick=fbShow;$('fbNew').onclick=fbNew;
 $('fbN').onchange=e=>{pref.fbN=+e.target.value;savePref();FB.S.dd=FB.S.dn=null;fbOpen(FB.mode)};
