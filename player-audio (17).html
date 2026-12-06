@@ -46,6 +46,7 @@
 .rd.nofu .t rt{display:none}
 .rd.furi:not(.nofu) .rtxt p{line-height:2.2}
 .rd.prac .ro,.rd.prac .t rt{display:none!important}
+.rd.prac .racts{display:none}   /* selama latihan: ikon tulis dan gear disembunyikan */
 .qzb{display:flex;flex-direction:column;align-items:center;gap:18px}
 .qzt{font:600 .85rem/1.4 var(--font-ui);color:var(--accent-text);background:var(--accent-soft);padding:8px 14px;border-radius:12px;text-align:center}
 .qzo{font:700 1.05rem/1.25 var(--font-ui);padding:12px 10px;border:2.5px solid var(--ink);border-radius:12px;background:var(--bar);color:var(--fg);box-shadow:3px 3px 0 var(--shadow);cursor:pointer;overflow-wrap:anywhere}
@@ -275,19 +276,6 @@
 .dqres li{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bar);font-size:.95rem;line-height:1.45}
 .dqres li small{display:block;margin-top:4px;color:var(--muted)}
 .dqk.act{border-style:solid;box-shadow:0 0 0 3px var(--accent)}
-.dqin{display:inline-block;width:6.5em;max-width:100%;min-height:1.55em;line-height:1.3;padding:.05em .3em;margin:0 .15em;vertical-align:middle;border:2.5px dashed var(--ink);border-radius:10px;background:var(--field);color:var(--fg);font:inherit;text-align:center}
-.dqin:focus{outline:none;border-style:solid;box-shadow:0 0 0 3px var(--accent)}
-.dqin.ok{border:2.5px solid var(--ok);background:var(--ok-bg);color:var(--ok)}
-.dqin.bad{border:2.5px solid var(--bad);background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
-.dqw{display:inline-block;padding:.02em .22em;margin:.04em 0;border:2.5px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}
-.dqw:hover:not(:disabled){background:var(--accent-soft)}
-.dqw.pk{border-color:var(--ink);background:var(--accent);color:var(--on)}
-.dqw.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
-.dqw.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
-.dqw.miss{border-style:dashed;border-color:var(--ok);color:var(--ok)}
-.dqw:disabled{cursor:default}
-.dqw:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.dqans{font:700 .6em var(--font-ui);color:var(--ok);margin:0 .2em;white-space:nowrap}
 .dqk{min-width:4.2em}
 .dqfb{max-height:36vh;overflow:auto}
 .dqfb ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:.85rem;line-height:1.45;color:var(--fg)}
@@ -441,7 +429,7 @@
     return parts.map(p=>{if(!RUN_START.test(p))return esc(p);const r=m[n++];return KANJI.test(p)&&r!==p?'<ruby>'+esc(p)+'<rt>'+esc(r)+'</rt></ruby>':esc(p)}).join('');
   }
   function setT(t,i){const w=WORDS[i];if(cfg.hasFu&&w.f)t.innerHTML=rubyHtml(w.w,w.f);else t.textContent=w.w}
-  const QDESC={fib:'Satu kalimat per layar: ketik kata yang hilang. Tombol speaker memutar kalimatnya. Jumlah soal: 3 / 5 / 8.',hiw:'Satu kalimat per layar: ketuk kata yang tidak sama dengan audio. Tombol speaker memutar kalimatnya. Jumlah soal: 3 / 5 / 8.',order:'Susun kata yang diacak menjadi kalimat yang benar: ketuk kata sesuai urutan, ketuk lagi untuk melepas. Tombol speaker memutar kalimatnya.',pick:'Audio memutar dua kalimat. Pilih 2 dari 5 kalimat yang benar-benar ada di audio. Tombol speaker memutar ulang. Jumlah soal: 3 / 5 / 8.'};
+  const QDESC={order:'Susun kata yang diacak menjadi kalimat yang benar: ketuk kata sesuai urutan, ketuk lagi untuk melepas. Tombol speaker memutar kalimatnya.',pick:'Audio memutar dua kalimat. Pilih 2 dari 5 kalimat yang benar-benar ada di audio. Tombol speaker memutar ulang. Jumlah soal: 3 / 5 / 8.'};
   let Z=null;
   const ICON_SET='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.6 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>';
   const ICON_PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>';
@@ -989,7 +977,7 @@
     while(k0<SEG.length-1&&WORDS[SEG[k0].a].h)k0++;
     const k1=pref.pl?Math.min(SEG.length-1,k0+pref.pl-1):SEG.length-1,ia=pref.pl?SEG[k0].a:0,iz=SEG[k1].z;
     if(pref.pm==='dnd'){startDnd(k0,k1);return}
-    if(pref.pm==='order'||pref.pm==='pick'||pref.pm==='fib'||pref.pm==='hiw'){startQuiz(k0,k1);return}
+    if(pref.pm==='order'||pref.pm==='pick'){startQuiz(k0,k1);return}
     const pool=[...new Set(WORDS.filter(w=>!w.h).map(w=>splitP(w.w).c).filter(c=>c.length>=3&&!/[\d']/.test(c)))];
     const cands=[];
     for(let i=ia;i<=iz;i++){const w=WORDS[i];if(w.h)continue;const c=splitP(w.w).c;if(!c)continue;
@@ -1095,6 +1083,8 @@
     void p;
   }
   function exitPrac(){hideDnd();clearPrac();applyPref();paintAll(find(au.currentTime));ui()}
+  /* selama latihan, tombol Kembali = keluar dari latihan dan kembali ke bacaan (bukan meninggalkan halaman) */
+  root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rback');if(b&&P){e.preventDefault();e.stopImmediatePropagation();exitPrac()}},true);
 
   /* ---------- latihan 3: pilih kata (tata bahasa Inggris) ---------- */
   const IRR=[['be','was','been'],['have','had','had'],['do','did','done'],['go','went','gone'],['get','got','got'],['make','made','made'],['take','took','taken'],['see','saw','seen'],['come','came','come'],['know','knew','known'],['give','gave','given'],['find','found','found'],['think','thought','thought'],['tell','told','told'],['become','became','become'],['show','showed','shown'],['leave','left','left'],['feel','felt','felt'],['put','put','put'],['bring','brought','brought'],['begin','began','begun'],['keep','kept','kept'],['hold','held','held'],['write','wrote','written'],['stand','stood','stood'],['hear','heard','heard'],['let','let','let'],['mean','meant','meant'],['set','set','set'],['meet','met','met'],['run','ran','run'],['pay','paid','paid'],['sit','sat','sat'],['speak','spoke','spoken'],['lead','led','led'],['read','read','read'],['grow','grew','grown'],['lose','lost','lost'],['fall','fell','fallen'],['send','sent','sent'],['build','built','built'],['understand','understood','understood'],['draw','drew','drawn'],['break','broke','broken'],['spend','spent','spent'],['cut','cut','cut'],['rise','rose','risen'],['drive','drove','driven'],['buy','bought','bought'],['wear','wore','worn'],['choose','chose','chosen'],['seek','sought','sought'],['throw','threw','thrown'],['catch','caught','caught'],['deal','dealt','dealt'],['win','won','won'],['forget','forgot','forgotten'],['sell','sold','sold'],['teach','taught','taught'],['eat','ate','eaten'],['fly','flew','flown'],['sleep','slept','slept'],['sing','sang','sung'],['swim','swam','swum'],['drink','drank','drunk'],['hide','hid','hidden'],['shake','shook','shaken'],['steal','stole','stolen'],['ride','rode','ridden'],['wake','woke','woken'],['hit','hit','hit'],['hurt','hurt','hurt'],['lend','lent','lent'],['bite','bit','bitten'],['blow','blew','blown'],['feed','fed','fed'],['fight','fought','fought'],['forgive','forgave','forgiven'],['freeze','froze','frozen'],['hang','hung','hung'],['lay','laid','laid'],['quit','quit','quit'],['ring','rang','rung'],['shoot','shot','shot'],['shut','shut','shut'],['sink','sank','sunk'],['slide','slid','slid'],['spread','spread','spread'],['strike','struck','struck'],['swear','swore','sworn'],['tear','tore','torn'],['say','said','said'],['overcome','overcame','overcome'],['bet','bet','bet'],['cost','cost','cost'],['burst','burst','burst']];
@@ -1286,7 +1276,7 @@
     infoEl.hidden=true;
     P={mode:'quiz',ia:SEG[k0].a,iz:SEG[k1].z,startT:0,endT:1e9,items:[],tg:new Map(),picked:new Set()};
     rd.classList.add('prac');applyPref();
-    const mode=pref.pm,n=(mode==='order'?[0,4,6,8]:[0,3,5,8])[pref.pd]||(mode==='order'?6:5);
+    const mode=pref.pm,n=(mode==='pick'?[0,3,5,8]:[0,4,6,8])[pref.pd]||(mode==='pick'?5:6);
     qzEl().hidden=false;
     const my=Z={mode,n,list:[],i:0,total:0,bad:new Set(),score:0,wrong:[],phase:'load',check:null};
     zMsg('Menyiapkan soal…');zProg(0,'');
@@ -1297,15 +1287,11 @@
     if(mode==='order'){
       my.list=buildOrder(k0,k1,n);my.total=my.list.length;
       if(!my.list.length){zMsg('Tidak ada kalimat berisi 4 sampai 14 kata di bagian ini. Coba panjang soal yang lebih besar.');return}
-      showItem();return}
-    if(mode==='fib'||mode==='hiw'){
-      my.list=buildWordQ(k0,k1,n,mode);my.total=my.list.length;my.max=my.list.reduce((a,q)=>a+q.blanks.length,0);
-      if(!my.list.length){zMsg('Teks di bagian ini terlalu pendek untuk dibuat soal. Coba panjang soal yang lebih besar.');return}
       showItem();return}}
   function showItem(){
     Z.phase='ask';Z.check=null;zOk('OK',false);
     cancelGap();au.pause();
-    if(Z.mode==='pick')showPick();else if(Z.mode==='fib')showFib();else if(Z.mode==='hiw')showHiw();else showOrder()}
+    if(Z.mode==='pick')showPick();else showOrder()}
   function showOrder(){
     const my=Z,b=zBody(),q=my.list[my.i],tot=my.total,idx=my.i,full=q.words.join(' ');
     zProg(my.i/tot,(my.i+1)+'/'+tot);
@@ -1329,94 +1315,6 @@
       else{my.wrong.push(full);fb.className='qzfb bad';fb.textContent='✗ Susunan yang benar: '+full}
       zOk(my.i+1>=tot?'Lihat hasil':'Lanjut',true)};
     draw()}
-
-  /* ---------- latihan kata: isi bagian kosong (fib) dan sorot kata salah (hiw), satu kalimat per layar ---------- */
-  function buildWordQ(k0,k1,n,mode){
-    const pool=[...new Set(WORDS.filter(w=>!w.h).map(w=>splitP(w.w).c).filter(c=>c.length>=3&&!/[\d']/.test(c)))];
-    const L=[];
-    for(let k=k0;k<=k1;k++){
-      const g=SEG[k];if(WORDS[g.a].h)continue;
-      const len=g.z-g.a+1;if(len<5||len>22)continue;
-      const cands=[];
-      for(let i=g.a;i<=g.z;i++){
-        const w=WORDS[i];if(w.h)continue;const c=splitP(w.w).c;if(!c)continue;
-        if(mode==='fib'){if(CJK.test(c)||(c.length>=4&&!STOPW.has(c.toLowerCase())))cands.push(i)}
-        else if(!/[\d']/.test(c)&&(CJK.test(c)||c.length>=3))cands.push(i)}
-      const want=Math.min(cands.length,mode==='fib'?(len>=12?3:2):(len>=12?2:1));
-      if(want<1)continue;
-      const blanks=[];
-      pickSpaced(cands,want).forEach(i=>{
-        const p=splitP(WORDS[i].w),b={i,core:p.c,a:p.a,z:p.z};
-        if(mode==='hiw'){const wr=wrongFor(p.c,pool);if(!wr)return;b.wrong=wr}
-        blanks.push(b)});
-      if(blanks.length)L.push({k,blanks});
-    }
-    return shuf(L).slice(0,n).sort((a,b)=>a.k-b.k);
-  }
-  function zHead(q,tip){
-    const b=zBody();zProg(Z.i/Z.total,(Z.i+1)+'/'+Z.total);
-    b.appendChild(mk('div','qzt',tip));
-    const pl=mk('button','dqplay');pl.type='button';pl.setAttribute('aria-label','Putar kalimat');pl.innerHTML=SPK_ICON;pl.addEventListener('click',()=>zPlay(q.k));b.appendChild(pl);
-    return b}
-  function zFeedback(b,ok,txt){const fb=mk('div','qzfb '+(ok?'ok':'bad'),txt);b.appendChild(fb)}
-  function showFib(){
-    const my=Z,q=my.list[my.i],tot=my.total,g=SEG[q.k];
-    const b=zHead(q,'Ketik kata yang hilang. Ketuk tombol speaker untuk mendengar kalimatnya sebagai petunjuk');
-    const s=mk('p','dqs');b.appendChild(s);
-    const bi=new Map(q.blanks.map((x,j)=>[x.i,j])),ins=[];
-    for(let i=g.a;i<=g.z;i++){
-      if(bi.has(i)){
-        const bl=q.blanks[bi.get(i)];if(bl.a)s.append(bl.a);
-        const inp=mk('input','dqin');inp.type='text';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;
-        inp.setAttribute('autocorrect','off');inp.setAttribute('aria-label','Kata kosong '+(ins.length+1));
-        inp.addEventListener('input',()=>{inp.style.width=Math.max(6.5,inp.value.length*.62+2.5)+'em';zOk('Cek',ins.every(x=>x.value.trim()))});
-        inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
-          if(my.phase!=='ask')return;const n=ins[ins.indexOf(inp)+1];if(n)n.focus();else if(ins.every(x=>x.value.trim()))my.check()});
-        ins.push(inp);s.append(inp);if(bl.z)s.append(bl.z);
-      }else s.append(WORDS[i].w);
-      s.append(' ');
-    }
-    zOk('Cek',false);
-    my.check=()=>{
-      my.phase='next';let okN=0;const bad=[];
-      ins.forEach((inp,j)=>{const ok=pn(inp.value)===pn(q.blanks[j].core);inp.disabled=true;inp.classList.add(ok?'ok':'bad');
-        if(ok)okN++;else{bad.push(q.blanks[j].core);inp.after(mk('small','dqans','→ '+q.blanks[j].core))}});
-      my.score+=okN;
-      if(bad.length){my.wrong.push(sentOf(q.blanks[0].i));zFeedback(b,false,'✗ '+okN+' dari '+ins.length+' benar. Jawaban: '+q.blanks.map(x=>x.core).join(', '))}
-      else zFeedback(b,true,'✓ Benar semua!');
-      zOk(my.i+1>=tot?'Lihat hasil':'Lanjut',true)};
-    zPlay(q.k);
-    if(innerWidth>700&&ins[0])ins[0].focus();
-  }
-  function showHiw(){
-    const my=Z,q=my.list[my.i],tot=my.total,g=SEG[q.k];
-    const b=zHead(q,'Ketuk kata yang tidak sama dengan audio. Ketuk tombol speaker untuk mendengar kalimatnya');
-    const cnt=mk('div','qzc','Ketuk '+q.blanks.length+' kata yang salah · dipilih 0');cnt.setAttribute('aria-live','polite');b.appendChild(cnt);
-    const s=mk('p','dqs');s.setAttribute('role','group');s.setAttribute('aria-label','Kalimat: ketuk kata yang salah');b.appendChild(s);
-    const bm=new Map(q.blanks.map(x=>[x.i,x])),btns=[],picked=new Set();
-    const paint=()=>{btns.forEach(x=>{const on=picked.has(x.i);x.el.classList.toggle('pk',on);x.el.setAttribute('aria-pressed',String(on))});
-      cnt.textContent='Ketuk '+q.blanks.length+' kata yang salah · dipilih '+picked.size;zOk('Cek',picked.size>0)};
-    for(let i=g.a;i<=g.z;i++){
-      const p=splitP(WORDS[i].w),bl=bm.get(i);
-      if(!p.c){s.append(WORDS[i].w+' ');continue}
-      if(p.a)s.append(p.a);
-      const el=mk('button','dqw',bl?bl.wrong:p.c);el.type='button';el.setAttribute('aria-pressed','false');
-      el.addEventListener('click',()=>{if(my.phase!=='ask')return;if(picked.has(i))picked.delete(i);else picked.add(i);paint()});
-      btns.push({i,el,bl});s.append(el);if(p.z)s.append(p.z);s.append(' ');
-    }
-    zOk('Cek',false);
-    my.check=()=>{
-      my.phase='next';let okN=0,badN=0,miss=0;
-      btns.forEach(x=>{const pk=picked.has(x.i);x.el.disabled=true;
-        if(pk&&x.bl){okN++;x.el.classList.add('ok')}
-        else if(pk){badN++;x.el.classList.add('bad')}
-        else if(x.bl){miss++;x.el.classList.add('miss');x.el.after(mk('small','dqans','→ '+x.bl.core))}});
-      my.score+=Math.max(0,okN-badN);
-      if(okN===q.blanks.length&&!badN)zFeedback(b,true,'✓ Benar, semua kata salah ketemu!');
-      else{my.wrong.push(sentOf(q.blanks[0].i));zFeedback(b,false,'✗ Benar '+okN+' dari '+q.blanks.length+(badN?' · salah ketuk '+badN:'')+(miss?' · terlewat '+miss:'')+'. Kata aslinya: '+q.blanks.map(x=>x.core).join(', '))}
-      zOk(my.i+1>=tot?'Lihat hasil':'Lanjut',true)};
-    zPlay(q.k);
-  }
   /* ---------- latihan: pilih 2 kalimat yang ada di audio (5 pilihan) ---------- */
   const segText=g=>{const ws=WORDS.slice(g.a,g.z+1).map(w=>w.w);const j=ws.join(' ');return CJK.test(j)?ws.join(''):j};
   const segOk=k=>{const g=SEG[k];if(!g||WORDS[g.a].h)return null;const t=segText(g),n=t.split(/\s+/).length;
