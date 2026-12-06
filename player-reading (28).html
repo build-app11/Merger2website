@@ -268,6 +268,47 @@ body.tray #ctl{display:none}
 /* ---- latihan: isi kosong (dropdown & seret) ---- */
 .rotabs{overflow-x:auto;scrollbar-width:none}.rotabs::-webkit-scrollbar{display:none}
 .rotab{flex:1 0 auto;white-space:nowrap}
+/* ---- latihan: menulis ---- */
+.wrl{font:700 .76rem var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.wrt{display:block;width:100%;min-height:5.4rem;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;background:var(--field);color:var(--fg);box-shadow:3px 3px 0 var(--shadow);font:500 1.06rem/1.55 var(--font-ui);resize:vertical}
+.wrt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrt:disabled{opacity:.85}
+.wrbtns{display:flex;flex-wrap:wrap;gap:8px}
+.wrh{margin:0;font:600 1rem/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:var(--muted);overflow-wrap:anywhere}
+.wra{padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);font:500 1.02rem/1.75 var(--font-ui);overflow-wrap:anywhere}
+.wrw{display:inline-block;padding:0 6px;margin:1px 3px 1px 0;border-radius:8px;font-weight:600}
+.wrw.ok{background:color-mix(in srgb,var(--ui) 16%,transparent);color:var(--ui)}
+.wrw.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);text-decoration:line-through}
+.wrm{background:var(--accent);color:#14162B;border-radius:6px;padding:0 4px;font-weight:700}
+.wrc{display:grid;gap:12px;min-width:0;align-content:start}
+.wrph{display:none}
+.wrc .rofb{margin:0}
+.wrsc{display:flex;align-items:center;gap:10px}
+.wrsc .pill{padding:3px 12px;font-size:.8rem;box-shadow:2px 2px 0 var(--shadow)}
+.rotip.wrtip{padding:4px 10px;background:transparent;color:var(--muted);font:600 .8rem/1.45 var(--font-ui)}
+.wrbtns .pill,.wrsc .pill{white-space:nowrap}
+/* desktop / landscape lebar: kiri = soal & kolom tulis, kanan = hasil */
+@media (min-width:640px) and (orientation:landscape){
+  .wrq{max-width:72rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .wrq>.mcp,.wrq>.rofb{grid-column:1/-1}
+  .rotip.wrtip{max-width:72rem}
+  .wrph{display:grid;place-items:center;min-height:9rem;padding:16px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font:600 .92rem/1.5 var(--font-ui)}
+}
+/* landscape pendek: hemat tinggi */
+@media (orientation:landscape) and (max-height:560px){
+  .rotip.wrtip{display:none}
+  .wrq{gap:8px 20px}.wrc{gap:8px}
+  .wrt{min-height:4rem}
+  .wra{padding:5px 12px;font-size:.95rem;line-height:1.55}.wrw{font-size:.92rem;margin:0 3px 0 0}
+  .wrc .rofb{padding:5px 12px;font-size:.9rem}
+  .wrl{font-size:.7rem}.mcqq{padding:7px 12px;font-size:.95rem}
+  #rotray .rom{padding-top:10px;padding-bottom:12px}
+  .rof{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}
+/* pilihan jumlah di tab Practice (Pengaturan) */
+.spn{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 .85rem var(--font-ui)}
+.spn[hidden]{display:none}
+.spn label{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
 .fbq{max-width:42rem;margin:0 auto;display:grid;gap:14px}
 .fbtx{padding:14px 16px;border:2px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;background:var(--field);font:500 1.08rem/2.5 var(--font-ui)}
 .fbp{margin:0 0 .7em;overflow-wrap:anywhere}.fbp:last-child{margin:0}
@@ -339,6 +380,64 @@ body.tray #ctl{display:none}
   .mcex{max-height:38dvh}
   .mpn{max-height:94dvh;max-width:40rem}
 }
+
+/* ---- menu pengaturan: tab Pengaturan / Practice ---- */
+.sptabs{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:12px;background:var(--line)}
+.sptab{flex:1;border:0;border-radius:9px;padding:9px 6px;font:700 .88rem var(--font-ui);background:transparent;color:var(--muted);cursor:pointer}
+.sptab[aria-selected="true"]{background:var(--field);color:var(--fg);box-shadow:inset 0 -3px 0 var(--accent)}
+.sptab:focus-visible,.spc:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#spSet{display:flex;flex-direction:column;gap:2px}
+#spPrac{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px}
+#spPrac[hidden],#spSet[hidden]{display:none}
+.spl{font:700 .85rem var(--font-ui)}
+.spcs{display:flex;flex-direction:column;gap:8px}
+.spc{width:100%;text-align:left;border:2px solid var(--ink);border-radius:14px;background:var(--field);color:var(--fg);padding:10px 12px;font:700 .9rem var(--font-ui);cursor:pointer}
+.spc small{display:block;margin-top:2px;font-weight:500}
+.spc[aria-pressed="true"]{background:var(--accent);color:#14162B;box-shadow:3px 3px 0 var(--shadow)}
+.spc[aria-pressed="true"] small{color:#14162B}
+.spc:disabled{opacity:.4;cursor:default}
+#spNote{font-size:.78rem;color:var(--muted)}
+.rotabs{display:none}  /* pilihan jenis practice sekarang dari tab Practice di menu */
+/* ===== Practice responsive: semua mode (susun, pilihan ganda, isi kosong); Menulis sudah punya aturan sendiri di atas ===== */
+/* Desktop / tablet lebar, dan landscape HP: tata letak dua kolom */
+@media (min-width:900px) and (min-height:541px), (orientation:landscape) and (max-height:540px) and (min-width:560px){
+  /* pilihan ganda: bacaan di kiri, soal + pilihan di kanan */
+  .mcq:has(>.mcex){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .mcq:has(>.mcex)>.mcp,.mcq:has(>.mcex)>.mcqt,.mcq:has(>.mcex)>.mcqq{grid-column:1/-1}
+  .mcq:has(>.mcex)>.mcex{grid-column:1;grid-row:3/span 2;position:sticky;top:0}
+  .mcq:has(>.mcex)>.mcol{grid-column:2;grid-row:3;grid-template-columns:1fr}
+  .mcq:has(>.mcex)>.rofb{grid-column:2;grid-row:4}
+  /* isi kosong (seret): teks di kiri, bank kata di kanan */
+  .fbq:has(>.fbbank){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .fbq:has(>.fbbank)>.fbtx{grid-column:1;grid-row:1/span 2}
+  .fbq:has(>.fbbank)>.fbbank{grid-column:2;grid-row:1;position:sticky;top:0}
+  .fbq:has(>.fbbank)>.rofb{grid-column:2;grid-row:2}
+}
+/* Desktop / laptop: area practice selebar halaman (sejajar dengan header), footer ringkas satu baris */
+@media (min-width:900px) and (min-height:541px){
+  :root{--pw:calc(100vw - 40px)}
+  .rom{padding:18px max(20px,calc((100% - var(--pw)) / 2)) 20px}
+  .rotip,.rol,.mcq,.fbq,.rofb,.wrq,.rotip.wrtip{max-width:none}
+  .rol{grid-template-columns:1fr 1fr;align-items:start}
+  .rol .rt{font-size:1.08rem}
+  .mcq:has(>.mcex)>.mcex{max-height:calc(100dvh - 300px);min-height:12rem}
+  .fbtx{font-size:1.12rem}
+  .rof{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;padding:8px 20px calc(8px + env(safe-area-inset-bottom))}
+  .rof .r{flex-wrap:nowrap}
+  .rof .pill{padding:7px 16px;font-size:.88rem}
+}
+/* Landscape HP / layar pendek */
+@media (orientation:landscape) and (max-height:540px){
+  .fbq{max-width:60rem;gap:10px}
+  .fbq:has(>.fbbank){max-width:64rem}
+  .fbtx{padding:10px 14px;font-size:1rem;line-height:2.2}
+  .fbbank{padding:8px}.fbbank h3{margin-bottom:6px;font-size:.85rem}
+  .fbcs{gap:8px}.fbc{padding:6px 10px;font-size:.95rem}
+  .roi{padding:8px 10px}
+  .mcqt{font-size:1rem}
+  .mcq:has(>.mcex)>.mcex{max-height:calc(100dvh - 170px);min-height:7rem}
+  .mco{padding:8px 10px}
+}
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
 <link rel="canonical" href="https://learningfun.zone.id/player-reading.html">
@@ -362,8 +461,9 @@ body.tray #ctl{display:none}
   <select id="part" aria-label="Bagian"></select>
   <button class="rb" id="bSet" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="setp" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.6 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   <div id="setp" hidden role="dialog" aria-label="Pengaturan">
+    <div class="sptabs" role="tablist" aria-label="Menu"><button class="sptab" role="tab" data-sp="set" aria-selected="true" type="button">Pengaturan</button><button class="sptab" role="tab" data-sp="prac" aria-selected="false" type="button">Practice</button></div>
+    <div id="spSet">
     <button class="row" id="bAnn" type="button"><i aria-hidden="true">✎</i><b>Coret &amp; Catatan</b><span aria-hidden="true">›</span></button>
-    <button class="row" id="bRo" type="button" aria-haspopup="dialog"><i aria-hidden="true">🎯</i><b>Practice</b><span aria-hidden="true">›</span></button>
     <hr>
     <button class="row" id="dl" type="button"><i aria-hidden="true">📥</i><b>Unduh transkrip</b></button>
     <button class="row" id="fixIn" type="button"><i aria-hidden="true">📤</i><b>Impor koreksi</b></button>
@@ -399,6 +499,23 @@ body.tray #ctl{display:none}
     </details>
     <div id="srv"></div>
     <div id="pmsg" role="status"></div>
+    </div>
+    <div id="spPrac" hidden>
+      <div class="spl">Jenis practice</div>
+      <div class="spcs" id="spCs" role="group" aria-label="Jenis practice">
+        <button class="spc" type="button" data-t="ro" aria-pressed="false">🧩 Susun paragraf<small>Urutkan paragraf sesuai bacaan</small></button>
+        <button class="spc" type="button" data-t="mc" aria-pressed="false">✅ Pilihan ganda<small>Pilih kalimat yang ada di bacaan</small></button>
+        <button class="spc" type="button" data-t="dd" aria-pressed="false">🔽 Isi kosong: dropdown<small>Pilih kata yang tepat</small></button>
+        <button class="spc" type="button" data-t="dn" aria-pressed="false">🧲 Isi kosong: seret<small>Seret kata dari bank kata</small></button>
+        <button class="spc" type="button" data-t="wr" aria-pressed="false">✍️ Menulis<small>Tulis kalimat dari terjemahannya</small></button>
+      </div>
+      <div class="spn" data-g="ro" hidden><label>Jumlah paragraf <select class="sel" id="roN" aria-label="Jumlah paragraf"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div>
+      <div class="spn" data-g="mc" hidden><label>Jumlah soal <select class="sel" id="mcN" aria-label="Jumlah soal"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select></label></div>
+      <div class="spn" data-g="fb" hidden><label>Jumlah kata kosong <select class="sel" id="fbN" aria-label="Jumlah kata kosong"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></label></div>
+      <div class="spn" data-g="wr" hidden><label>Jumlah kalimat <select class="sel" id="wrN" aria-label="Jumlah kalimat"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select></label></div>
+      <div id="spNote"></div>
+      <button class="pill main" id="spGo" type="button">Mulai practice</button>
+    </div>
   </div>
 </header>
 <nav id="chbar" aria-label="Bab buku" hidden></nav>
@@ -449,14 +566,13 @@ body.tray #ctl{display:none}
 
 <div class="ro" id="rotray" hidden role="dialog" aria-modal="true" aria-label="Practice">
   <div class="roh"><button class="rb" id="roX" type="button" aria-label="Tutup latihan">✕</button><div class="rot"><b>Practice</b><span id="roSub"></span></div></div>
-  <div class="rotabs" role="tablist" aria-label="Jenis latihan"><button class="rotab" id="tabRo" role="tab" data-t="ro" type="button">🧩 Susun paragraf</button><button class="rotab" id="tabMc" role="tab" data-t="mc" type="button">✅ Pilihan ganda</button><button class="rotab" id="tabDd" role="tab" data-t="dd" type="button">🔽 Isi kosong: dropdown</button><button class="rotab" id="tabDn" role="tab" data-t="dn" type="button">🧲 Isi kosong: seret</button></div>
+  <div class="rotabs" role="tablist" aria-label="Jenis latihan"><button class="rotab" id="tabRo" role="tab" data-t="ro" type="button">🧩 Susun paragraf</button><button class="rotab" id="tabMc" role="tab" data-t="mc" type="button">✅ Pilihan ganda</button><button class="rotab" id="tabDd" role="tab" data-t="dd" type="button">🔽 Isi kosong: dropdown</button><button class="rotab" id="tabDn" role="tab" data-t="dn" type="button">🧲 Isi kosong: seret</button><button class="rotab" id="tabWr" role="tab" data-t="wr" type="button">✍️ Menulis</button></div>
   <div class="rom" id="roMain">
     <p class="rotip">Urutkan paragraf di bawah ini sesuai urutan di bacaan. Tekan dan seret ikon titik-titik di sisi kanan kartu ke posisi yang tepat, lalu tekan Cek urutan.</p>
     <ol class="rol" id="roList" aria-label="Paragraf yang perlu diurutkan"></ol>
     <div class="rofb" id="roFb" hidden role="status"></div>
   </div>
   <div class="rof" id="roFoot">
-    <div class="r"><label>Jumlah paragraf <select class="sel" id="roN" aria-label="Jumlah paragraf"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div>
     <div class="r"><button class="pill main" id="roCheck" type="button">Cek urutan</button><button class="pill" id="roShow" type="button" hidden>Lihat urutan benar</button><button class="pill" id="roNew" type="button">Soal baru</button></div>
   </div>
   <div class="rom" id="mcMain" hidden>
@@ -464,7 +580,6 @@ body.tray #ctl{display:none}
     <div class="mcq" id="mcBox" aria-live="polite"></div>
   </div>
   <div class="rof" id="mcFoot" hidden>
-    <div class="r"><label>Jumlah soal <select class="sel" id="mcN" aria-label="Jumlah soal"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select></label></div>
     <div class="r"><button class="pill main" id="mcNext" type="button" hidden>Soal berikutnya →</button><button class="pill" id="mcNew" type="button">Soal baru</button></div>
   </div>
   <div class="rom" id="fbMain" hidden>
@@ -472,8 +587,11 @@ body.tray #ctl{display:none}
     <div class="fbq" id="fbBox" aria-live="polite"></div>
   </div>
   <div class="rof" id="fbFoot" hidden>
-    <div class="r"><label>Jumlah kata kosong <select class="sel" id="fbN" aria-label="Jumlah kata kosong"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></label></div>
     <div class="r"><button class="pill main" id="fbCheck" type="button">Cek jawaban</button><button class="pill" id="fbShow" type="button" hidden>Lihat jawaban benar</button><button class="pill" id="fbNew" type="button">Soal baru</button></div>
+  </div>
+  <div class="rom" id="wrMain" hidden>
+    <p class="rotip wrtip" id="wrTip"></p>
+    <div class="mcq wrq" id="wrBox" aria-live="polite"></div>
   </div>
 </div>
 
@@ -2130,6 +2248,7 @@ function roMove(pos,d){                              // cadangan lewat keyboard 
 }
 const RO_STEP=(()=>{try{return new URLSearchParams(location.search).get('step')==='practice'&&new URLSearchParams(location.search).get('from')==='path'}catch(e){return false}})();
 function roRecord(){
+  if(RO_STEP&&PQ.tab&&PQ.tab!=='wr')lsSet('lf:rd:pcyc',PQ.tab);   // giliran berikutnya: jenis sesudah ini
   try{const sl=D&&D.slug;if(!sl)return;const p=JSON.parse(localStorage.getItem('lf:path'))||{};if(!p.steps||typeof p.steps!=='object')p.steps={};
     const s=p.steps[sl]=p.steps[sl]||{};if(!s.practice){s.practice=Date.now();localStorage.setItem('lf:path',JSON.stringify(p));localStorage.setItem('lf:path:pending','null')}}catch(e){}
 }
@@ -2577,15 +2696,129 @@ function fbShow(){
   S.blanks.forEach(b=>{if(FB.mode==='dd')S.vals[b.id]=b.ans;else{const x=S.bank.find(y=>y.w===b.ans);if(x)S.put[b.id]=x.c}});
   S.checked=true;S.shown=true;fbDraw();
 }
+/* ---------- Practice: menulis (terjemahan -> bahasa teks, mis. Indonesia -> Inggris) ----------
+   Soal = terjemahan satu kalimat; pengguna mengetik kalimat aslinya. Huruf besar/kecil dan tanda baca tidak dinilai.
+   Dibandingkan per kata (LCS): Tepat = semua kata sama; Hampir = >=80% kata cocok. Terjemahan yang belum ada
+   diterjemahkan otomatis (mtBatch) lalu disimpan, sama seperti tombol Terjemahkan di Pengaturan. */
+const WR={d:null,tl:'',items:[],i:0,pts:0,state:'idle',tok:0,msg:''};
+const wrLang=c=>{const b=baseOf(c),x=LANGS.find(l=>baseOf(l[0])===b);return x?x[1]:c};
+const wrW=t=>{const o=[],re=/[\p{L}\p{N}]+(?:['’‘`´][\p{L}\p{N}]+)*/gu;let m;while((m=re.exec(t)))o.push({t:m[0],i:m.index,k:m[0].toLowerCase().replace(/[’‘`´]/g,"'")});return o};
+const wrUsable=()=>D?SENTS.filter(x=>!x.heading&&x.words>=4&&x.words<=30):[];
+const wrCan=()=>!!D&&wrUsable().length>=3&&baseOf(pref.tl)!==baseOf(sl());
+function wrDiff(a,b){   // a = jawaban benar, b = jawaban pengguna
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i].k===b[j].k?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ma=Array(n).fill(false),mb=Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i].k===b[j].k){ma[i]=mb[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return{ma,mb,m:L[0][0]};
+}
+function wrPick(n,first){
+  const u=wrUsable();n=Math.min(n,u.length);if(n<1)return[];
+  if(first){let s=u.findIndex(x=>x.i>=cur);if(s<0)s=u.length-n;s=Math.max(0,Math.min(s,u.length-n));return u.slice(s,s+n)}   // soal pertama: dari kalimat yang sedang dibaca
+  const ix=u.map((_,k)=>k);for(let k=ix.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}
+  return ix.slice(0,n).sort((a,b)=>a-b).map(k=>u[k]);
+}
+async function wrStart(first){
+  const my=++WR.tok,d=D;
+  WR.d=D;WR.tl=pref.tl;WR.i=0;WR.pts=0;WR.items=[];WR.state='load';WR.msg='Menyiapkan soal…';
+  $('wrN').value=String(pref.wrN||5);wrDraw();
+  const pick=wrPick(pref.wrN||5,first),need=pick.filter(x=>!x.tr);
+  if(need.length){
+    WR.msg='Menerjemahkan '+need.length+' kalimat…';wrDraw();
+    try{await LF.ready;const out=await mtBatch(need.map(x=>x.text),pref.tl);need.forEach((x,k)=>{if(out&&out[k])setTr(x.i,out[k])});saveTr()}catch(e){}
+    if(my!==WR.tok||d!==D)return;
+  }
+  WR.items=pick.filter(x=>x.tr).map(x=>({s:x,res:null,ans:'',hint:false}));
+  WR.state=WR.items.length?'ask':'fail';wrDraw();
+}
+function wrPts(){return(Math.round(WR.pts*4)/4).toString().replace(/\.0+$/,'')}
+function wrDraw(){
+  const b=$('wrBox');b.textContent='';
+  $('roSub').textContent='Menulis · '+(D&&D.title||'');
+  const nw=()=>{const x=mk('button','pill','↻ Soal baru');x.type='button';x.onclick=()=>wrStart(false);return x};
+  if(WR.state==='load'){b.appendChild(mk('div','rofb',WR.msg||'Menyiapkan soal…'));return}
+  if(WR.state==='fail'){
+    const f=mk('div','rofb bad','Terjemahan belum tersedia (layanan terjemahan tidak terjangkau atau dibatasi). Coba lagi, atau tekan ▶ di Pengaturan › Terjemahan lebih dulu.');
+    const bt=mk('button','pill','Coba lagi');bt.type='button';bt.onclick=()=>wrStart(false);f.appendChild(bt);b.appendChild(f);return}
+  const n=WR.items.length;if(!n)return;
+  if(WR.i>=n){
+    const pass=WR.pts>=n*.6,f=mk('div','rofb mcfb '+(pass?'ok':'bad'));
+    f.appendChild(mk('p','mcsum','Skor '+wrPts()+' dari '+n));
+    f.appendChild(mk('div',null,pass?'Bagus! Tulisanmu sudah sesuai dengan bacaan.':'Coba lagi dengan Soal baru. Perhatikan kata yang ditandai kuning sebagai kata yang terlewat.'));
+    if(pass){roRecord();roFinBtn(f,'Latihan tercatat ✓ Kembali ke path')}else roFinBtn(f);
+    const nb=nw();nb.classList.add('main');f.appendChild(nb);
+    b.appendChild(f);$('roSub').textContent='Menulis · selesai';return;
+  }
+  const it=WR.items[WR.i],s=it.s,L=mk('div','wrc'),R=mk('div','wrc');
+  const top=mk('div','mcp'),sc=mk('span','wrsc');sc.append(document.createTextNode('Skor '+wrPts()),nw());
+  top.append(mk('span',null,'Kalimat '+(WR.i+1)+' dari '+n),sc);
+  /* kiri: soal + kolom tulis */
+  L.appendChild(mk('div','wrl','Terjemahan · '+wrLang(pref.tl)));
+  L.appendChild(mk('p','mcqq',s.tr));
+  const lb=mk('label','wrl','Tulis dalam '+wrLang(sl()));lb.htmlFor='wrIn';L.appendChild(lb);
+  const ta=mk('textarea','wrt');ta.id='wrIn';ta.rows=3;ta.value=it.ans;ta.lang=baseOf(sl());
+  ta.setAttribute('autocomplete','off');ta.setAttribute('autocapitalize','off');ta.setAttribute('autocorrect','off');ta.spellcheck=false;ta.enterKeyHint='done';
+  ta.placeholder='Ketik kalimatnya di sini…';ta.disabled=!!it.res;L.appendChild(ta);
+  if(it.hint){const w=wrW(s.text);L.appendChild(mk('p','wrh',w.map(x=>x.t[0]+'_'.repeat(Math.max(0,x.t.length-1))).join(' ')))}
+  if(!it.res){
+    const bar=mk('div','wrbtns');
+    const ck=mk('button','pill main','Cek jawaban'),ht=mk('button','pill','💡 Petunjuk'),sk=mk('button','pill','Lihat jawaban');
+    [ck,ht,sk].forEach(x=>x.type='button');
+    ck.onclick=wrCheck;ht.onclick=()=>{it.ans=ta.value;it.hint=true;wrDraw();$('wrIn').focus({preventScroll:true})};sk.onclick=()=>wrCheck(true);
+    ht.disabled=it.hint;bar.append(ck,ht,sk);L.appendChild(bar);
+    ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();wrCheck()}};
+    R.appendChild(mk('div','wrph','Hasil pengecekan dan jawaban yang benar muncul di sini.'));
+    b.append(top,L,R);
+    if(!matchMedia('(pointer:coarse)').matches)ta.focus({preventScroll:true});
+    return;
+  }
+  /* kanan: hasil */
+  const RS=it.res,f=mk('div','rofb mcfb '+(RS.kind==='ok'?'ok':RS.kind==='near'?'':'bad'));f.setAttribute('role','status');
+  f.appendChild(mk('div',null,RS.kind==='ok'?'✓ Tepat!'+(it.hint?' (dengan petunjuk, nilai setengah)':''):RS.kind==='near'?'Hampir benar ('+Math.round(RS.sim*100)+'% kata cocok). Cek kata yang ditandai.':RS.kind==='skip'?'Ini jawaban yang benar.':'✗ Belum tepat. Bandingkan dengan jawaban yang benar di bawah.'));
+  R.appendChild(f);
+  if(RS.kind!=='skip'){
+    R.appendChild(mk('div','wrl','Jawabanmu'));
+    const mine=mk('div','wra');RS.B.forEach((x,k)=>mine.appendChild(mk('span','wrw '+(RS.d.mb[k]?'ok':'bad'),x.t)));R.appendChild(mine);
+  }
+  R.appendChild(mk('div','wrl','Jawaban yang benar'));
+  const ans=mk('div','wra'),A=RS.A;let p=0;
+  A.forEach((x,k)=>{if(x.i>p)ans.appendChild(document.createTextNode(s.text.slice(p,x.i)));ans.appendChild(RS.kind!=='ok'&&!RS.d.ma[k]?mk('span','wrm',x.t):document.createTextNode(x.t));p=x.i+x.t.length});
+  if(p<s.text.length)ans.appendChild(document.createTextNode(s.text.slice(p)));
+  R.appendChild(ans);
+  const acts=mk('div','wrbtns');
+  const rd=mk('button','pill','📖 Lihat di bacaan');rd.type='button';rd.onclick=()=>{const i=s.i;roClose();go(i);requestAnimationFrame(()=>{const e=SENTS[i]&&SENTS[i].el;if(e&&e.isConnected)e.scrollIntoView({block:'center'})})};
+  const nx=mk('button','pill main',WR.i+1>=n?'Lihat skor':'Kalimat berikutnya →');nx.type='button';nx.id='wrNext';nx.onclick=()=>{WR.i++;wrDraw();const t=$('wrIn');if(t)t.focus({preventScroll:true});$('wrMain').scrollTop=0};
+  acts.append(nx,rd);R.appendChild(acts);
+  b.append(top,L,R);nx.focus({preventScroll:true});acts.scrollIntoView({block:'nearest'});   // jawaban benar + tombol lanjut langsung terlihat
+}
+function wrCheck(skip){
+  const it=WR.items[WR.i];if(!it||it.res)return;
+  const ta=$('wrIn'),v=ta?ta.value.trim():'';
+  const A=wrW(it.s.text);
+  if(skip===true){it.res={kind:'skip',sim:0,A,B:[],d:{ma:A.map(()=>false),mb:[],m:0}};wrDraw();return}
+  if(!v){if(ta)ta.focus();return}
+  it.ans=v;const B=wrW(v),d=wrDiff(A,B),sim=d.m/Math.max(1,A.length,B.length);
+  const kind=(d.m===A.length&&A.length===B.length)?'ok':sim>=.8?'near':'bad';
+  it.res={kind,sim,A,B,d};WR.pts+=kind==='ok'?(it.hint?.5:1):kind==='near'?(it.hint?.25:.5):0;
+  wrDraw();
+}
+function wrOpen(){
+  const lt=wrLang(sl()),lr=wrLang(pref.tl);
+  $('wrTip').textContent='Baca terjemahan ('+lr+') di bawah, lalu tulis kalimat aslinya dalam '+lt+'. Huruf besar/kecil dan tanda baca tidak dinilai. Tekan Enter untuk mengecek. Terjemahan yang belum ada akan dibuat otomatis.';
+  $('wrN').value=String(pref.wrN||5);
+  if(WR.d!==D||WR.tl!==pref.tl||WR.state==='idle')wrStart(true);else wrDraw();
+}
 function setTab(t){
   PQ.tab=t;pref.pt=t;savePref();closeFbMenu();
-  [['ro','tabRo'],['mc','tabMc'],['dd','tabDd'],['dn','tabDn']].forEach(([k,id])=>$(id).setAttribute('aria-selected',String(k===t)));
+  [['ro','tabRo'],['mc','tabMc'],['dd','tabDd'],['dn','tabDn'],['wr','tabWr']].forEach(([k,id])=>$(id).setAttribute('aria-selected',String(k===t)));
   const fb=t==='dd'||t==='dn';
   $('roMain').hidden=$('roFoot').hidden=t!=='ro';
   $('mcMain').hidden=$('mcFoot').hidden=t!=='mc';
   $('fbMain').hidden=$('fbFoot').hidden=!fb;
+  $('wrMain').hidden=t!=='wr';
   if(t==='mc'){if(PQ.d!==D)mcStart();else mcShow()}
   else if(fb)fbOpen(t);
+  else if(t==='wr')wrOpen();
   else if(RO.sub)$('roSub').textContent=RO.sub;
 }
 function roOpen(tab){
@@ -2593,25 +2826,55 @@ function roOpen(tab){
   const canRo=roUsable().length>=3;
   if(PQ.d!==D){PQ.qs=mcBuild(pref.mcN||5)}
   const canMc=PQ.qs.length>0||mcBuild(1).length>0;
-  const canFb=!!fbBuild(3,true);
-  if(!canRo&&!canMc&&!canFb){say('Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).',true);return}
-  $('tabRo').disabled=!canRo;$('tabMc').disabled=!canMc;$('tabDd').disabled=$('tabDn').disabled=!canFb;
+  const canFb=!!fbBuild(3,true),canWr=wrCan();
+  if(!canRo&&!canMc&&!canFb&&!canWr){say('Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).',true);return}
+  $('tabRo').disabled=!canRo;$('tabMc').disabled=!canMc;$('tabDd').disabled=$('tabDn').disabled=!canFb;$('tabWr').disabled=!canWr;
   stop();if(canRo)roPick(true);
-  const okT={ro:canRo,mc:canMc,dd:canFb,dn:canFb};
+  const okT={ro:canRo,mc:canMc,dd:canFb,dn:canFb,wr:canWr};
   let t=typeof tab==='string'?tab:pref.pt;
-  if(!okT[t])t=['ro','mc','dd'].find(k=>okT[k]);
+  if(RO_STEP&&typeof tab!=='string'){   // dari path: jenis practice bergilir tiap pelajaran (susun → pilihan ganda → isi kosong dropdown → isi kosong seret → ulang)
+    const cyc=['ro','mc','dd','dn'],last=cyc.indexOf(lsGet('lf:rd:pcyc','')),nx=[1,2,3,4].map(d=>cyc[(last+d)%4]).find(k=>okT[k]);
+    if(nx)t=nx;
+  }
+  if(!okT[t])t=['ro','mc','dd','dn','wr'].find(k=>okT[k]);
   $('rotray').hidden=false;setTab(t);$('roX').focus();
 }
 function roClose(){closeFbMenu();$('rotray').hidden=true;$('bSet').focus()}
-$('bRo').onclick=()=>{setPanel(false);roOpen()};$('roX').onclick=roClose;
+$('roX').onclick=roClose;
+/* menu pengaturan: tab Pengaturan / Practice (pilih jenis practice di sini, lalu Mulai) */
+let SPSEL=null;
+function spTab(k){
+  $('spSet').hidden=k!=='set';$('spPrac').hidden=k!=='prac';
+  document.querySelectorAll('.sptab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sp===k)));
+  if(k==='prac')spRefresh();
+}
+function spRefresh(){
+  const av={ro:false,mc:false,dd:false,dn:false,wr:false};
+  if(D){try{av.ro=roUsable().length>=3;av.mc=mcBuild(1).length>0;av.dd=av.dn=!!fbBuild(3,true);av.wr=wrCan()}catch(e){}}
+  const any=av.ro||av.mc||av.dd||av.wr;
+  if(!SPSEL||!av[SPSEL])SPSEL=av[pref.pt]?pref.pt:['ro','mc','dd','dn','wr'].find(k=>av[k])||null;
+  document.querySelectorAll('.spc').forEach(b=>{const k=b.dataset.t;b.disabled=!av[k];b.setAttribute('aria-pressed',String(k===SPSEL))});
+  const g={ro:'ro',mc:'mc',dd:'fb',dn:'fb',wr:'wr'}[SPSEL];
+  document.querySelectorAll('.spn').forEach(x=>x.hidden=x.dataset.g!==g);
+  $('roN').value=String(pref.reN||4);$('mcN').value=String(pref.mcN||5);$('fbN').value=String(pref.fbN||5);$('wrN').value=String(pref.wrN||5);
+  $('spGo').disabled=!any;
+  $('spNote').textContent=any?'':(D?'Bacaan ini terlalu pendek untuk Practice (minimal 3 paragraf atau beberapa kalimat panjang).':'Buka bacaan dulu untuk memakai Practice.');
+}
+document.querySelectorAll('.sptab').forEach(b=>b.onclick=()=>spTab(b.dataset.sp));
+document.querySelectorAll('.spc').forEach(b=>b.onclick=()=>{if(b.disabled)return;SPSEL=b.dataset.t;spRefresh()});
+$('spGo').onclick=()=>{if(!SPSEL)return;setPanel(false);roOpen(SPSEL)};
+$('tabWr').onclick=()=>setTab('wr');
 $('tabRo').onclick=()=>setTab('ro');$('tabMc').onclick=()=>setTab('mc');$('tabDd').onclick=()=>setTab('dd');$('tabDn').onclick=()=>setTab('dn');
 $('fbCheck').onclick=fbCheck;$('fbShow').onclick=fbShow;$('fbNew').onclick=fbNew;
-$('fbN').onchange=e=>{pref.fbN=+e.target.value;savePref();FB.S.dd=FB.S.dn=null;fbOpen(FB.mode)};
+/* jumlah soal dipilih di Pengaturan › Practice; soal dibuat ulang saat Mulai practice */
+const spInval=()=>{PQ.d=null;FB.S.dd=FB.S.dn=null;WR.state='idle';WR.tok++};
+$('fbN').onchange=e=>{pref.fbN=+e.target.value;savePref();spInval()};
+$('wrN').onchange=e=>{pref.wrN=+e.target.value;savePref();spInval()};
 $('mcNext').onclick=()=>{PQ.i++;mcShow()};
 $('mcNew').onclick=mcStart;
-$('mcN').onchange=e=>{pref.mcN=+e.target.value;savePref();mcStart()};
+$('mcN').onchange=e=>{pref.mcN=+e.target.value;savePref();spInval()};
 $('roCheck').onclick=roCheck;$('roShow').onclick=roShow;$('roNew').onclick=()=>roPick(false);
-$('roN').onchange=e=>{pref.reN=+e.target.value;savePref();roPick(false)};
+$('roN').onchange=e=>{pref.reN=+e.target.value;savePref()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rotray').hidden)roClose()});
 window.addEventListener('pagehide',()=>{if(synth)synth.cancel()});
 </script>
