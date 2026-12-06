@@ -140,19 +140,20 @@ header{grid-area:head;display:flex;align-items:center;justify-content:space-betw
   .lf-back{width:44px;height:44px}
 }
 
-/* landscape LEGA (tinggi >= 600px): dua kolom di atas (video + kontrol | daftar);
-   saran kata (satu baris, bisa digeser ke samping) dan kolom pencarian membentang di bawah, dari video sampai daftar */
+/* landscape LEGA (tinggi >= 600px): kiri = video, kontrol, saran kata (satu baris, bisa digeser; hanya selebar video),
+   kanan = daftar. Kolom pencarian membentang di bawah, dari video sampai daftar */
 @media(orientation:landscape) and (min-width:700px) and (min-height:600px){
-  #app{grid-template-columns:minmax(0,5fr) minmax(0,4fr);grid-template-rows:auto auto minmax(0,1fr) auto;
-    grid-template-areas:"head head" "player list" "ctrl list" "bar bar";column-gap:var(--gut);
+  #app{grid-template-columns:minmax(0,5fr) minmax(0,4fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"head head" "player list" "ctrl list" "chips list" "box box";column-gap:var(--gut);
     --ph:max(150px,calc(var(--H) - 275px));
     --pw:min(100% - var(--gut),calc(var(--ph)*16/9))}
   .player,.ctrl{justify-self:start;margin-left:var(--gut)}
   .player{margin-top:6px}
   .ctrl{padding-top:14px;align-self:start}
-  #app .bar{align-self:end;padding:4px var(--gut) calc(var(--gut) + env(safe-area-inset-bottom,0px))}
-  #app .chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding:2px 24px 8px 2px;
+  #app .bar{display:contents}
+  #app .chips{grid-area:chips;align-self:start;min-width:0;margin:8px 0 0 var(--gut);flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding:2px 24px 8px 2px;
     -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  #app .box{grid-area:box;margin:4px var(--gut) calc(var(--gut) + env(safe-area-inset-bottom,0px))}
   .list{margin:6px var(--gut) 6px 0}
 }
 
