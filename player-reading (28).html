@@ -2214,7 +2214,7 @@ function mcShow(){
   b.appendChild(mk('div','mcp',null)).append(mk('span',null,'Soal '+(PQ.i+1)+' dari '+n),mk('span',null,'Skor '+PQ.score));
   b.appendChild(mk('p','mcqt',q.q));
   if(q.quote)b.appendChild(mk('p','mcqq',q.quote));
-  if(q.excerpt){const ex=mk('div','mcex');ex.setAttribute('role','region');ex.setAttribute('aria-label','Kutipan bacaan');ex.appendChild(mk('p',null,q.excerpt.map(t=>t.trim()).join(' ')));   // semua paragraf disambung jadi satu blok: titik langsung nyambung ke kalimat berikutnya, tanpa enterb.appendChild(ex)}
+  if(q.excerpt){const ex=mk('div','mcex');ex.setAttribute('role','region');ex.setAttribute('aria-label','Kutipan bacaan');ex.appendChild(mk('p',null,q.excerpt.map(t=>t.trim()).join(' ')));b.appendChild(ex)}   // paragraf disambung jadi satu blok, tanpa enter
   const ol=mk('div','mcol');ol.setAttribute('role','group');ol.setAttribute('aria-label','Pilihan jawaban');
   q.options.forEach((t,k)=>{
     const bt=mk('button','mco');bt.type='button';bt.append(mk('span','ron',String.fromCharCode(65+k)),mk('span',null,t));
