@@ -49,8 +49,9 @@ Alternatif lewat terminal: `npm run build:lang` (atau biarkan GitHub Action `bui
 | Halaman | Fungsi | Memakai server untuk |
 |---|---|---|
 | `reading-generator.html` | Ambil teks bacaan dari teks biasa, file (PDF/EPUB/DOCX/TXT/MD/HTML), scan kamera (OCR di browser), web link, berita (RSS), dan podcast (RSS) lalu unduh JSON bertipe `read` | `/api/file`, `/api/extract`, `/api/news/*`, `/api/podcast/*` (Whisper di server) |
-| `player-reading.html` | Pembaca: sorotan kalimat/kata, suara, terjemahan, romanisasi, IPA, popup arti | `/api/tts/engine` (Supertonic, Piper, Pocket), `/api/tts` (Google), `/api/phon`, `/api/translate`, `/api/word` |
-| `index.html`, `index-builder.html`, `path.html`, `player-audio.html`, `player-video.html`, generator lain | Seperti sebelumnya. Pelajaran bertipe `read` tampil sebagai kartu "Read" dan dibuka di `player-reading.html` | tidak |
+| `player-reading.html` | Pembaca: sorotan kalimat/kata, suara, terjemahan, romanisasi, IPA, popup arti, latih ucapan kata dan teks highlight (pronunciada) | `/api/tts/engine` (Supertonic, Piper, Pocket), `/api/tts` (Google), `/api/phon`, `/api/translate`, `/api/word`; skor ucapan lewat server pronunciada terpisah |
+| `player-audio.html` | Pemutar audio dengan transkrip, popup arti, highlight ke deck, dan latih ucapan kata dan teks highlight (pronunciada) | skor ucapan lewat server pronunciada terpisah |
+| `index.html`, `index-builder.html`, `path.html`, `player-video.html`, generator lain | Seperti sebelumnya. Pelajaran bertipe `read` tampil sebagai kartu "Read" dan dibuka di `player-reading.html` | tidak |
 
 ## Server tersambung atau tidak
 
@@ -92,6 +93,54 @@ Di `player-video.html`, buka **Practice → Tersimpan**, lalu tekan tombol **★
 ## Kosakata otomatis di Player Reading (dikenal / belum dikenal / dipelajari)
 
 `player-reading.html` menandai setiap kata di bacaan: **pink = belum dikenal**, **hijau = sedang dipelajari**, tanpa warna = dikenal. Di atas teks ada statistik seluruh bab (Dikenal, Belum (%), Belajar, Total) dan jumlah kata yang sudah kamu kenal di bahasa itu. Ketuk kata, lalu di popup arti pilih **Sudah tahu** atau **Sedang belajar** (ketuk lagi untuk membatalkan). **Anggap bagian ini dikenal** menandai semua kata pink di bagian yang sedang tampil sebagai dikenal. **Daftar belajar** menampilkan kata hijau dan 40 kata belum dikenal tersering; kata yang dicentang disimpan sebagai kartu (kata, arti otomatis, kalimat contoh) ke deck pilihan di Kosa Kata. Status disimpan per bahasa di `localStorage` (`lf:vocab:<bahasa>`), jadi berlaku di semua bacaan bahasa yang sama. Fitur ini bawaannya nonaktif; aktifkan di Pengaturan, grup "Kosakata otomatis". Selama aktif, tombol putar TTS dimatikan (pelafalan satu kata di popup tetap bisa).
+
+## Latih ucapan (pronunciada) di Player Reading dan Player Audio
+
+`player-reading.html` dan `player-audio.html` memakai fitur latih ucapan yang sama dengan `player-video.html`: rekaman dinilai oleh server **pronunciada** (terpisah dari server Node ini), lalu skornya ditampilkan di dalam popup. Ada dua pintu masuk.
+
+### 1. Popup kamus (satu kata)
+
+Ketuk kata di bacaan atau transkrip, lalu ketuk ikon **mikrofon** di popup arti (di antara bintang dan speaker). Ucapkan kata itu; rekaman berhenti otomatis sekitar 1 detik setelah selesai bicara (atau ketuk mikrofon lagi). Kotak hasil muncul di popup: persen skor kata, Accuracy dan Fluency (0 sampai 10), tabel bunyi (Sound, Right, From, To), dan ikon speaker untuk memutar rekamanmu sendiri.
+
+### 2. Teks yang di-highlight (kalimat atau frasa)
+
+- **Player Reading:** pilih teks di bacaan, lalu ketuk **🎤 Latih** di toolbar highlight (di sebelah Catatan dan Deck).
+- **Player Audio:** aktifkan tombol pena (highlight) di pojok kanan atas, pilih teks, lalu ketuk **🎤 Latih ucapan** (di atas tombol Simpan ke deck).
+
+Panel latihan terbuka dengan tombol **🎤 Rekam** (maksimal sekitar 25 detik), **🔊 Dengar** (contoh ucapan dari suara bawaan player), dan **Tutup**. Setelah dinilai, susunannya sama dengan rincian skor di player-video:
+
+1. Skor keseluruhan (angka besar, label "sentence") dan ikon speaker di ujung kanan untuk memutar rekamanmu.
+2. Kalimat yang dilatih, tiap kata berwarna hijau (80% ke atas), kuning (50 sampai 79%), atau merah (di bawah 50%). Kata merah ditebalkan dan digaris bergelombang; kata yang tidak terdengar abu-abu dan dicoret.
+3. Accuracy dan Fluency, lalu angka tambahan dari server bila ada (strictness, completeness, nativeness, dan sebagainya).
+4. Chip tiap kata dengan persennya. Ketuk chip atau kata di kalimat untuk memilihnya; kata terlemah terpilih lebih dulu.
+5. Tabel bunyi untuk kata yang dipilih.
+6. Tombol **🎤 Rekam ulang "kata"** untuk kata yang belum hijau. Skor barunya langsung memperbarui warna kata, chip, dan skor keseluruhan (dihitung ulang sebagai rata-rata semua kata). Ini hanya latihan: tidak ada skor yang disimpan.
+
+Warna dan skor hanya ada di dalam panel latihan dan popup kamus. Teks bacaan, transkrip, dan highlight yang tersimpan tidak berubah (berbeda dengan player-video, yang mewarnai transkrip per baris).
+
+### Menjalankan server pronunciada
+
+    python pronunciada_serve.py        # default http://127.0.0.1:8765
+
+| Pengaturan | Cara |
+|---|---|
+| Alamat server lain | Tambahkan `?pron=http://host:port` ke alamat halaman. Alamat disimpan di `localStorage` (`uk-pron`) dan dipakai bersama ketiga player. |
+| Matikan | `?pron=off` |
+| Bahasa yang dinilai | `en`, `zh`, `ja`, `es`, `fr`, `de`, `it`, `pt`, `ru`, `ko` (mengikuti bahasa pelajaran). Bahasa lain: skor tidak tersedia, rekaman tetap bisa diputar. |
+
+Server dipanggil lewat `GET /healthz` (batas 1,5 detik) dan `POST /v1/score` (berisi `audio` WAV 16 kHz mono, `text`, `lang`). Rekaman diubah ke WAV di browser sebelum dikirim.
+
+Bila server tidak aktif atau tidak terjangkau, panel menampilkan pesan dan rekamanmu tetap bisa diputar.
+
+**Memakai Codespaces dengan halaman dibuka dari HP:** alamat bawaan `127.0.0.1:8765` menunjuk ke HP, bukan ke Codespaces. Buka tab **Ports**, jadikan port 8765 **Public**, lalu buka halaman dengan `?pron=https://nama-codespace-8765.app.github.dev`. Server harus mengizinkan CORS dari origin halaman.
+
+**Error `Address already in use`:** port masih dipegang proses lama. Matikan dengan `fuser -k 8765/tcp` atau `pkill -f pronunciada_serve.py`, lalu jalankan lagi.
+
+### Persyaratan dan privasi
+
+- Mikrofon butuh izin browser dan halaman yang dibuka lewat `https://` atau `localhost`.
+- Rekaman hanya disimpan di memori halaman (tidak di `localStorage` atau file). Rekaman dihapus saat panel atau popup ditutup, saat kata lain dibuka, saat merekam ulang, dan saat tab ditutup atau dimuat ulang. Untuk dinilai, rekaman dikirim ke server pronunciada; apakah server menyimpannya bergantung pada `pronunciada_serve.py`.
+- Bila rekaman tidak terdengar saat diputar di HP, naikkan volume media: volume sering sangat kecil tepat setelah merekam.
 
 ## Langkah per pelajaran di path.html
 
