@@ -489,6 +489,14 @@ body.tray #ctl{display:none}
 .dprac .dprac{margin-top:10px;background:transparent}
 .dprac .sdt+.sdtxt,.dprac .pndet>.sdtxt{margin-top:10px}
 .dprac .pnrow .sdx[aria-pressed="true"]{background:var(--pn-bad);color:#fff;border-color:var(--pn-bad)}
+.sdspk{flex:none;width:38px;height:38px;padding:0;margin-left:auto;align-self:center;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--bar,var(--field));color:var(--fg);box-shadow:2px 2px 0 var(--shadow);cursor:pointer}
+.sdspk:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
+.sdspk[aria-pressed="true"]{background:var(--accent);color:var(--on,#14162B)}
+.sdspk[aria-pressed="true"] .wv{animation:wvp .9s ease-in-out infinite}
+.sdspk:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@keyframes wvp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.sdspk[aria-pressed="true"] .wv{animation:none}}
+.dprac .pnqt{margin:8px 0 0;font-size:.95rem;line-height:1.7;color:var(--muted)}
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
 <link rel="canonical" href="https://learningfun.zone.id/player-reading.html">
@@ -1669,26 +1677,32 @@ async function pnScore(ctx,blob){
     pnPlayBtn(ctx.box);
   }
 }
-function pnPlayBtn(box,blob0){
+const PN_SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+/* ikon suara kecil untuk memutar rekamanmu; ketuk lagi untuk berhenti. Tiap ketukan membuat URL sendiri dari blob rekaman. */
+function pnPlayBtn(box,blob0,host){
   const blob=blob0||pnS.blob;if(!blob)return;
-  const act=mk('div','sda'),p=mk('button','sdx','▶ Dengar rekamanmu');p.type='button';
-  let note=null;
-  const fail=t=>{if(!note){note=mk('p','sdtxt err');box.appendChild(note)}note.textContent=t};
-  /* tiap ketukan membuat URL sendiri dari blob rekaman, jadi tidak tergantung reset/revoke di tempat lain */
+  const p=mk('button','sdspk');p.type='button';p.setAttribute('aria-pressed','false');
+  p.setAttribute('aria-label','Dengar rekamanmu');p.title='Dengar rekamanmu';p.innerHTML=PN_SPK;
+  let note=null,cur=null;
+  const off=()=>p.setAttribute('aria-pressed','false');
+  const fail=t=>{off();if(!note){note=mk('p','sdtxt err');box.appendChild(note)}note.textContent=t};
   p.addEventListener('click',()=>{
     try{
       if(note){note.remove();note=null}
+      if(cur&&pnS.aud===cur&&!cur.paused){cur.pause();off();return}
       if(pnS.aud){try{pnS.aud.pause()}catch(e){}pnS.aud=null}
       if(pnS.playUrl)URL.revokeObjectURL(pnS.playUrl);
       const u=pnS.playUrl=URL.createObjectURL(blob);
-      const a=new Audio();a.preload='auto';a.volume=1;a.muted=false;pnS.aud=a;
+      const a=new Audio();a.preload='auto';a.volume=1;a.muted=false;pnS.aud=cur=a;
+      a.onended=off;
       a.onerror=()=>fail('Rekaman tidak bisa diputar di browser ini'+(a.error?' (kode '+a.error.code+')':'')+'.');
-      a.src=u;
+      a.src=u;p.setAttribute('aria-pressed','true');
       const pr=a.play();
       if(pr&&pr.catch)pr.catch(e=>{if(a.error||(e&&e.name==='AbortError'))return;fail(e&&e.name==='NotAllowedError'?'Rekaman tidak bisa diputar. Naikkan volume media lalu coba lagi.':'Rekaman tidak bisa diputar ('+((e&&e.name)||'error')+').')});
     }catch(e){fail('Rekaman tidak bisa diputar.')}
   });
-  act.appendChild(p);box.appendChild(act);
+  if(host)host.appendChild(p);
+  else{const act=mk('div','sda');act.appendChild(p);box.appendChild(act)}
 }
 function pnShow(j,ctx){
   window.__pronLast=j;   /* untuk memeriksa respons server dari konsol browser */
@@ -1764,7 +1778,7 @@ function pnPhraseShow(j,ctx){
   words.forEach((w,k)=>{const p=wp(w),v=p==null?-1:p;if(v<lo){lo=v;sel=k}});
   b.hidden=false;b.textContent='';
   const head=mk('div','sdh'),big=mk('span','sdbig','');
-  head.appendChild(big);head.appendChild(mk('span','sdlbl','skor keseluruhan'));
+  head.appendChild(big);head.appendChild(mk('span','sdlbl','sentence'));
   const paintBig=()=>{const p=pnPct(j.prob);big.className='sdbig '+pnCls(p);big.textContent=p==null?'—':p+'%'};
   paintBig();b.appendChild(head);
   if(words.every(w=>w&&w.omitted))b.appendChild(mk('p','sdtxt err','Suaramu belum terbaca. Ucapkan lebih dekat ke mikrofon lalu coba lagi.'));
@@ -1792,6 +1806,7 @@ function pnPhraseShow(j,ctx){
     q.onclick=e=>{const s=e.target.closest('.pw');if(s)pick(+s.dataset.k)};
     q.onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s=e.target.closest('.pw');if(s){e.preventDefault();pick(+s.dataset.k)}};
   }
+  if(q){q.className='sdtxt pnqt';b.insertBefore(q,head.nextSibling)}   /* kalimat tepat di bawah skor, seperti player-video */
   const det=mk('div','pndet');b.appendChild(det);
   function mark(){
     [...chips.children].forEach((c,k)=>c.setAttribute('aria-pressed',String(k===sel)));
@@ -1826,7 +1841,7 @@ function pnPhraseShow(j,ctx){
     rr.appendChild(bt);det.append(rr,sub);
   }
   mark();renderDet();
-  pnPlayBtn(b,sent);
+  pnPlayBtn(b,sent,head);
 }
 /* panel latihan untuk teks yang di-highlight: pn = isi jendela, qcls = kelas kotak kutipan, speak(text) = pemutar suara bawaan player */
 function pnPhrase(text,pn,close,speak,qcls){
@@ -1837,7 +1852,7 @@ function pnPhrase(text,pn,close,speak,qcls){
   if(speak){const sp=mk('button','sdx','🔊 Dengar');sp.type='button';sp.onclick=()=>{try{speak(text)}catch(e){}};row.appendChild(sp)}
   const x=mk('button','sdx','Tutup');x.type='button';x.onclick=()=>{pnReset();close()};row.appendChild(x);
   const ctx={phrase:true,word:text,code:pnLang(),box,btn:rec,q,show:pnPhraseShow,lbl:['🎤 Rekam','⏹ Berhenti'],max:25000,alive:()=>pn.isConnected};
-  rec.onclick=()=>{q.textContent=text;q.onclick=q.onkeydown=null;pnToggle(ctx)};
+  rec.onclick=()=>{q.className=qcls||'pnq';q.textContent=text;q.onclick=q.onkeydown=null;if(q.parentNode!==pn)pn.insertBefore(q,row);pnToggle(ctx)};
   pn.append(row,box);
   pnMsg('Ketuk Rekam lalu bacakan teks di atas. Setelah dinilai, ketuk kata berwarna untuk melihat rincian atau merekam ulang kata itu.',false,box);
 }
