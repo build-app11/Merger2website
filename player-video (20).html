@@ -431,6 +431,10 @@ body.voc .w.vl b, body.voc .sw.vl { background: rgba(34,180,90,.8); color: #0421
 :is(#scDlg) .sdspk{margin-left:auto;align-self:center;flex:none;width:40px;height:40px;padding:0;display:grid;place-items:center;border:2.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:2px 2px 0 var(--shadow);cursor:pointer}
 #scDlg .sdspk[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 #scDlg .sdspk:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
+#bPractice.shon{background:var(--accent);color:var(--accent-ink)}
+#bPractice.shon::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--surface);animation:shpulse 1.2s ease-in-out infinite}
+#bPractice.shon.shpaused::before{background:var(--muted);animation:none}
+@keyframes shpulse{50%{opacity:.35}}
 .dprac .sda{flex-wrap:wrap}.dprac .sdx{white-space:normal;max-width:100%}
 .dprac .sdx{min-height:36px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:600 .82rem var(--font-en);box-shadow:2px 2px 0 var(--shadow)}
 .dpb.mic[aria-pressed="true"]{background:var(--bad);color:#fff;animation:micpulse 1s ease-in-out infinite}
@@ -1419,11 +1423,15 @@ function nextPinned(after) {
 function updatePlayBtn() {
   const p = isPlaying();
   $('#ytov').classList.toggle('playing', p);
-  const key = sh.on ? 'stop' + sh.state : (p ? 'pause' : 'play');
+  /* indikator: chip Practice menyala selama shadowing aktif (kuning = jalan, abu = dijeda) */
+  const bp = document.getElementById('bPractice');
+  if (bp) { bp.classList.toggle('shon', !!sh.on); bp.classList.toggle('shpaused', !!(sh.on && sh.paused)); }
+  const run = sh.on && !sh.paused;
+  const key = run ? 'stop' + sh.state : (sh.on ? 'shpaused' : (p ? 'pause' : 'play'));
   if (key === shownKey) return;
   shownKey = key;
-  $('#bPlay').innerHTML = sh.on ? stopSvg : (p ? pauseSvg : playSvg);
-  $('#bPlay').setAttribute('aria-label', sh.on ? (sh.state === 'rec' ? 'Stop rekam' : 'Hentikan shadowing') : (p ? 'Jeda' : 'Play'));
+  $('#bPlay').innerHTML = run ? stopSvg : (sh.on ? playSvg : (p ? pauseSvg : playSvg));
+  $('#bPlay').setAttribute('aria-label', run ? (sh.state === 'rec' ? 'Stop rekam' : 'Jeda shadowing') : (sh.on ? 'Lanjutkan shadowing' : (p ? 'Jeda' : 'Play')));
 }
 function tick() {
   const nowMs = performance.now();
@@ -2404,7 +2412,7 @@ const SH_LBL = { listen: 'dengar', echo: 'echo', rec: 'merekam', play: 'memutar 
 function refreshStatus() {
   let s = baseLbl + avgScoreTxt();
   if (flash) s = flash;
-  else if (sh.on) s = 'shadowing ' + (sh.mode === 'repeat' ? 'repeat' : 'skoring') + ' · baris ' + (sh.idx + 1) + ' · ' + (SH_LBL[sh.state] || 'siap') + avgScoreTxt();
+  else if (sh.on) s = 'shadowing ' + (sh.mode === 'repeat' ? 'repeat' : 'skoring') + ' · baris ' + (sh.idx + 1) + ' · ' + (sh.paused ? 'dijeda' : (SH_LBL[sh.state] || 'siap')) + avgScoreTxt();
   else if (dictOn()) s = dictSummary();
   $('#modeLbl').textContent = s;
 }
@@ -2483,7 +2491,7 @@ function setShState(s) {
   refreshStatus(); updatePlayBtn();
 }
 function shRun(from) {
-  scAbort(); sh.srRec = false; sh.recStopped = false;
+  scAbort(); sh.srRec = false; sh.recStopped = false; sh.paused = false;
   clearTimeout(sh.gapTimer); clearTimeout(sh.recTimer);
   if (sh.aud) { try { sh.aud.pause(); } catch (e) {} sh.aud = null; }
   sh.tok++;
@@ -2664,8 +2672,8 @@ scDlg.addEventListener('close', async () => {
   scRestore();   /* rekam ulang hanya latihan: skor dan warna kembali seperti semula */
   if (!sh.suspended) return;
   sh.suspended = false;
-  if (!sh.on) return;
-  if (!sh.srOnly && !sh.stream) {
+  if (!sh.on || sh.paused) return;
+  if (!sh.srOnly && !sh.stream) {   /* mikrofon dilepas saat panel terbuka: ambil lagi */
     try { sh.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { shStop('mikrofon tidak diizinkan'); return; }
     if (!sh.on) { sh.stream.getTracks().forEach((x) => x.stop()); sh.stream = null; return; }
@@ -2677,7 +2685,7 @@ scDlg.addEventListener('close', async () => {
 let scOpenI = -1, scSelW = 0;
 function scOpen(i) {
   const s = scores.get(i); if (!s || !s.detail) return;
-  if (sh.on) shSuspend(); else pause();
+  if (sh.on && !sh.paused) shSuspend(); else pause();   /* dijeda manual tetap dijeda; yang sedang jalan lanjut sendiri saat panel ditutup */
   closeTip();
   const ws = Array.isArray(s.detail.words) ? s.detail.words : [];
   let low = -1, lowP = 101;
@@ -3061,11 +3069,41 @@ function shTick(nowMs, t) {
     if ((nowMs - sh.echoStart) / sh.echoDur >= 1) shRecord();
   }
 }
+/* Tombol kontrol: Stop = jeda shadowing (mode Practice tetap menyala), Play = lanjut dari baris itu. Keluar hanya lewat menu Practice. */
+function shPauseNow(freeMic) {
+  const done = sh.state === 'score' || sh.state === 'play';   /* baris yang sudah selesai direkam lanjut ke baris berikutnya */
+  scAbort(); sh.srRec = false;
+  clearTimeout(sh.gapTimer); clearTimeout(sh.recTimer);
+  if (sh.aud) { try { sh.aud.pause(); } catch (e) {} sh.aud = null; }
+  sh.tok++;
+  if (sh.mr && sh.mr.state !== 'inactive') { try { sh.mr.stop(); } catch (e) {} }
+  pause();
+  setShState('idle');
+  if (freeMic && sh.stream) { sh.stream.getTracks().forEach((x) => x.stop()); sh.stream = null; }   /* lepas mikrofon agar pemutaran rekaman terdengar */
+  sh.paused = true; sh.resumeAt = done ? sh.idx + 1 : sh.idx; sh.resumeDec = !done;
+  shownKey = null; updatePlayBtn();
+  flashStatus('shadowing dijeda · tekan play untuk lanjut');
+}
+async function shResumeNow() {
+  if (!sh.paused || sh.resuming) return;
+  if (!sh.srOnly && !sh.stream) {   /* mikrofon dilepas saat panel skor dibuka: ambil lagi */
+    sh.resuming = true;
+    try { sh.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { sh.resuming = false; shStop('mikrofon tidak diizinkan'); return; }
+    sh.resuming = false;
+    if (!sh.on || !sh.paused) { sh.stream.getTracks().forEach((x) => x.stop()); sh.stream = null; return; }
+  }
+  sh.paused = false;
+  if (sh.resumeDec) sh.n = Math.max(-1, sh.n - 1);   /* baris yang diulang tidak dihitung dua kali */
+  flashStatus('');
+  shRun(sh.resumeAt);
+}
 function shPress() {
-  if (sh.state === 'rec') shStopRec(); else shStop('shadowing dihentikan' + avgScoreTxt());
+  if (sh.paused) { shResumeNow(); return; }
+  if (sh.state === 'rec') shStopRec(); else shPauseNow();
 }
 function shStop(msg) {
-  scAbort(); sh.srRec = false; sh.recStopped = false; sh.suspended = false; sh.scoreP = null;
+  scAbort(); sh.srRec = false; sh.recStopped = false; sh.suspended = false; sh.paused = false; sh.scoreP = null;
   sh.on = false; sh.tok++;
   lines.forEach((el) => el.classList.remove('sh-listen', 'sh-echo', 'sh-rec', 'sh-play'));
   clearTimeout(sh.gapTimer); clearTimeout(sh.recTimer);
@@ -3105,7 +3143,7 @@ async function shStart(mode) {
   }
   sh.stream = stream;
   sh.mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
-  sh.on = true; sh.n = -1; sh.suspended = false;
+  sh.on = true; sh.n = -1; sh.suspended = false; sh.paused = false;
   lfPracticed();
   shBtnsPressed(mode);
   shownKey = null;
@@ -3308,7 +3346,7 @@ $('#mVideo').addEventListener('click', () => { avAudio = false; lsSet('uk-av', '
 $('#mAudio').addEventListener('click', () => { avAudio = true; lsSet('uk-av', 'a'); applyAV(); });
 
 /* ---------- video bersih: ketuk video = play/jeda; tombol kembali ---------- */
-$('#ytov').addEventListener('click', () => { if (sh.on) return; if (isPlaying()) pause(); else play(); });
+$('#ytov').addEventListener('click', () => { if (sh.on) { if (sh.paused) shResumeNow(); return; } if (isPlaying()) pause(); else play(); });
 ['#hback'].forEach((s) => $(s).addEventListener('click', (e) => { if (location.href.indexOf('about:') === 0) e.preventDefault(); }));
 
 /* ---------- menu Practice ---------- */
