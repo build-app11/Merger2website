@@ -279,6 +279,28 @@ body.tray #ctl{display:none}
 .wrw{display:inline-block;padding:0 6px;margin:1px 3px 1px 0;border-radius:8px;font-weight:600}
 .wrw.ok{background:color-mix(in srgb,var(--ui) 16%,transparent);color:var(--ui)}
 .wrw.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);text-decoration:line-through}
+.wrg{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.wrgs{font:600 .85rem/1.4 var(--font-ui);color:var(--muted)}
+.wrta{position:relative}
+.wrbd{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;color:transparent;pointer-events:none;border:solid transparent;box-sizing:border-box}
+.wre{text-decoration:underline wavy #e5484d;text-decoration-thickness:1.5px;text-decoration-skip-ink:none;text-underline-offset:3px}
+.wrta textarea{position:relative;z-index:1}
+.wrpop{position:absolute;z-index:5;min-width:150px;max-width:min(92%,320px);padding:8px;border:2px solid var(--ink);border-radius:12px;background:var(--field);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px}
+.wrpop[hidden]{display:none}
+.wrpm{font:500 .85rem/1.4 var(--font-ui)}
+.wrpr{display:flex;flex-wrap:wrap;gap:6px}
+.wrpb{padding:3px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--accent);color:#14162B;font:700 .85rem var(--font-ui);cursor:pointer}
+.wrpi{background:transparent;color:inherit;font-weight:600}
+.wrgh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wrgsel{padding:2px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--field);color:inherit;font:600 .8rem var(--font-ui)}
+.wrgs a{color:var(--ui)}
+.wrgr{font:600 .82rem var(--font-ui);color:var(--muted)}
+.wrg summary{cursor:pointer;margin-top:4px}
+.wrgi{padding:7px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--field);font:500 .9rem/1.45 var(--font-ui)}
+.wrgk{display:inline-block;margin-right:6px;padding:0 6px;border-radius:6px;background:var(--accent);color:#14162B;font:700 .72rem/1.5 var(--font-ui);letter-spacing:.04em;text-transform:uppercase}
+.wrgf{display:block;margin-top:2px;font-weight:700}
+.wrgf s{color:var(--warn)}
+.wrgf b{color:var(--ui)}
 .wrm{background:var(--accent);color:#14162B;border-radius:6px;padding:0 4px;font-weight:700}
 .wrc{display:grid;gap:12px;min-width:0;align-content:start}
 .wrph{display:none}
@@ -477,6 +499,26 @@ body.tray #ctl{display:none}
 .dprac .sdc.low b,.dprac .sdc.low small{color:var(--pn-bad)}.dprac .sdc.mid small{color:var(--pn-mid)}.dprac .sdc.good small{color:var(--pn-ok)}
 .arec{position:fixed;left:50%;transform:translateX(-50%);z-index:9;border:2.5px solid var(--ink);border-radius:999px;background:var(--bar,var(--field));color:var(--fg);padding:10px 18px;font:700 .95rem var(--font-display,var(--font-ui));box-shadow:3px 3px 0 var(--shadow);cursor:pointer;white-space:nowrap}
 .arec[hidden]{display:none}
+.pw{--pn-ok:var(--ok,var(--ui,#0B7A58));--pn-bad:var(--bad,var(--warn,#B3261E));--pn-mid:#B26A00;display:inline;border-radius:6px;padding:0 2px;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pw{--pn-mid:#FFB84D}}
+:root[data-theme="dark"] .pw{--pn-mid:#FFB84D}
+.pw.good{color:var(--pn-ok)}.pw.mid{color:var(--pn-mid)}.pw.low{color:var(--pn-bad);font-weight:700;text-decoration:underline wavy;text-underline-offset:3px}.pw.none{color:var(--muted);text-decoration:line-through}
+.pw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.pw:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.dprac .sdc.none b,.dprac .sdc.none small{color:var(--muted)}
+.dprac .sdc[aria-pressed="true"]{border:2.5px solid var(--ink)}
+.dprac .pnrow{margin-top:12px}
+.dprac .dprac{margin-top:10px;background:transparent}
+.dprac .sdt+.sdtxt,.dprac .pndet>.sdtxt{margin-top:10px}
+.dprac .pnrow .sdx[aria-pressed="true"]{background:var(--pn-bad);color:#fff;border-color:var(--pn-bad)}
+.sdspk{flex:none;width:38px;height:38px;padding:0;margin-left:auto;align-self:center;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--bar,var(--field));color:var(--fg);box-shadow:2px 2px 0 var(--shadow);cursor:pointer}
+.sdspk:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
+.sdspk[aria-pressed="true"]{background:var(--accent);color:var(--on,#14162B)}
+.sdspk[aria-pressed="true"] .wv{animation:wvp .9s ease-in-out infinite}
+.sdspk:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@keyframes wvp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.sdspk[aria-pressed="true"] .wv{animation:none}}
+.dprac .pnqt{margin:8px 0 0;font-size:.95rem;line-height:1.7;color:var(--muted)}
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
 <link rel="canonical" href="https://learningfun.zone.id/player-reading.html">
@@ -678,7 +720,7 @@ function normalize(j,fallbackTitle){
   }
   if(!paras.length)throw new Error('File ini tidak berisi teks bacaan.');
   const title=(j&&j.title)||fallbackTitle||'Bacaan';
-  return{title,slug:(j&&j.slug)||title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bacaan',lang:(j&&j.lang)||'en',paras,channel:(j&&j.channel)||'',book:String((j&&j.book)||'').trim(),chapter:Number(j&&j.chapter)||0,questions:Array.isArray(j&&j.questions)?j.questions:[]};
+  return{grammar:(j&&Array.isArray(j.grammar)?j.grammar:[]).filter(g=>g&&g.nama&&Array.isArray(g.contoh)).map(g=>({nama:String(g.nama),rumus:String(g.rumus||''),contoh:g.contoh.map(String),ket:String(g.ket||'')})),title,slug:(j&&j.slug)||title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bacaan',lang:(j&&j.lang)||'en',paras,channel:(j&&j.channel)||'',book:String((j&&j.book)||'').trim(),chapter:Number(j&&j.chapter)||0,questions:Array.isArray(j&&j.questions)?j.questions:[]};
 }
 function splitSentences(text){
   if(window.Intl&&Intl.Segmenter){try{const out=[];for(const x of new Intl.Segmenter(sl(),{granularity:'sentence'}).segment(text)){const t=x.segment.trim();if(t)out.push(t)}if(out.length)return out}catch(e){}}
@@ -1410,12 +1452,12 @@ function placeDp(){
   dpEl.style.maxHeight=Math.max(180,(c.height?c.top:innerHeight)-70)+'px';
 }
 function closeTip(){
-  closeStMenu();pnReset();dTok++;dSt=null;
+  closeStMenu();pnReset(true);dTok++;dSt=null;
   if(tipEl){tipEl.classList.remove('tip');tipEl=null}
   dpEl.hidden=true;
 }
 async function openDict(q,wEl,sIdx){
-  closeTray();pnReset();
+  closeTray();pnReset(true);
   const my=++dTok,d=dpEl,st=dSt={q,tab:'en',tr:{},res:null,trStarted:false,trLang:''};
   dSent=sIdx;dsel.value=dLang()[0];
   const did=d.querySelector('.did'),dl=d.querySelector('.dlist'),dip=d.querySelector('.dip');
@@ -1566,14 +1608,18 @@ var pnS={mr:null,stream:null,timer:null,url:'',aud:null,cancel:false,ctx:null};
 function pnSetBtn(ctx,on){if(!ctx||!ctx.btn)return;ctx.btn.setAttribute('aria-pressed',String(on));if(ctx.lbl)ctx.btn.textContent=ctx.lbl[on?1:0]}
 function pnBox(){return dpEl.querySelector('.dprac')}
 function pnMsg(t,err,box){box=box||pnBox();box.hidden=false;box.textContent='';box.appendChild(mk('p','sdtxt'+(err?' err':''),t))}
-function pnReset(){
+/* dictOnly=true: dipanggil dari popup kamus, jangan ganggu rekaman panel highlight yang sedang terbuka */
+function pnReset(dictOnly){
   if(!pnS)return;
+  if(dictOnly&&pnS.ctx&&pnS.ctx.phrase)return;
   clearTimeout(pnS.timer);pnS.timer=null;pnS.cancel=true;
   if(pnS.mr&&pnS.mr.state!=='inactive'){try{pnS.mr.stop()}catch(e){}}
   pnS.mr=null;
   if(pnS.stream){pnS.stream.getTracks().forEach(x=>x.stop());pnS.stream=null}
   if(pnS.aud){try{pnS.aud.pause()}catch(e){}pnS.aud=null}
   if(pnS.url){URL.revokeObjectURL(pnS.url);pnS.url=''}
+  if(pnS.playUrl){URL.revokeObjectURL(pnS.playUrl);pnS.playUrl=''}
+  pnS.blob=null;
   if(pnS.ctx&&pnS.ctx.btn)pnSetBtn(pnS.ctx,false);
   pnS.ctx=null;
   if(!dpEl)return;
@@ -1635,10 +1681,10 @@ async function pnToggle(ctx){
 }
 async function pnScore(ctx,blob){
   if(pnS.url)URL.revokeObjectURL(pnS.url);
-  pnS.url=URL.createObjectURL(blob);
+  pnS.url=URL.createObjectURL(blob);pnS.blob=blob;
   pnMsg('Menilai…',false,ctx.box);
   let wav=null;
-  try{wav=await pnWav(blob);if(wav){URL.revokeObjectURL(pnS.url);pnS.url=URL.createObjectURL(wav)}}catch(e){}   /* WAV dipakai juga untuk "Dengar rekamanmu" */
+  try{wav=await pnWav(blob);if(wav){URL.revokeObjectURL(pnS.url);pnS.url=URL.createObjectURL(wav);pnS.blob=wav}}catch(e){}   /* WAV dipakai juga untuk "Dengar rekamanmu" */
   try{
     if(!(await pnUp(ctx.code)))throw new Error('nosrv');
     const fd=new FormData();
@@ -1646,25 +1692,39 @@ async function pnScore(ctx,blob){
     const r=await fetch(PN_URL+'/v1/score',{method:'POST',body:fd});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
-    if(ctx.alive())pnShow(j,ctx);
+    if(ctx.alive()){if(ctx.done)ctx.done(j);(ctx.show||pnShow)(j,ctx)}
   }catch(e){
     if(!ctx.alive())return;
     pnMsg(e&&e.message==='nosrv'?'Server pronunciada belum aktif atau bahasa ini belum didukung, jadi skor tidak tersedia. Rekamanmu tetap bisa diputar.':'Gagal menilai: '+((e&&e.name==='TypeError')?'server tidak terjangkau':(e&&e.message)||e),true,ctx.box);
     pnPlayBtn(ctx.box);
   }
 }
-function pnPlayBtn(box){
-  if(!pnS.url)return;
-  const act=mk('div','sda'),p=mk('button','sdx','▶ Dengar rekamanmu');p.type='button';
+const PN_SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+/* ikon suara kecil untuk memutar rekamanmu; ketuk lagi untuk berhenti. Tiap ketukan membuat URL sendiri dari blob rekaman. */
+function pnPlayBtn(box,blob0,host){
+  const blob=blob0||pnS.blob;if(!blob)return;
+  const p=mk('button','sdspk');p.type='button';p.setAttribute('aria-pressed','false');
+  p.setAttribute('aria-label','Dengar rekamanmu');p.title='Dengar rekamanmu';p.innerHTML=PN_SPK;
+  let note=null,cur=null;
+  const off=()=>p.setAttribute('aria-pressed','false');
+  const fail=t=>{off();if(!note){note=mk('p','sdtxt err');box.appendChild(note)}note.textContent=t};
   p.addEventListener('click',()=>{
     try{
-      if(pnS.aud)pnS.aud.pause();
-      const a=new Audio(pnS.url);a.volume=1;a.muted=false;pnS.aud=a;
-      a.onerror=()=>box.appendChild(mk('p','sdtxt err','Rekaman tidak bisa diputar di browser ini.'));
-      a.play().catch(()=>box.appendChild(mk('p','sdtxt err','Rekaman tidak bisa diputar. Naikkan volume media lalu coba lagi.')));
-    }catch(e){box.appendChild(mk('p','sdtxt err','Rekaman tidak bisa diputar.'))}
+      if(note){note.remove();note=null}
+      if(cur&&pnS.aud===cur&&!cur.paused){cur.pause();off();return}
+      if(pnS.aud){try{pnS.aud.pause()}catch(e){}pnS.aud=null}
+      if(pnS.playUrl)URL.revokeObjectURL(pnS.playUrl);
+      const u=pnS.playUrl=URL.createObjectURL(blob);
+      const a=new Audio();a.preload='auto';a.volume=1;a.muted=false;pnS.aud=cur=a;
+      a.onended=off;
+      a.onerror=()=>fail('Rekaman tidak bisa diputar di browser ini'+(a.error?' (kode '+a.error.code+')':'')+'.');
+      a.src=u;p.setAttribute('aria-pressed','true');
+      const pr=a.play();
+      if(pr&&pr.catch)pr.catch(e=>{if(a.error||(e&&e.name==='AbortError'))return;fail(e&&e.name==='NotAllowedError'?'Rekaman tidak bisa diputar. Naikkan volume media lalu coba lagi.':'Rekaman tidak bisa diputar ('+((e&&e.name)||'error')+').')});
+    }catch(e){fail('Rekaman tidak bisa diputar.')}
   });
-  act.appendChild(p);box.appendChild(act);
+  if(host)host.appendChild(p);
+  else{const act=mk('div','sda');act.appendChild(p);box.appendChild(act)}
 }
 function pnShow(j,ctx){
   window.__pronLast=j;   /* untuk memeriksa respons server dari konsol browser */
@@ -1713,21 +1773,111 @@ function pnShow(j,ctx){
   pnPlayBtn(b);
 }
 
-/* panel latihan untuk teks yang di-highlight: pn = isi jendela, q = kelas kotak kutipan, speak(text) = pemutar suara bawaan player */
+/* tabel bunyi satu kata */
+function pnTable(rows){
+  const t=mk('table','sdt'),hr=mk('tr');
+  ['Sound','Right','From','To'].forEach(x=>hr.appendChild(mk('th',null,x)));
+  t.appendChild(hr);
+  rows.forEach(r=>{
+    const tr=mk('tr');
+    tr.appendChild(mk('td',null,r.s+(r.h?' → '+r.h:'')));tr.appendChild(mk('td',pnCls(r.p),r.p==null?'—':r.p+'%'));
+    tr.appendChild(mk('td',null,pnSec(r.a)));tr.appendChild(mk('td',null,pnSec(r.b)));
+    t.appendChild(tr);
+  });
+  return t;
+}
+/* hasil latihan teks highlight, susunan seperti rincian skor player-video:
+   skor keseluruhan, Accuracy/Fluency, chip tiap kata, tabel bunyi kata terpilih, tombol rekam ulang untuk kata yang belum hijau.
+   Kata di teks ikut berwarna dan bisa diketuk; skor baru dari rekam ulang langsung memperbarui warna, chip, dan skor keseluruhan. */
+function pnPhraseShow(j,ctx){
+  const b=ctx.box,words=Array.isArray(j.words)?j.words:[];
+  if(!words.length){pnShow(j,ctx);return}
+  window.__pronLast=j;
+  const sent=pnS.blob,cjk=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(ctx.word);
+  const wp=w=>(w&&!w.omitted?pnPct(w.prob):null);
+  const cls=w=>{const p=wp(w);return p==null?'none':pnCls(p)};
+  let sel=0,lo=1e9;
+  words.forEach((w,k)=>{const p=wp(w),v=p==null?-1:p;if(v<lo){lo=v;sel=k}});
+  b.hidden=false;b.textContent='';
+  const head=mk('div','sdh'),big=mk('span','sdbig','');
+  head.appendChild(big);head.appendChild(mk('span','sdlbl','sentence'));
+  const paintBig=()=>{const p=pnPct(j.prob);big.className='sdbig '+pnCls(p);big.textContent=p==null?'—':p+'%'};
+  paintBig();b.appendChild(head);
+  if(words.every(w=>w&&w.omitted))b.appendChild(mk('p','sdtxt err','Suaramu belum terbaca. Ucapkan lebih dekat ke mikrofon lalu coba lagi.'));
+  const met=[['Accuracy',pnTen(pnPick(j,['accuracy','acc']))??pnTen(j.prob)],['Fluency',pnTen(pnPick(j,['fluency']))]];
+  const grid=mk('div','sdm');
+  met.filter(m=>m[1]!=null).forEach(([n,v])=>{const c=mk('div');c.appendChild(mk('b',null,pnF1(v)));c.appendChild(mk('span',null,n+' (0 to 10)'));grid.appendChild(c)});
+  pnExtra(j,grid);b.appendChild(grid);
+  /* chip tiap kata */
+  const chips=mk('div','sdw');
+  words.forEach((w,k)=>{
+    const p=wp(w),c=mk('button','sdc '+cls(w));c.type='button';
+    c.appendChild(mk('b',null,String((w&&(w.text||w.word))||'?')));c.appendChild(mk('small',null,p==null?'—':p+'%'));
+    c.addEventListener('click',()=>pick(k));chips.appendChild(c);
+  });
+  b.appendChild(chips);
+  /* kata di teks highlight: warna sama dengan chip, ketuk untuk memilih */
+  const q=ctx.q,spans=[];
+  if(q){
+    q.textContent='';
+    words.forEach((w,k)=>{
+      if(k&&!cjk)q.appendChild(document.createTextNode(' '));
+      const s=mk('span','pw '+cls(w),String((w&&(w.text||w.word))||'?'));
+      s.dataset.k=k;s.setAttribute('role','button');s.tabIndex=0;spans.push(s);q.appendChild(s);
+    });
+    q.onclick=e=>{const s=e.target.closest('.pw');if(s)pick(+s.dataset.k)};
+    q.onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s=e.target.closest('.pw');if(s){e.preventDefault();pick(+s.dataset.k)}};
+  }
+  if(q){q.className='sdtxt pnqt';b.insertBefore(q,head.nextSibling)}   /* kalimat tepat di bawah skor, seperti player-video */
+  const det=mk('div','pndet');b.appendChild(det);
+  function mark(){
+    [...chips.children].forEach((c,k)=>c.setAttribute('aria-pressed',String(k===sel)));
+    spans.forEach((s,k)=>s.setAttribute('aria-pressed',String(k===sel)));
+  }
+  function pick(k){pnReset();sel=k;mark();renderDet()}
+  function renderDet(){
+    det.textContent='';
+    const w=words[sel],k0=sel,rows=w?pnPhones(w):[],name=(w&&(w.text||w.word))||'';
+    if(rows.length)det.appendChild(pnTable(rows));
+    else det.appendChild(mk('p','sdtxt',w&&w.omitted?'Kata ini tidak terdengar di rekamanmu.':'Server tidak mengirim rincian bunyi untuk kata ini.'));
+    const p0=wp(w);
+    if(!w||(p0!=null&&p0>=80))return;
+    /* kata yang belum hijau bisa direkam ulang */
+    const rr=mk('div','pnrow'),sub=mk('div','dprac'),lab='🎤 Rekam ulang "'+name+'"',bt=mk('button','sdx',lab);
+    bt.type='button';bt.setAttribute('aria-pressed','false');sub.hidden=true;sub.setAttribute('aria-live','polite');
+    const c2={
+      phrase:true,word:name,code:ctx.code,box:sub,btn:bt,lbl:[lab,'⏹ Berhenti'],max:6000,
+      alive:()=>b.isConnected&&sel===k0&&bt.isConnected,
+      done:jj=>{
+        const wj=jj.words||[];if(wj.length&&wj.every(x=>x.omitted))return;
+        w.prob=jj.prob;w.omitted=false;
+        const np=pnPct(jj.prob),vals=words.filter(x=>x&&!x.omitted&&x.prob!=null).map(x=>x.prob);
+        if(vals.length)j.prob=vals.reduce((a,c)=>a+c,0)/vals.length;
+        paintBig();
+        const chip=chips.children[k0];if(chip){chip.className='sdc '+pnCls(np);chip.querySelector('small').textContent=np==null?'—':np+'%'}
+        if(spans[k0])spans[k0].className='pw '+pnCls(np);
+        mark();
+      }
+    };
+    bt.onclick=()=>pnToggle(c2);
+    rr.appendChild(bt);det.append(rr,sub);
+  }
+  mark();renderDet();
+  pnPlayBtn(b,sent,head);
+}
+/* panel latihan untuk teks yang di-highlight: pn = isi jendela, qcls = kelas kotak kutipan, speak(text) = pemutar suara bawaan player */
 function pnPhrase(text,pn,close,speak,qcls){
-  pn.appendChild(mk('div',qcls||'pnq',text));
+  const q=mk('div',qcls||'pnq',text);pn.appendChild(q);
   const box=mk('div','dprac');box.hidden=true;box.setAttribute('aria-live','polite');
   const row=mk('div','pnrow'),rec=mk('button','sdx pri','🎤 Rekam');rec.type='button';rec.setAttribute('aria-pressed','false');
   row.appendChild(rec);
   if(speak){const sp=mk('button','sdx','🔊 Dengar');sp.type='button';sp.onclick=()=>{try{speak(text)}catch(e){}};row.appendChild(sp)}
   const x=mk('button','sdx','Tutup');x.type='button';x.onclick=()=>{pnReset();close()};row.appendChild(x);
-  const ctx={word:text,code:pnLang(),box,btn:rec,lbl:['🎤 Rekam','⏹ Berhenti'],max:25000,alive:()=>pn.isConnected};
-  rec.onclick=()=>pnToggle(ctx);
+  const ctx={phrase:true,word:text,code:pnLang(),box,btn:rec,q,show:pnPhraseShow,lbl:['🎤 Rekam','⏹ Berhenti'],max:25000,alive:()=>pn.isConnected};
+  rec.onclick=()=>{q.className=qcls||'pnq';q.textContent=text;q.onclick=q.onkeydown=null;if(q.parentNode!==pn)pn.insertBefore(q,row);pnToggle(ctx)};
   pn.append(row,box);
-  pnMsg('Ketuk Rekam lalu bacakan teks di atas. Berhenti otomatis setelah selesai bicara.',false,box);
+  pnMsg('Ketuk Rekam lalu bacakan teks di atas. Setelah dinilai, ketuk kata berwarna untuk melihat rincian atau merekam ulang kata itu.',false,box);
 }
-
-
 
 /* ---------- kosakata otomatis: tiap kata berstatus belum dikenal (pink) / sedang dipelajari (hijau) / dikenal (tanpa warna) ----------
    Disimpan per bahasa di localStorage 'lf:vocab:<bahasa>' = {k:{kata:1},l:{kata:1}}. */
@@ -3016,6 +3166,464 @@ async function wrStart(first){
   WR.state=WR.items.length?'ask':'fail';wrDraw();
 }
 function wrPts(){return(Math.round(WR.pts*4)/4).toString().replace(/\.0+$/,'')}
+/* Pemeriksa grammar untuk practice Menulis.
+   - Inggris: Harper (WebAssembly, di browser).
+   - Bahasa lain yang punya data: LingoTweaker (port LanguageTool ke Rust/WASM, di browser lewat Web Worker).
+   - Opsi "LanguageTool API": kirim teks ke api.languagetool.org (batas gratis 20 permintaan/menit).
+   Huruf besar, tanda baca, dan spasi tidak ditampilkan karena memang tidak dinilai di sini. */
+const HP={BASE:'https://cdn.jsdelivr.net/npm/harper.js@3.2.0/dist/',p:null,SKIP:/^(capitalization|punctuation|formatting)$/i};
+function hpLoad(){
+  return HP.p||(HP.p=(async()=>{
+    const [m,b]=await Promise.all([import(HP.BASE+'index.js'),import(HP.BASE+'binary.js')]);
+    const init={binary:b.binary,dialect:m.Dialect.American};
+    let L;
+    try{L=new m.WorkerLinter(init);await L.setup()}catch(e){L=new m.LocalLinter(init);await L.setup()}   // cadangan: tanpa Web Worker
+    return L;
+  })().catch(e=>{HP.p=null;throw e}));
+}
+async function hpLint(text){
+  const L=await hpLoad(),r=await L.lint(text,{language:'plaintext'}),out=[];   // posisi dari harper.js sudah berupa indeks UTF-16 (sama dengan string JavaScript)
+  for(const x of r){
+    const k=x.lint_kind();
+    if(!HP.SKIP.test(k)){
+      const sp=x.span(),sg=x.suggestions().slice(0,3).map(s=>({k:s.kind(),t:s.get_replacement_text()}));
+      out.push({k:x.lint_kind_pretty?x.lint_kind_pretty():k,m:x.message(),t:text.slice(sp.start,sp.end),s:sp.start,e:sp.end,sp:/spell/i.test(k),sg});
+    }
+    try{x.free()}catch(e){}
+  }
+  out.len=text.length;return out;
+}
+
+/* LingoTweaker (lingotweaker-wasm + lingotweaker-data-<bahasa>) dari CDN. Menyiapkan mesin bisa 10 detik lebih, jadi dijalankan di Web Worker. */
+const LTW={w:null,id:0,cbs:{},V:'0.2.8',BASES:['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'],
+  MAP:{ar:['ar','ar'],de:['de','de-DE'],es:['es','es'],fr:['fr','fr'],it:['it','it'],ja:['ja','ja-JP'],nl:['nl','nl'],pt:['pt','pt-BR'],ru:['ru','ru-RU'],zh:['zh','zh-CN']},
+  MB:{ar:15,de:22,es:4,fr:3,it:1,ja:11,nl:37,pt:7,ru:6,zh:14},
+  SKIP:/capitali|casing|punct|typograph|whitespace/i};
+function ltWorkerMain(){
+  let mod=null,eng=null,engKey='',q=Promise.resolve();
+  const post=(id,o)=>self.postMessage(Object.assign({id},o));
+  async function loadMod(id,bases,v){
+    if(mod)return mod;
+    post(id,{phase:'wasm'});
+    let err;
+    for(const b of bases){
+      try{const m=await import(b+'lingotweaker-wasm@'+v+'/web/lt_wasm.js');await m.default();mod=m;return m}catch(e){err=e}
+    }
+    throw err||new Error('wasm');
+  }
+  async function loadPack(id,bases,v,pk){
+    post(id,{phase:'pack'});
+    let err;
+    for(const b of bases){
+      try{
+        const r=await fetch(b+'lingotweaker-data-'+pk+'@'+v+'/packs/'+pk+'.pack.gz');
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const gz=await r.arrayBuffer();
+        if(gz.byteLength<1000)throw new Error('pack kosong');
+        return new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      }catch(e){err=e}
+    }
+    throw err||new Error('pack');
+  }
+  async function handle(d){
+    const {id,bases,v,pk,code,text}=d;
+    try{
+      const key=pk+'|'+code;
+      if(!eng||engKey!==key){
+        const m=await loadMod(id,bases,v),pack=await loadPack(id,bases,v,pk);
+        post(id,{phase:'build'});
+        if(eng){try{eng.free()}catch(e){}eng=null}
+        eng=new m.LtEngine(code,pack,JSON.stringify({today:new Date().toISOString()}));
+        engKey=key;
+      }
+      post(id,{done:true,matches:JSON.parse(eng.check_matches_json(text)).matches});
+    }catch(e){post(id,{done:true,err:String(e&&e.message||e)})}
+  }
+  self.onmessage=ev=>{q=q.then(()=>handle(ev.data))};
+}
+function ltwCall(text,pk,code,note){
+  if(!LTW.w){
+    const w=LTW.w=new Worker(URL.createObjectURL(new Blob(['('+ltWorkerMain.toString()+')()'],{type:'text/javascript'})),{type:'module'});
+    w.onmessage=ev=>{
+      const d=ev.data,c=LTW.cbs[d.id];if(!c)return;
+      if(d.phase&&c.note)c.note(d.phase==='wasm'?'Memuat mesin grammar (±10 MB)…':d.phase==='pack'?'Mengunduh data bahasa (±'+LTW.MB[c.pk]+' MB)…':'Menyiapkan aturan grammar… (bisa 10–20 detik, hanya sekali)');
+      if(d.done){delete LTW.cbs[d.id];d.err?c.rej(new Error(d.err)):c.res(d.matches)}
+    };
+    w.onerror=()=>{const all=Object.values(LTW.cbs);LTW.cbs={};LTW.w=null;try{w.terminate()}catch(e){}all.forEach(c=>c.rej(new Error('worker')))};
+  }
+  return new Promise((res,rej)=>{const id=++LTW.id;LTW.cbs[id]={res,rej,note,pk};LTW.w.postMessage({id,bases:LTW.BASES,v:LTW.V,pk,code,text})});
+}
+async function ltwLint(text,base,note){
+  const [pk,code]=LTW.MAP[base],ms=await ltwCall(text,pk,code,note),bytes=new TextEncoder().encode(text),out=[],dec=new TextDecoder(),u=b=>dec.decode(bytes.slice(0,b)).length;
+  for(const x of ms){
+    const r=x.range||{start:0,end:0};
+    if(LTW.SKIP.test((x.category_id||'')+' '+(x.issue_type||'')))continue;
+    out.push({k:x.category_name||x.issue_type||'',m:x.message,t:x.original_error_str!=null?x.original_error_str:new TextDecoder().decode(bytes.slice(r.start,r.end)),
+      s:u(r.start),e:u(r.end),sp:/misspell/i.test(x.issue_type||''),sg:(x.suggestions||[]).slice(0,3).map(s=>({k:0,t:s.value}))});
+  }
+  out.len=text.length;   // rentang dari LingoTweaker dihitung dalam byte UTF-8; diubah ke indeks UTF-16
+  return out;
+}
+
+/* LanguageTool API publik (kirim teks ke server languagetool.org) */
+const LAPI={URL:'https://api.languagetool.org/v2/',langs:null,PREF:{en:'en-US',pt:'pt-BR',de:'de-DE',zh:'zh-CN',ja:'ja-JP',ru:'ru-RU'},SKIP:/capitali|casing|punct|typograph|whitespace/i};
+async function lapiCode(base){
+  if(!LAPI.langs)LAPI.langs=fetch(LAPI.URL+'languages').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{LAPI.langs=null;throw e});
+  const c=(await LAPI.langs).filter(l=>l.code===base);
+  return c.length?(c.find(l=>l.longCode===LAPI.PREF[base])||c[0]).longCode:null;
+}
+async function lapiLint(text,base){
+  const code=await lapiCode(base);
+  if(!code)throw Object.assign(new Error('unsupported'),{unsup:true});
+  const r=await fetch(LAPI.URL+'check',{method:'POST',body:new URLSearchParams({text,language:code})});
+  if(r.status===429)throw Object.assign(new Error('rate'),{rate:true});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const out=[];
+  for(const x of (await r.json()).matches||[]){
+    const ru=x.rule||{},cat=ru.category||{},ty=ru.issueType||'';
+    if(LAPI.SKIP.test((cat.id||'')+' '+ty))continue;
+    out.push({k:cat.name||ty,m:x.message,t:text.substr(x.offset,x.length),s:x.offset,e:x.offset+x.length,sp:ty==='misspelling',sg:(x.replacements||[]).slice(0,3).map(s=>({k:0,t:s.value}))});
+  }
+  out.len=text.length;return out;
+}
+
+/* memilih mesin: Otomatis = Harper (Inggris) / LingoTweaker (bahasa yang punya data); selain itu atau bila dipilih = LanguageTool API */
+function gcPick(){
+  const base=baseOf(sl()),api={id:'lt',name:'LanguageTool API',delay:1500,hint:'Memeriksa…',api:true,run:t=>lapiLint(t,base)};
+  if(pref.gcEng==='lt')return api;
+  if(base==='en')return {id:'harper',name:'Harper',delay:700,hint:'Memuat pemeriksa grammar… (pertama kali mengunduh ±20 MB)',run:t=>hpLint(t)};
+  if(LTW.MAP[base])return {id:'lingo:'+base,name:'LingoTweaker',delay:900,hint:'Memuat pemeriksa grammar…',
+    warm:()=>ltwLint('.',base),run:(t,note)=>ltwLint(t,base,note)};
+  return Object.assign(api,{soft:true});   // tak ada mesin di browser: dipakai hanya bila LanguageTool API mendukung bahasanya
+}
+function gcErr(e){return e&&e.unsup?'Bahasa ini belum didukung oleh pemeriksa grammar yang tersedia.':e&&e.rate?'Terlalu banyak permintaan ke LanguageTool (batas 20 per menit). Tunggu sebentar, lalu ketik lagi.':'Pemeriksa grammar belum bisa dimuat. Periksa koneksi internet.'}
+function gcNote(P){
+  if(!P.api)return null;
+  const n=mk('div','wrgs','Teks dikirim ke server LanguageTool. ');
+  const a=mk('a',null,'languagetool.org');a.href='https://languagetool.org';a.target='_blank';a.rel='noopener';n.appendChild(a);return n;
+}
+function hpFill(bx,st,r){
+  if(!r.length){st.textContent='✓ Tidak ada masalah grammar yang terdeteksi pada jawabanmu.';return}
+  st.remove();
+  r.forEach(x=>{
+    const d=mk('div','wrgi'),k=mk('span','wrgk',x.k);d.append(k,document.createTextNode(x.m));
+    const f=mk('span','wrgf');
+    f.append(mk('s',null,x.t||'∅'));
+    if(x.sg.length){
+      f.appendChild(document.createTextNode(' → '));
+      x.sg.forEach((s,i)=>{if(i)f.appendChild(document.createTextNode(' / '));f.appendChild(mk('b',null,s.k===1?'(hapus)':s.k===2?x.t+' '+s.t:s.t))});
+    }
+    d.appendChild(f);bx.appendChild(d);
+  });
+}
+/* garis merah di bawah kata bermasalah (di kolom tulis), klik untuk memilih perbaikan */
+function gcMarks(ta){
+  const wrap=mk('div','wrta'),bd=mk('div','wrbd'),pop=mk('div','wrpop');pop.hidden=true;
+  ta.parentNode.insertBefore(wrap,ta);wrap.append(bd,ta,pop);
+  const bg=getComputedStyle(ta).backgroundColor;ta.style.backgroundColor='transparent';bd.style.backgroundColor=bg;
+  let marks=[],txt='',ign=new Set();
+  const sync=()=>{
+    const c=getComputedStyle(ta);
+    ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textTransform','textIndent','tabSize','paddingTop','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderRadius','boxSizing'].forEach(k=>bd.style[k]=c[k]);
+    const sb=Math.max(0,ta.offsetWidth-ta.clientWidth-parseFloat(c.borderLeftWidth)-parseFloat(c.borderRightWidth));   // lebar scrollbar kolom tulis
+    bd.style.paddingRight=(parseFloat(c.paddingRight)+sb)+'px';
+    bd.style.left=ta.offsetLeft+'px';bd.style.top=ta.offsetTop+'px';bd.style.width=ta.offsetWidth+'px';bd.style.height=ta.offsetHeight+'px';
+    bd.scrollTop=ta.scrollTop;
+  };
+  const paint=()=>{
+    bd.textContent='';let p=0;
+    marks.forEach(m=>{
+      if(m.s>p)bd.appendChild(document.createTextNode(txt.slice(p,m.s)));
+      const sp=mk('span','wre',txt.slice(m.s,m.e));sp._m=m;bd.appendChild(sp);p=m.e;
+    });
+    bd.appendChild(document.createTextNode(txt.slice(p)+'\n'));   // baris terakhir tetap sejajar dengan kolom tulis
+    bd.scrollTop=ta.scrollTop;
+  };
+  const closePop=()=>{pop.hidden=true};
+  const apply=(m,sg)=>{
+    const v=ta.value;if(v!==txt)return;
+    let r=sg.t,a=m.s,b=m.e;
+    if(sg.k===1){r='';if(v[a-1]===' '&&(v[b]===' '||b>=v.length))a--}                     // hapus kata, rapikan spasi
+    else if(sg.k===2){a=b;r=(/^\s/.test(sg.t)?'':' ')+sg.t}                                  // sisipkan setelah kata
+    ta.value=v.slice(0,a)+r+v.slice(b);const c=a+r.length;
+    closePop();ta.focus();ta.setSelectionRange(c,c);ta.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  const open=m=>{
+    const sp=[...bd.querySelectorAll('.wre')].find(x=>x._m===m);if(!sp)return;
+    pop.textContent='';pop.appendChild(mk('div','wrpm',m.x.m));
+    const row=mk('div','wrpr');
+    m.x.sg.forEach(g=>{
+      const b=mk('button','wrpb',g.k===1?'(hapus kata)':g.k===2?m.x.t+' '+g.t:g.t);b.type='button';
+      b.onmousedown=e=>e.preventDefault();b.onclick=()=>apply(m,g);row.appendChild(b);
+    });
+    const ig=mk('button','wrpb wrpi','Abaikan');ig.type='button';ig.onmousedown=e=>e.preventDefault();
+    ig.onclick=()=>{ign.add(m.x.k+'|'+m.x.t+'|'+m.x.m);marks=marks.filter(y=>y!==m);paint();closePop();ta.focus()};
+    row.appendChild(ig);pop.appendChild(row);pop.hidden=false;
+    const a=sp.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+    pop.style.left=Math.max(0,Math.min(a.left-w.left,w.width-pop.offsetWidth))+'px';
+    pop.style.top=(a.bottom-w.top+4)+'px';
+  };
+  ta.addEventListener('click',()=>{
+    if(ta.value!==txt||ta.selectionStart!==ta.selectionEnd){closePop();return}
+    const pos=ta.selectionStart,m=marks.find(x=>pos>=x.s&&pos<=x.e);
+    m?open(m):closePop();
+  });
+  ta.addEventListener('scroll',()=>{bd.scrollTop=ta.scrollTop;closePop()});
+  ta.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+  const out=e=>{if(!wrap.isConnected){document.removeEventListener('mousedown',out);return}if(!pop.contains(e.target)&&e.target!==ta)closePop()};
+  document.addEventListener('mousedown',out);
+  if(window.ResizeObserver)new ResizeObserver(sync).observe(ta);
+  sync();requestAnimationFrame(sync);
+  return {
+    clear(){marks=[];txt=ta.value;closePop();paint()},
+    set(items,text){
+      txt=text;closePop();
+      marks=items.filter(x=>x.s!=null&&x.e>x.s&&text.slice(x.s,x.e)===x.t&&!ign.has(x.k+'|'+x.t+'|'+x.m)).sort((a,b)=>a.s-b.s)
+        .filter((x,i,arr)=>!i||x.s>=arr.slice(0,i).reduce((m,y)=>Math.max(m,y.e),0)).map(x=>({s:x.s,e:x.e,x}));
+      sync();paint();
+    }
+  };
+}
+/* pengecekan langsung saat mengetik (ditunda setelah berhenti mengetik) */
+function hpLiveBox(ta,it){
+  const P=gcPick(),bx=mk('div','wrg'),body=mk('div','wrg'),hd=mk('div','wrgh');
+  bx.setAttribute('aria-live','polite');
+  const sel=document.createElement('select');sel.className='wrgsel';sel.setAttribute('aria-label','Mesin pemeriksa grammar');
+  [['auto','Otomatis (di browser)'],['lt','LanguageTool API']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});
+  sel.value=pref.gcEng==='lt'?'lt':'auto';
+  sel.onchange=()=>{pref.gcEng=sel.value==='lt'?'lt':'auto';savePref();it.ans=ta.value;wrDraw()};
+  hd.append(mk('div','wrl','Grammar · '+P.name+' (langsung)'),sel);
+  bx.append(hd,body);const nt=gcNote(P);if(nt)bx.appendChild(nt);
+  const M=gcMarks(ta);
+  let tm=0,seq=0,first=true;
+  const msg=t=>{body.textContent='';body.appendChild(mk('div','wrgs',t))};
+  const run=async()=>{
+    const raw=ta.value,v=raw.trim(),my=++seq;
+    if(!v){M.clear();msg('Mulai mengetik, grammar diperiksa otomatis.');return}
+    if(first)msg(P.hint);
+    try{
+      let r=await P.run(raw,m=>{if(my===seq&&first&&bx.isConnected)msg(m)});
+      if(my!==seq||!bx.isConnected)return;
+      if(!/[\s.!?,;:]$/.test(raw))r=r.filter(x=>!(x.sp&&x.e>=r.len));   // kata terakhir belum selesai diketik
+      if(ta.value===raw)M.set(r,raw);
+      first=false;body.textContent='';
+      const st=mk('div','wrgs');body.appendChild(st);hpFill(body,st,r);
+    }catch(e){if(my===seq&&bx.isConnected)msg(gcErr(e))}
+  };
+  ta.addEventListener('input',()=>{it.ans=ta.value;M.clear();if(bx.hidden)return;clearTimeout(tm);tm=setTimeout(run,P.delay)});
+  if(P.warm)ta.addEventListener('focus',()=>{P.warm().catch(()=>{})},{once:true});
+  if(P.soft){
+    bx.hidden=true;
+    lapiCode(baseOf(sl())).then(c=>{if(c&&bx.isConnected){bx.hidden=false;run()}}).catch(()=>{});
+  }else run();
+  return bx;
+}
+function hpBox(it){
+  const P=gcPick(),bx=mk('div','wrg');bx.appendChild(mk('div','wrl','Grammar · '+P.name));
+  const st=mk('div','wrgs',P.hint);bx.appendChild(st);const nt=gcNote(P);if(nt)bx.appendChild(nt);
+  if(it.hp&&it.hpk===P.id)hpFill(bx,st,it.hp);
+  else P.run(it.ans,m=>{if(bx.isConnected)st.textContent=m}).then(r=>{it.hp=r;it.hpk=P.id;if(bx.isConnected)hpFill(bx,st,r)})
+    .catch(e=>{if(P.soft&&e&&e.unsup){bx.hidden=true;return}if(bx.isConnected)st.textContent=gcErr(e)});
+  return bx;
+}
+/* pola grammar dari kalimat bacaan: nama pola, bentukannya, dan contoh kata dari bacaan (khusus bahasa Inggris) */
+const GR_URL='https://cdn.jsdelivr.net/npm/compromise@14.14.4/+esm';
+let GR_NLP=null;
+function grLoad(){return GR_NLP||(GR_NLP=import(GR_URL).then(m=>m.default).catch(e=>{GR_NLP=null;throw e}))}
+const grAlt=i=>FB_IRR.map(x=>x[i]).join('|');
+const GR_PP="(?:(?!(?:need|red|bed|hundred|indeed)\\b)[a-z]{2,}ed|born|"+grAlt(2)+")";
+const GR_ING="(?!(?:thing|something|anything|nothing|everything|king|ring|spring|string|morning|evening|during)\\b)[a-z]{2,}ing";
+const GR_AD="(?:(?:not|also|already|just|never|ever|still|always|often|usually|sometimes|now|even|only|all|both|[a-z]+ly) ){0,2}";
+const GR_BE="(?:am|is|are|was|were|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|i['’]m|(?:you|we|they)['’]re|(?:he|she|it|that)['’]s)";
+const GR_HV="(?:has|have|hasn['’]t|haven['’]t|(?:i|you|we|they)['’]ve)";
+const GR_HD="(?:had|hadn['’]t)";
+const GR_MD="(?:can|could|would|should|must|may|might|cannot|can['’]t|couldn['’]t|wouldn['’]t|shouldn['’]t|mustn['’]t)";
+const GR_WL="(?:will|shall|won['’]t|(?:i|you|we|they|he|she|it)['’]ll)";
+/* benda sesudah preposisi / artikel: penentu (opsional) + satu kata */
+const GR_NP="(?:(?:the|a|an|my|your|his|her|its|our|their|this|that|these|those|some) )?[a-z0-9'’-]+";
+/* [kelompok, nama, bentukan, regex]. Kelompok 'v' = kata kerja: satu kata hanya masuk pola pertama yang cocok. */
+const GR_POLA=[
+  ['v','Future perfect','will + have + V3',`${GR_WL} ${GR_AD}have ${GR_AD}(?:${GR_PP}|been)`],
+  ['v','Modal perfect','modal + have + V3',`(?:${GR_MD}|${GR_WL}) ${GR_AD}have ${GR_AD}(?:${GR_PP}|been)`],
+  ['v','Modal passive','modal + be + V3',`${GR_MD} ${GR_AD}be ${GR_AD}${GR_PP}`],
+  ['v','Future passive','will + be + V3',`${GR_WL} ${GR_AD}be ${GR_AD}${GR_PP}`],
+  ['v','Present perfect passive','has/have + been + V3',`${GR_HV} ${GR_AD}been ${GR_AD}${GR_PP}`],
+  ['v','Past perfect passive','had + been + V3',`${GR_HD} ${GR_AD}been ${GR_AD}${GR_PP}`],
+  ['v','Present perfect continuous','has/have + been + V-ing',`${GR_HV} ${GR_AD}been ${GR_AD}${GR_ING}`],
+  ['v','Past perfect continuous','had + been + V-ing',`${GR_HD} ${GR_AD}been ${GR_AD}${GR_ING}`],
+  ['v','Present perfect','has/have + V3',`${GR_HV} ${GR_AD}(?:${GR_PP}|been)`],
+  ['v','Past perfect','had + V3',`${GR_HD} ${GR_AD}(?:${GR_PP}|been)`],
+  ['v','Be going to (rencana)','am/is/are/was/were + going to + V1',`${GR_BE} ${GR_AD}going to [a-z]+`],
+  ['v','Passive voice (sekarang)','am/is/are + (being) + V3',`(?:am|is|are|isn['’]t|aren['’]t) ${GR_AD}(?:being )?${GR_PP}`],
+  ['v','Passive voice (lampau)','was/were + (being) + V3',`(?:was|were|wasn['’]t|weren['’]t) ${GR_AD}(?:being )?${GR_PP}`],
+  ['v','Present continuous','am/is/are + V-ing',`(?:am|is|are|isn['’]t|aren['’]t|i['’]m|(?:you|we|they)['’]re|(?:he|she|it)['’]s) ${GR_AD}${GR_ING}`],
+  ['v','Past continuous','was/were + V-ing',`(?:was|were|wasn['’]t|weren['’]t) ${GR_AD}${GR_ING}`],
+  ['v','Future continuous','will + be + V-ing',`${GR_WL} ${GR_AD}be ${GR_AD}${GR_ING}`],
+  ['v','Simple future','will + V1',`${GR_WL} ${GR_AD}[a-z]+`],
+  ['v','Modal','can/could/should/must/may/might/would + V1',`${GR_MD} ${GR_AD}[a-z]+`],
+  ['v','Used to (kebiasaan dulu)','used to + V1',`(?<!\\b(?:is|are|was|were|be|been) )used to [a-z]+`],
+  ['x','There is / there are','there + be + benda',`there (?:is|are|was|were|has been|have been|will be)`],
+  ['x','Conditional (pengandaian)','if/unless + syarat, + akibat',`(?:if|unless) [^,.;!?]+`],
+  ['x','Relative clause','benda + who/which/that/whose/where + keterangan',`[a-z]+,? (?:who|whom|whose|which|where) [a-z'’]+(?: [a-z'’]+)?`],
+  ['x','Comparative (perbandingan)','adjective-er / more + adjective + than',`(?:(?:more|less) [a-z]+|[a-z]+er) than`],
+  ['x','Superlative (paling)','the + adjective-est / the most + adjective',`the (?:most [a-z]+|(?!(?:west|rest|test|forest|guest|nest|chest|interest|request|harvest)\\b)[a-z]{2,}est|best|worst)`],
+  ['x','As ... as (setara)','as + adjective/adverb + as',`as (?!well\\b|soon\\b|long\\b)[a-z]+ as`],
+  ['x','To-infinitive','to + V1 (tujuan / pelengkap)',`(?<!\\b(?:going|used) )to (?:be|[a-z]+(?=\\b))`],
+  ['x','Gerund setelah kata depan','kata depan + V-ing',`(?:by|for|of|without|before|after|in|about|from) ${GR_ING}`],
+  ['x','Klausa keterangan','because/although/when/while/after/before + subjek + kata kerja',`(?:because|although|though|while|when|whereas|since|after|before|until) (?:the|a|an|i|you|we|they|he|she|it|this|these|their|his|her|its|[A-Z][a-z]+)\\b(?: [a-z'’]+){1,2}`],
+  ['x','Preposisi waktu','in/on/at/for/since/during ... + waktu',`(?:(?:in|on|at|since|during|before|after|until|by|for) (?:the |a |an |last |next )?(?:\\d+(?:[:.]\\d+)?(?: (?:years?|days?|hours?|minutes?|weeks?|months?))?|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|morning|afternoon|evening|night|noon|weekend|summer|winter|year|week|month)\\b))`],
+  ['x','Preposisi tempat','in/on/at/under/near/between ... + tempat',`(?:in|on|at|under|over|near|behind|between|beside|inside|outside|above|below|next to|in front of) ${GR_NP}(?<!\\d)`],
+  ['x','Preposisi arah','to/into/from/through/toward + tempat',`(?:into|onto|from|through|toward|towards|across|along|to(?= (?:the|a|an|my|his|her|their|our|its|this|that) )) ${GR_NP}`],
+  ['x','Preposisi lain','of/with/without/about/for/by/like + benda',`(?:of|with|without|about|for|by|against|among) ${GR_NP}`],
+  ['x','Artikel a / an','a/an + benda tunggal (belum tertentu)',`(?:a|an) [a-z'’-]+`],
+  ['x','Artikel the','the + benda yang sudah tertentu',`the [a-z'’-]+`],
+  ['x','Kata sambung setara','and / but / or / so / yet',`(?:and|but|or|so|yet) [a-z'’]+`],
+  ['x','Kata ganti kepemilikan','my/your/his/her/its/our/their + benda',`(?:my|your|his|her|its|our|their) [a-z'’-]+`],
+  ['x','Possessive \'s','pemilik + \'s + benda',`(?!(?:it|he|she|that|there|what|who|let|here|where)\\b)[a-z]+['’]s [a-z]+`],
+  ['x','Kata ganti petunjuk','this/that/these/those + benda',`(?:this|these|those) [a-z'’-]+`],
+  ['x','Kata jumlah (quantifier)','some/any/many/much/few/several + benda',`(?:some|any|many|much|few|a few|a little|a lot of|lots of|several|each|every|no) [a-z'’-]+`],
+  ['x','Kata keterangan (adverb)','kata sifat + -ly',`(?!(?:only|family|early|reply|supply|apply|fly|july|italy|likely|friendly|lovely)\\b)[a-z]{3,}ly`],
+  ['x','Kalimat tanya','kata tanya / kata bantu + subjek ... ?',`(?:who|what|where|when|why|how|do|does|did|is|are|was|were|can|could|will|would|have|has|should)\\b[^.!?]*\\?`],
+  ['x','Kalimat perintah','V1 di awal kalimat',`(?<=^|[.!?] )(?![^.!?]*\\?)(?:please |don['’]t )?(?:open|close|take|put|turn|read|write|listen|look|go|come|make|use|add|keep|be|do|try|remember|choose|click|press|sit|stand|wait)\\b(?: [a-z'’]+){0,2}`]
+];
+/* hasil: [{nama,rumus,contoh:[potongan kalimat]}] */
+function grFind(text,nlp){
+  const used=[],out=new Map();
+  const free=(a,b)=>!used.some(([x,y])=>a<y&&b>x);
+  const add=(nama,rumus,c)=>{if(!out.has(nama))out.set(nama,{nama,rumus,contoh:[]});const l=out.get(nama).contoh;if(!l.includes(c))l.push(c)};
+  /* kata depan "to" hanya dihitung infinitive kalau kata sesudahnya dikenali sebagai kata kerja */
+  const T=[];
+  if(nlp)nlp(text).json({offset:true}).forEach(s=>s.terms.forEach(t=>{if(t.text)T.push({s:t.offset.start,e:t.offset.start+t.offset.length,t:t.text,g:new Set(t.tags)})}));
+  const at=i=>T.find(x=>i>=x.s&&i<x.e);
+  const waktu=[];
+  GR_POLA.forEach(([grp,nama,rumus,src])=>{
+    const re=new RegExp('(?<![A-Za-z\'’])(?:'+src+')(?![A-Za-z])','gi');let m;
+    while((m=re.exec(text))){
+      const a=m.index;let b=a+m[0].length;
+      if(nama==='To-infinitive'){const w=at(b-1);if(w&&!w.g.has('Verb')&&!w.g.has('Infinitive'))continue;if(!w&&/^to (the|a|an|my|his|her|their|our|its|this|that)$/i.test(m[0]))continue}
+      if(grp==='v'){if(!free(a,b))continue;used.push([a,b])}
+      if(nama==='Preposisi waktu')waktu.push([a,b]);
+      else if(nama.startsWith('Preposisi')&&waktu.some(([x,y])=>a<y&&b>x))continue;
+      if(/^(Preposisi|Artikel)/.test(nama)){   // kalau berhenti di kata sifat, sertakan bendanya
+        const w=at(b-1),nxt=w&&T[T.indexOf(w)+1];
+        if(w&&w.g.has('Adjective')&&nxt&&nxt.g.has('Noun'))b=nxt.e;
+      }
+      add(nama,rumus,text.slice(a,b));
+    }
+  });
+  /* simple present & simple past butuh pengenal jenis kata */
+  T.forEach((x,i)=>{
+    if(!x.g.has('Verb')||!free(x.s,x.e))return;
+    if(['Modal','Gerund','Participle'].some(k=>x.g.has(k)))return;
+    const prev=T[i-1],pw=prev?prev.t.toLowerCase():'';
+    if(/^(to|will|can|could|would|should|must|may|might|be|been|being)$/.test(pw))return;
+    const phrase=prev&&(prev.g.has('Noun')||prev.g.has('Pronoun'))?text.slice(prev.s,x.e):x.t,w=x.t.toLowerCase();
+    const past=x.g.has('PastTense')||/^(was|were|did|had)$/.test(w);
+    if(past)add('Simple past','subjek + V2 (was/were untuk to be)',phrase);
+    else if(x.g.has('PresentTense')||x.g.has('Copula')||x.g.has('Infinitive'))add('Simple present','subjek + V1 / V-s (am/is/are untuk to be)',phrase);
+  });
+  return[...out.values()];
+}
+/* isi sendiri kata yang cocok dengan pola dari daftar (global), tidak hanya dari contohnya */
+const grEsc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const grAll=(s,src)=>[...s.matchAll(new RegExp('(?<![A-Za-z’\'])(?:'+src+')(?![A-Za-z])','gi'))].map(m=>m[0]);
+function grForms(v){   // semua bentuk satu kata kerja
+  const irr=FB_IRR.find(x=>x[0]===v);
+  return'(?:'+[...new Set([...fbVerbForms(v),...(irr||[])])].map(grEsc).join('|')+')';
+}
+const GR_ALIAS=[   // [nama pola di daftar, nama aturan otomatis]
+  [/present perfect passive/,'Present perfect passive'],[/past perfect passive/,'Past perfect passive'],
+  [/present perfect (continuous|progressive)/,'Present perfect continuous'],[/past perfect (continuous|progressive)/,'Past perfect continuous'],
+  [/present perfect(?! (passive|continuous))/,'Present perfect'],[/past perfect(?! (passive|continuous))/,'Past perfect'],
+  [/(simple )?present( simple)? passive|passive.*(present|sekarang)/,'Passive voice (sekarang)'],[/(simple )?past( simple)? passive|passive.*(past|lampau)/,'Passive voice (lampau)'],
+  [/present (continuous|progressive)/,'Present continuous'],[/past (continuous|progressive)/,'Past continuous'],
+  [/^(simple present|present simple)( tense)?$/,'Simple present'],[/^(simple past|past simple)( tense)?$/,'Simple past'],
+  [/^(simple future|future simple)/,'Simple future'],[/infinitive of purpose|verb \+ to|^to[- ]infinitive/,'To-infinitive'],
+  [/comparative(?!.*below)/,'Comparative (perbandingan)'],[/superlative/,'Superlative (paling)'],[/conditional/,'Conditional (pengandaian)'],
+  [/there (is|are)/,'There is / there are'],[/possessive noun/,'Possessive \'s']
+];
+/* hasil: {c:[potongan kalimat], rule:nama aturan yang sudah diwakili, word:kata kunci yang sudah diwakili} */
+function grMatch(p,s,auto){
+  const n=p.nama.toLowerCase().replace(/\s+/g,' ').trim(),out={c:[]};
+  const NEXT="(?: "+GR_NP+")?";
+  let m;
+  if(/present simple negative|simple present negative/.test(n))out.c=grAll(s,"(?:do|does)(?: not|n['’]t) [a-z]+");
+  else if((m=n.match(/^modal (can|could|will|would|should|may|might|must)\b(.*)$/))){
+    const w=m[1],base=w==='will'?"(?:will|won['’]t)":w==='can'?"(?:can|can['’]t|cannot)":w+"(?:n['’]t)?";
+    const tail=/passive/.test(m[2])?" (?:not )?be "+GR_PP:/negative/.test(m[2])?"(?: not)? [a-z]+":" (?:not )?(?:also )?[a-z]+";
+    out.c=grAll(s,base+tail);
+    if(/negative/.test(m[2]))out.c=out.c.filter(x=>/not|n['’]t/i.test(x));
+  }
+  else if((m=n.match(/^(?:preposition|preposisi) ([a-z]+)$/))||(m=n.match(/^(?:article|artikel|coordinating conjunction|subordinating conjunction|conjunction|(?:demonstrative|possessive|indefinite) (?:determiner|pronoun)|personal pronoun|relative pronoun|determiner|quantifier): ([a-z ]+)$/))){
+    out.word=m[1];out.c=grAll(s,grEsc(m[1])+(/pronoun: them/.test(n)?'':NEXT));
+  }
+  else if((m=n.match(/^phrasal verb: ([a-z]+) (.+)$/)))out.c=grAll(s,grForms(m[1])+'(?: [a-z]+){0,2}? '+grEsc(m[2]));
+  else if((m=n.match(/^verb \+ preposition: ([a-z]+) ([a-z]+)$/)))out.c=grAll(s,grForms(m[1])+'(?: [a-z]+){0,3}? '+m[2]);
+  else if((m=n.match(/^(?:adjective|noun) \+ preposition: ([a-z ]+)$/)))out.c=grAll(s,grEsc(m[1]));
+  else if(/preposition \+ gerund/.test(n))out.c=grAll(s,"(?:by|for|of|without|before|after|in|on|about|from) "+GR_ING);
+  else if(/^by \+ gerund/.test(n))out.c=grAll(s,"by "+GR_ING);
+  else if(/passive.*\bby\b/.test(n))out.c=grAll(s,"(?:am|is|are|was|were|been|be) "+GR_PP+" by"+NEXT);
+  else if((m=n.match(/^relative clause: (which|where|who)$/)))out.c=grAll(s,"[a-z]+,? (?:in )?"+m[1]+" [a-z'’]+");
+  else{
+    const a=GR_ALIAS.find(([re])=>re.test(n));
+    const name=a?a[1]:(auto.find(h=>h.nama.toLowerCase()===n)||{}).nama;
+    if(name){out.rule=name;const h=auto.find(x=>x.nama===name);if(h)out.c=h.contoh.slice()}
+  }
+  /* tambahkan contoh dari daftar yang memang ada di kalimat ini */
+  const low=s.toLowerCase();
+  p.contoh.forEach(c=>{if(grAll(s,grEsc(c)).length&&!out.c.some(x=>x.toLowerCase()===c.toLowerCase()))out.c.push(c)});
+  return out;
+}
+/* semua pola di satu kalimat: dari daftar (diisi otomatis) + pola otomatis yang belum diwakili */
+function grSentence(s,own,nlp){
+  const auto=grFind(s,nlp);if(!own.length)return auto;
+  const list=[],rules=new Set(),words=new Set();
+  own.forEach(p=>{
+    const r=grMatch(p,s,auto);if(!r.c.length)return;
+    if(r.rule)rules.add(r.rule);if(r.word)words.add(r.word);
+    list.push({...p,contoh:r.c});
+  });
+  const shown=list.flatMap(p=>p.contoh.map(c=>c.toLowerCase()));
+  auto.forEach(h=>{
+    if(rules.has(h.nama))return;
+    const c=h.contoh.filter(x=>{const l=x.toLowerCase();return!shown.includes(l)&&!(/^(Preposisi|Artikel|Kata sambung|Kata ganti)/.test(h.nama)&&words.has(l.split(' ')[0]))});
+    if(c.length)list.push({...h,contoh:c});
+  });
+  return list;
+}
+function grItem(p,max){
+  const d=mk('div','wrgi');d.append(mk('span','wrgk',p.nama),mk('span','wrgr',p.rumus));
+  const f=mk('span','wrgf');p.contoh.slice(0,max).forEach((c,i)=>{if(i)f.appendChild(document.createTextNode(' · '));f.appendChild(mk('b',null,c))});
+  d.appendChild(f);if(p.ket)d.appendChild(mk('span','wrgr',p.ket));return d;
+}
+function grBox(s){
+  const bx=mk('div','wrg');
+  if(baseOf(sl())!=='en')return bx;
+  bx.appendChild(mk('div','wrl','Pola grammar di kalimat ini'));
+  const body=mk('div','wrg'),all=document.createElement('details'),sum=mk('summary','wrl','Semua pola grammar di bacaan ini'),list=mk('div','wrg');
+  all.append(sum,list);bx.append(body,all);
+  body.appendChild(mk('div','wrgs','Mengenali pola…'));
+  const draw=nlp=>{
+    body.textContent='';
+    const own=D.grammar||[];
+    const r=grSentence(s.text,own,nlp);r.forEach(p=>body.appendChild(grItem(p,8)));
+    if(!r.length)body.appendChild(mk('div','wrgs','Tidak ada pola yang dikenali di kalimat ini.'));
+    if(!nlp)body.appendChild(mk('div','wrgs','Pengenal kata gagal dimuat, jadi simple present dan simple past tidak ditampilkan.'));
+    const fill=()=>{
+      if(!all.open||list.childNodes.length)return;
+      const m=new Map();
+      own.forEach(p=>m.set(p.nama,{...p,contoh:[...p.contoh]}));
+      SENTS.filter(x=>!x.heading).forEach(x=>grSentence(x.text,own,nlp).forEach(p=>{
+        if(!m.has(p.nama))m.set(p.nama,{...p,contoh:[]});
+        const l=m.get(p.nama).contoh;p.contoh.forEach(c=>{if(!l.some(y=>y.toLowerCase()===c.toLowerCase()))l.push(c)});
+      }));
+      m.forEach(p=>list.appendChild(grItem(p,own.length?8:3)));
+    };
+    all.ontoggle=fill;fill();
+  };
+  grLoad().then(draw,()=>draw(null));
+  return bx;
+}
 function wrDraw(){
   const b=$('wrBox');b.textContent='';
   $('roSub').textContent='Menulis · '+(D&&D.title||'');
@@ -3050,6 +3658,7 @@ function wrDraw(){
     [ck,ht,sk].forEach(x=>x.type='button');
     ck.onclick=wrCheck;ht.onclick=()=>{it.ans=ta.value;it.hint=true;wrDraw();$('wrIn').focus({preventScroll:true})};sk.onclick=()=>wrCheck(true);
     ht.disabled=it.hint;bar.append(ck,ht,sk);L.appendChild(bar);
+    L.appendChild(hpLiveBox(ta,it));   // grammar langsung saat mengetik
     ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();wrCheck()}};
     R.appendChild(mk('div','wrph','Hasil pengecekan dan jawaban yang benar muncul di sini.'));
     b.append(top,L,R);
@@ -3063,6 +3672,7 @@ function wrDraw(){
   if(RS.kind!=='skip'){
     R.appendChild(mk('div','wrl','Jawabanmu'));
     const mine=mk('div','wra');RS.B.forEach((x,k)=>mine.appendChild(mk('span','wrw '+(RS.d.mb[k]?'ok':'bad'),x.t)));R.appendChild(mine);
+    if(RS.kind!=='ok'&&it.ans)R.appendChild(hpBox(it));   // grammar (tidak memengaruhi skor)
   }
   R.appendChild(mk('div','wrl','Jawaban yang benar'));
   const ans=mk('div','wra'),A=RS.A;let p=0;
@@ -3073,6 +3683,7 @@ function wrDraw(){
   const rd=mk('button','pill','📖 Lihat di bacaan');rd.type='button';rd.onclick=()=>{const i=s.i;roClose();go(i);requestAnimationFrame(()=>{const e=SENTS[i]&&SENTS[i].el;if(e&&e.isConnected)e.scrollIntoView({block:'center'})})};
   const nx=mk('button','pill main',WR.i+1>=n?'Lihat skor':'Kalimat berikutnya →');nx.type='button';nx.id='wrNext';nx.onclick=()=>{WR.i++;wrDraw();const t=$('wrIn');if(t)t.focus({preventScroll:true});$('wrMain').scrollTop=0};
   acts.append(nx,rd);R.appendChild(acts);
+  R.appendChild(grBox(s));   // pola grammar yang dipakai di bacaan
   b.append(top,L,R);nx.focus({preventScroll:true});acts.scrollIntoView({block:'nearest'});   // jawaban benar + tombol lanjut langsung terlihat
 }
 function wrCheck(skip){
@@ -3090,6 +3701,7 @@ function wrOpen(){
   const lt=wrLang(sl()),lr=wrLang(pref.tl);
   $('wrTip').textContent='Baca terjemahan ('+lr+') di bawah, lalu tulis kalimat aslinya dalam '+lt+'. Huruf besar/kecil dan tanda baca tidak dinilai. Tekan Enter untuk mengecek. Terjemahan yang belum ada akan dibuat otomatis.';
   $('wrN').value=String(pref.wrN||5);
+  if(baseOf(sl())==='en'&&pref.gcEng!=='lt')hpLoad().catch(()=>{});   // unduh Harper di latar belakang selagi pengguna mengetik
   if(WR.d!==D||WR.tl!==pref.tl||WR.state==='idle')wrStart(true);else wrDraw();
 }
 function setTab(t){
