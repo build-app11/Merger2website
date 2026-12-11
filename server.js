@@ -11,6 +11,7 @@ const podcast = require("./podcast");
 const news = require("./news");
 const article = require("./article");
 const engines = require("./engines");
+const pron = require("./pron");
 const tf = require("./textfmt");
 const fs = require("fs");
 const os = require("os");
@@ -39,7 +40,7 @@ try {
 // (pisahkan koma untuk beberapa origin). "*" hanya untuk uji coba: jangan dipakai di produksi.
 const CORS_ORIGINS = (process.env.CORS_ORIGIN || "").split(",").map((x) => x.trim()).filter(Boolean);
 if (CORS_ORIGINS.includes("*")) console.warn("PERINGATAN: CORS_ORIGIN=* mengizinkan situs mana pun memakai server ini. Sebutkan origin yang dipercaya.");
-app.use("/api", (req, res, next) => {
+app.use(["/api", "/healthz", "/v1/score"], (req, res, next) => {
   const o = req.headers.origin;
   if (o && (CORS_ORIGINS.includes("*") || CORS_ORIGINS.includes(o))) {
     res.set({ "Access-Control-Allow-Origin": CORS_ORIGINS.includes("*") ? "*" : o, Vary: "Origin",
@@ -57,6 +58,7 @@ const lim = (n) => ns.rateLimit({ max: Math.round(n * SCALE), windowMs: 60000 })
 app.use("/api", lim(400));
 app.use(["/api/tts", "/api/translate", "/api/detect", "/api/word", "/api/phon", "/api/extract", "/api/news", "/api/podcast/feed", "/api/file"], lim(150));
 app.use(["/api/podcast/transcribe", "/api/clone"], lim(20));
+app.use("/v1/score", lim(150));
 // Aksi yang mengubah data (suara klon) bisa dikunci dengan token: ADMIN_TOKEN=... npm start (header X-Admin-Token).
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
 const adminOnly = ns.requireToken(ADMIN_TOKEN);
@@ -71,6 +73,10 @@ const wrap = (fn) => async (req, res) => {
 
 // Cek server: dipakai halaman untuk tahu apakah fitur server tersedia
 app.get("/api/health", (req, res) => res.json({ ok: true, app: "learning-fun", version: require("./package.json").version }));
+
+// ---------- Skor ucapan (pronunciada) lewat port yang sama ----------
+app.get("/healthz", pron.proxy);
+app.post("/v1/score", pron.proxy);
 
 // ---------- Halaman statis ----------
 // Folder proyek ini berisi kode server, jadi hanya berkas halaman yang disajikan (bukan server.js, node_modules, models, dsb.).
@@ -469,6 +475,7 @@ app.use((err, req, res, next) => {
 
 app.listen(process.env.PORT || 3000, () => {
   console.log("Buka http://localhost:" + (process.env.PORT || 3000));
+  pron.start();
   engines.status().then((st) => {
     console.log("Mesin suara:", JSON.stringify(st));
   }).catch(() => {});

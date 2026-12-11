@@ -4,6 +4,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node --expose-gc server.js",
+    "semua": "node scripts/start-all.js",
     "build:lang": "node scripts/split-lang.js",
     "check:data": "node scripts/check-data.js",
     "check:syntax": "node scripts/check-syntax.js",
