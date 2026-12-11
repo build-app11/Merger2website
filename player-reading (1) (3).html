@@ -732,7 +732,7 @@ function normalize(j,fallbackTitle){
   }
   if(!paras.length)throw new Error('File ini tidak berisi teks bacaan.');
   const title=(j&&j.title)||fallbackTitle||'Bacaan';
-  return{grammar:(j&&Array.isArray(j.grammar)?j.grammar:[]).filter(g=>g&&g.nama&&Array.isArray(g.contoh)).map(g=>({nama:String(g.nama),rumus:String(g.rumus||''),contoh:g.contoh.map(String),ket:String(g.ket||'')})),title,slug:(j&&j.slug)||title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bacaan',lang:(j&&j.lang)||'en',paras,channel:(j&&j.channel)||'',book:String((j&&j.book)||'').trim(),chapter:Number(j&&j.chapter)||0,questions:Array.isArray(j&&j.questions)?j.questions:[]};
+  return{grammar:(j&&Array.isArray(j.grammar)?j.grammar:[]).filter(g=>g&&g.nama&&Array.isArray(g.contoh)).map(g=>({nama:String(g.nama),rumus:String(g.rumus||''),contoh:g.contoh.map(String),ket:String(g.ket||'')})).concat(colJson(j&&j.collocations)),title,slug:(j&&j.slug)||title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bacaan',lang:(j&&j.lang)||'en',paras,channel:(j&&j.channel)||'',book:String((j&&j.book)||'').trim(),chapter:Number(j&&j.chapter)||0,questions:Array.isArray(j&&j.questions)?j.questions:[]};
 }
 function splitSentences(text){
   if(window.Intl&&Intl.Segmenter){try{const out=[];for(const x of new Intl.Segmenter(sl(),{granularity:'sentence'}).segment(text)){const t=x.segment.trim();if(t)out.push(t)}if(out.length)return out}catch(e){}}
@@ -764,15 +764,11 @@ const partOf=i=>{const k=PARTS.findIndex(r=>i>=r[0]&&i<r[1]);return k<0?0:k};
 /* ---------- latih menulis dengan AI: tombol di akhir bacaan ---------- */
 const AI_SITES=[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/new'],['Grok','https://grok.com/']];
 function aiPrompt(){
-  const lang=wrLang(sl()),body=D.paras.map(p=>p.text).join('\n\n');
-  return 'Kamu adalah guru menulis bahasa '+lang+'. Aku sedang berlatih Summarize Written Text (gaya PTE/Apeuni) untuk melatih pemahaman dan tulisanku sendiri.\n\n'
-    +'Bacaan'+(D.title?' ('+D.title+')':'')+':\n"""\n'+body+'\n"""\n\n'
-    +'Aturan:\n'
-    +'1. Jangan menulis ringkasan untukku dan jangan membocorkan ringkasan versimu sebelum aku selesai.\n'
-    +'2. Sekarang cukup minta aku menulis ringkasan bacaan di atas dalam 50-70 kata dengan kata-kataku sendiri, lalu tunggu jawabanku.\n'
-    +'3. Setelah aku kirim, nilai: Content (0-2: apakah ide utama tercakup dan apa yang terlewat), Form (0-1: jumlah kata 50-70), Grammar (0-2: sebutkan kesalahan beserta perbaikannya), Vocabulary (0-2: ketepatan dan keragaman kata). Beri tahu juga kalau aku terlalu menyalin kalimat bacaan.\n'
-    +'4. Beri 2-3 saran konkret, lalu minta aku menulis ulang versi yang lebih baik.\n'
-    +'5. Jelaskan dalam bahasa Indonesia; contoh kalimat dalam bahasa '+lang+'.';
+  const lang=wrLang(sl()),[x,y]=PARTS[curPart]||[0,SENTS.length];let body='',lp=-1;
+  for(let i=x;i<y;i++){const t=SENTS[i];body+=(lp>=0&&t.para!==lp?'\n\n':lp>=0?' ':'')+t.text;lp=t.para}
+  return 'Kamu guru menulis '+lang+'. Latih aku Summarize Written Text (gaya PTE/Apeuni).\n\n'
+    +'Bacaan'+(D.title?' ('+D.title+(PARTS.length>1?', bagian '+(curPart+1)+'/'+PARTS.length:'')+')':'')+':\n"""\n'+body+'\n"""\n\n'
+    +'Aturan: JANGAN tulis ringkasan untukku. Sekarang suruh aku menulis ringkasan 50-70 kata dengan kata-kataku sendiri, lalu tunggu. Setelah aku kirim, nilai Content (0-2, ide utama yang terlewat), Form (0-1), Grammar (0-2, sebut kesalahan + perbaikan), Vocabulary (0-2), dan beri tahu kalau aku terlalu menyalin bacaan. Beri 2-3 saran, lalu suruh aku menulis ulang. Jelaskan dalam bahasa Indonesia.';
 }
 function aiCopy(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>aiCopyOld(t))}catch(e){}
@@ -781,15 +777,15 @@ function aiCopy(t){
 function aiCopyOld(t){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();return true}catch(e){return false}}
 function aiBox(){
   const w=mk('div','aiw'),m=mk('div','aim');m.setAttribute('role','status');
-  w.append(mk('div','ait','✍️ Latih menulis dengan AI'),mk('p','aid','Tulis ringkasan bacaan ini dengan kata-katamu sendiri, lalu minta AI menilainya. Bacaan dan instruksi latihan disiapkan otomatis.'));
+  w.append(mk('div','ait','✍️ Latih menulis dengan AI'),mk('p','aid','Tulis ringkasan bacaan ini dengan kata-katamu sendiri, lalu minta AI menilainya. Bacaan bagian ini dan instruksi latihan langsung terisi di chat, kamu tinggal tekan Enter.'));
   const r=mk('div','air');
   AI_SITES.forEach(([name,base])=>{
     const a=mk('a','pill',name);a.target='_blank';a.rel='noopener noreferrer';a.href=base;
     a.addEventListener('click',()=>{   // href dihitung saat diklik (bacaan bisa berganti bab)
-      const t=aiPrompt(),q=encodeURIComponent(t),inUrl=q.length<=3500;
+      const t=aiPrompt(),q=encodeURIComponent(t).replace(/%20/g,'+'),inUrl=q.length<=6500;   // spasi jadi + supaya tautan lebih pendek
       a.href=inUrl?base+'?q='+q:base;
       aiCopy(t);
-      m.textContent=inUrl?'Membuka '+name+' dengan instruksi latihan. Teks juga disalin ke clipboard.':'Teks bacaan terlalu panjang untuk dikirim lewat tautan. Sudah disalin: tempel (Ctrl/Cmd+V) di kolom chat '+name+'.';
+      m.textContent=inUrl?'Membuka '+name+'… instruksi sudah terisi di kolom chat, tinggal tekan Enter.':'Bagian ini terlalu panjang untuk dikirim lewat tautan. Sudah disalin: tempel (Ctrl/Cmd+V) di kolom chat '+name+' lalu Enter.';
     });
     r.appendChild(a);
   });
@@ -805,7 +801,7 @@ function showPart(k,scroll){
     fillSentence(s);
     pEl.appendChild(el);pEl.appendChild(document.createTextNode(' '));
   }
-  if(k===PARTS.length-1)col.appendChild(aiBox());   // di akhir bacaan
+  col.appendChild(aiBox());   // di akhir tiap bagian bacaan
   if(scroll!==false)$('text').scrollTop=0;
   paintIpa();inkDraw();vocStats();
 }
@@ -3652,35 +3648,57 @@ function gramRows(line){   // satu baris bisa berisi banyak pola yang menempel: 
   }
   return rows;
 }
-function gramParse(v){
-  return String(v).split('\n').flatMap(gramRows)
-    .filter(a=>a.length>=3&&a[0]&&a[2]&&!/^:?-+:?$/.test(a[0])&&!/^nama( pola)?$/i.test(a[0]))
-    .map(a=>({nama:a[0],rumus:a[1],contoh:a[2].split(';').map(x=>x.replace(/^["“]|["”]$/g,'').trim()).filter(Boolean),ket:a.slice(3).join(' ').trim()}));
+const COL_HEAD=/^[#*=\s]*(?:daftar\s+)?(?:collocations?|colocations?|kolokasi)(?:\s+(?:list|bacaan))?[\s:*=]*$/i;
+const GRM_HEAD=/^[#*=\s]*(?:daftar\s+)?(?:pola\s+)?grammar[\s:*=]*$/i;
+function grSplit(x){return String(x||'').split(';').map(y=>y.replace(/^["“]|["”]$/g,'').trim()).filter(Boolean)}
+function gramParse(v){   // baris setelah judul COLLOCATION dibaca sebagai collocation
+  let col=false;const out=[];
+  String(v).split('\n').forEach(line=>{
+    const t=line.trim();
+    if(COL_HEAD.test(t)){col=true;return}
+    if(GRM_HEAD.test(t)){col=false;return}
+    gramRows(line).forEach(a=>{
+      if(a.length<(col?2:3)||!a[0]||(!col&&!a[2])||/^:?-+:?$/.test(a[0])||/^(nama( pola)?|collocations?|kolokasi)$/i.test(a[0]))return;
+      const c=grSplit(a[2]);
+      out.push({nama:a[0],rumus:a[1]||'',contoh:c.length?c:[a[0]],ket:a.slice(3).join(' ').trim(),...(col?{col:true}:{})});
+    });
+  });
+  return out;
+}
+function colJson(a){   // "collocations" di JSON: [{collocation|nama, jenis, contoh, arti}]
+  return(Array.isArray(a)?a:[]).filter(g=>g&&(g.collocation||g.nama)).map(g=>{
+    const n=String(g.collocation||g.nama),c=Array.isArray(g.contoh)?g.contoh.map(String).filter(Boolean):grSplit(g.contoh);
+    return{nama:n,rumus:String(g.jenis||g.rumus||''),contoh:c.length?c:[n],ket:String(g.arti||g.ket||''),col:true};
+  });
 }
 /* impor daftar pola grammar langsung di Player; disimpan di browser ini per bacaan */
 const grKey=()=>'lf:grammar:'+(D&&D.slug||'')+':'+SENTS.length;
 function grSaved(){try{const v=JSON.parse(localStorage.getItem(grKey()));return Array.isArray(v)?v:null}catch(e){return null}}
 let grMem={k:'',v:null};   // cadangan kalau penyimpanan browser diblokir
-const grOwn=()=>(grMem.k===grKey()&&grMem.v)||grSaved()||D.grammar||[];
-function grRead(text){   // teks daftar pola, atau JSON bacaan / array pola
+const grData=()=>(grMem.k===grKey()&&grMem.v)||grSaved()||D.grammar||[];
+const grOwn=()=>grData().filter(p=>!p.col);   // pola grammar saja
+const colOwn=()=>grData().filter(p=>p.col);   // collocation saja
+function grRead(text){   // teks daftar, atau JSON bacaan / array pola
   const t=String(text).trim();
-  if(/^[[{]/.test(t)){try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.grammar;
-    if(Array.isArray(a))return a.filter(g=>g&&g.nama&&Array.isArray(g.contoh)).map(g=>({nama:String(g.nama),rumus:String(g.rumus||''),contoh:g.contoh.map(String),ket:String(g.ket||'')}))}catch(e){}}
+  if(/^[[{]/.test(t)){try{const j=JSON.parse(t),a=Array.isArray(j)?j:j.grammar,c=Array.isArray(j)?null:j.collocations;
+    if(Array.isArray(a)||Array.isArray(c))return(Array.isArray(a)?a:[]).filter(g=>g&&g.nama&&Array.isArray(g.contoh)).map(g=>({nama:String(g.nama),rumus:String(g.rumus||''),contoh:g.contoh.map(String),ket:String(g.ket||''),...(g.col?{col:true}:{})})).concat(colJson(c))}catch(e){}}
   return gramParse(t);
 }
 function grImport(){
   const d=document.createElement('details'),bx=mk('div','wrg');d.className='wrg';
   if(baseOf(sl())!=='en')return mk('div');
-  const n=grOwn().length;
-  d.appendChild(mk('summary','wrl','Impor pola grammar'+(n?' ('+n+' pola terpasang)':'')));
-  const ta=mk('textarea','wrt');ta.rows=5;ta.setAttribute('aria-label','Daftar pola grammar');
-  ta.placeholder='Tempel daftar di sini. Format: Nama pola | bentukan | contoh; contoh | penjelasan';
+  const n=grOwn().length,m=colOwn().length;
+  d.appendChild(mk('summary','wrl','Impor pola grammar & collocation'+(n||m?' ('+n+' pola, '+m+' collocation terpasang)':'')));
+  const ta=mk('textarea','wrt');ta.rows=5;ta.setAttribute('aria-label','Daftar pola grammar dan collocation');
+  ta.placeholder='Tempel daftar di sini.\nGrammar: Nama pola | bentukan | contoh; contoh | penjelasan\nLalu baris COLLOCATION, diikuti: collocation | jenis | bentuk di bacaan | arti';
   const st=mk('div','wrgs'),bar=mk('div','wrbtns');st.setAttribute('role','status');
   const use=text=>{
     const r=grRead(text);
-    if(!r.length){st.textContent='Tidak ada pola yang terbaca. Periksa formatnya (dipisah tanda |).';return}
-    grMem={k:grKey(),v:r};
-    try{localStorage.setItem(grKey(),JSON.stringify(r))}catch(e){}
+    if(!r.length){st.textContent='Tidak ada pola atau collocation yang terbaca. Periksa formatnya (dipisah tanda |).';return}
+    const g=r.filter(p=>!p.col),c=r.filter(p=>p.col);   // jenis yang tidak ikut diimpor tetap dipertahankan
+    const v=(g.length?g:grOwn()).concat(c.length?c:colOwn());
+    grMem={k:grKey(),v};
+    try{localStorage.setItem(grKey(),JSON.stringify(v))}catch(e){}
     wrDraw();
   };
   const ok=mk('button','pill main','Pakai daftar ini');ok.type='button';ok.onclick=()=>use(ta.value);
@@ -3689,9 +3707,14 @@ function grImport(){
   const pick=mk('button','pill','Pilih file');pick.type='button';pick.onclick=()=>file.click();
   const cp=mk('button','pill','Salin prompt AI');cp.type='button';
   cp.onclick=async()=>{
-    const txt='Daftar SEMUA pola grammar yang dipakai pada bacaan di bawah (tenses, passive, modal, preposisi, artikel, kata sambung, kata ganti, klausa, phrasal verb, dan lainnya).\n'+
-    'Jawab HANYA daftar di dalam satu blok kode, satu pola per baris, tanpa judul dan tanpa tabel, dengan format:\n'+
-    'Nama pola | bentukan | contoh persis dari bacaan (pisahkan dengan ;) | penjelasan singkat bahasa Indonesia\n\nBacaan:\n'+SENTS.map((x,i)=>(i&&x.para!==SENTS[i-1].para?'\n\n':i?' ':'')+x.text).join('');
+    const txt='Buat DUA daftar dari bacaan di bawah:\n'+
+    '1. SEMUA pola grammar yang dipakai (tenses, passive, modal, preposisi, artikel, kata sambung, kata ganti, klausa, phrasal verb, dan lainnya).\n'+
+    '2. SEMUA collocation yang dipakai (verb + noun, adjective + noun, noun + noun, adverb + adjective, verb + adverb, verb + preposition, ungkapan tetap, dan lainnya).\n\n'+
+    'Jawab HANYA di dalam satu blok kode, satu item per baris, tanpa tabel dan tanpa penomoran, persis dengan susunan ini:\n'+
+    'GRAMMAR\n'+
+    'Nama pola | bentukan | contoh persis dari bacaan (pisahkan dengan ;) | penjelasan singkat bahasa Indonesia\n'+
+    'COLLOCATION\n'+
+    'collocation dalam bentuk dasar | jenis (mis. verb + noun) | bentuk persis seperti tertulis di bacaan (pisahkan dengan ;) | arti dalam bahasa Indonesia\n\nBacaan:\n'+SENTS.map((x,i)=>(i&&x.para!==SENTS[i-1].para?'\n\n':i?' ':'')+x.text).join('');
     try{await navigator.clipboard.writeText(txt);st.textContent='Prompt disalin. Tempel ke AI, lalu tempel jawabannya di kotak ini.'}
     catch(e){ta.value=txt;ta.select();st.textContent='Tidak bisa menyalin otomatis. Salin teks yang sudah dipilih di kotak.'}
   };
@@ -3713,7 +3736,7 @@ async function grShow(p,contoh,at){
   const own=grOwn(),list=[];
   SENTS.forEach(s=>{
     if(s.heading)return;
-    const hit=grSentence(s.text,own,nlp).find(x=>x.nama===p.nama);if(!hit)return;
+    const hit=p.col?colSentence(s.text,[p])[0]:grSentence(s.text,own,nlp).find(x=>x.nama===p.nama);if(!hit)return;
     hit.contoh.forEach(c=>{
       const m=new RegExp('(?<![A-Za-z])'+grEsc(c)+'(?![A-Za-z])','i').exec(s.text);
       if(m)list.push({i:s.i,c,a:m.index,b:m.index+m[0].length});
@@ -3734,7 +3757,7 @@ function grStep(d){
 }
 function grCard(p,h,n){
   let c=$('grCard');if(!c){c=mk('div');c.id='grCard';c.setAttribute('role','region');c.setAttribute('aria-label','Pola grammar');document.body.appendChild(c)}
-  c.textContent='';
+  c.textContent='';c.setAttribute('aria-label',p.col?'Collocation':'Pola grammar');
   const t=mk('div');t.append(mk('span','wrgk',p.nama),mk('span','wrgr',p.rumus));
   const ex=mk('span','wrgf');ex.appendChild(mk('b',null,h.c));
   c.append(t,ex);if(p.ket)c.appendChild(mk('div','wrgr',p.ket));
@@ -3751,6 +3774,22 @@ function grItem(p,max,at){
   const d=mk('div','wrgi');d.append(mk('span','wrgk',p.nama),mk('span','wrgr',p.rumus));
   const f=mk('span','wrgf');p.contoh.slice(0,max).forEach((c,i)=>{if(i)f.appendChild(document.createTextNode(' · '));const b=mk('button','grex',c);b.type='button';b.title='Lihat di bacaan';b.onclick=()=>grShow(p,c,at);f.appendChild(b)});
   d.appendChild(f);if(p.ket)d.appendChild(mk('span','wrgr',p.ket));return d;
+}
+/* collocation yang ada di satu kalimat (hanya bentuk yang benar-benar tertulis) */
+function colSentence(s,list){
+  return list.map(p=>({...p,contoh:p.contoh.filter(c=>new RegExp('(?<![A-Za-z])'+grEsc(c)+'(?![A-Za-z])','i').test(s))})).filter(p=>p.contoh.length);
+}
+function klkBox(s){
+  const bx=mk('div','wrg'),own=colOwn();
+  if(baseOf(sl())!=='en')return bx;
+  bx.appendChild(mk('div','wrl','Collocation di kalimat ini'));
+  if(!own.length){bx.appendChild(mk('div','wrgs','Belum ada daftar collocation. Impor lewat menu di bawah (Salin prompt AI).'));return bx}
+  const r=colSentence(s.text,own);r.forEach(p=>bx.appendChild(grItem(p,8,s.i)));
+  if(!r.length)bx.appendChild(mk('div','wrgs','Tidak ada collocation dari daftar di kalimat ini.'));
+  const all=document.createElement('details'),list=mk('div','wrg');
+  all.append(mk('summary','wrl','Semua collocation di bacaan ini ('+own.length+')'),list);bx.appendChild(all);
+  all.ontoggle=()=>{if(all.open&&!list.childNodes.length)own.forEach(p=>list.appendChild(grItem(p,8)))};
+  return bx;
 }
 function grBox(s){
   const bx=mk('div','wrg');
@@ -3841,7 +3880,7 @@ function wrDraw(){
   const rd=mk('button','pill','📖 Lihat di bacaan');rd.type='button';rd.onclick=()=>{const i=s.i;roClose();go(i);requestAnimationFrame(()=>{const e=SENTS[i]&&SENTS[i].el;if(e&&e.isConnected)e.scrollIntoView({block:'center'})})};
   const nx=mk('button','pill main',WR.i+1>=n?'Lihat skor':'Kalimat berikutnya →');nx.type='button';nx.id='wrNext';nx.onclick=()=>{WR.i++;wrDraw();const t=$('wrIn');if(t)t.focus({preventScroll:true});$('wrMain').scrollTop=0};
   acts.append(nx,rd);R.appendChild(acts);
-  R.appendChild(grBox(s));R.appendChild(grImport());   // pola grammar yang dipakai di bacaan
+  R.appendChild(grBox(s));R.appendChild(klkBox(s));R.appendChild(grImport());   // pola grammar yang dipakai di bacaan
   b.append(top,L,R);nx.focus({preventScroll:true});acts.scrollIntoView({block:'nearest'});   // jawaban benar + tombol lanjut langsung terlihat
 }
 function wrCheck(skip){
