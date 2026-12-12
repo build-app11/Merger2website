@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <title>PhraseClip · Learning Fun</title>
 <meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
@@ -99,6 +100,47 @@ header{grid-area:head;display:flex;align-items:center;justify-content:space-betw
 .box button{display:grid;place-items:center;border:2.5px solid var(--line);width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--ink);font-size:.95rem;flex:none;cursor:pointer}
 .box button.go{background:var(--yellow);color:var(--on)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- toggle Video / Baca (segmented control di header) ---- */
+.hd-right{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
+.status{max-width:min(46vw,260px)}
+.seg{position:relative;flex:none;display:grid;grid-template-columns:1fr 1fr;height:40px;padding:3px;border:2.5px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:2px 2px 0 var(--shadow);isolation:isolate}
+.seg .thumb{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border:2px solid var(--line);border-radius:999px;background:var(--yellow);transition:transform .28s cubic-bezier(.3,1.35,.5,1),background .2s}
+.seg[data-m="read"] .thumb{transform:translateX(100%);background:var(--mint)}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 .88rem/1 var(--font-display);cursor:pointer;transition:color .2s}
+.seg button[aria-selected="true"]{color:var(--on)}
+.seg svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.seg button[aria-selected="false"]:hover{color:var(--ink)}}
+
+/* ---- mode Baca: kartu bacaan menggantikan video ---- */
+:root{--paper:#FFFBEC}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#262A4F}}
+:root[data-theme="dark"]{--paper:#262A4F}
+.reader{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);color:var(--ink);--rs:1}
+.reader::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--yellow) 30%,transparent),transparent 46%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--mint) 20%,transparent),transparent 42%)}
+.reader::after{content:"\201C";position:absolute;right:12px;bottom:-.3em;font:700 clamp(6rem,22vw,11rem)/1 var(--font-display);color:var(--coral);opacity:.14;pointer-events:none}
+.rd-top{position:relative;z-index:1;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(12px,3vw,18px) 8px}
+.rd-src{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:4px 12px 4px 8px;border:2px solid var(--line);border-radius:999px;background:var(--surface);font:600 .78rem/1.2 var(--font)}
+.rd-src svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--coral)}
+.rd-src span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-tools{flex:none;display:flex;gap:6px}
+.rd-tools button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font:700 .78rem/1 var(--font-display);cursor:pointer;box-shadow:2px 2px 0 var(--shadow);transition:transform .12s ease,box-shadow .12s ease}
+.rd-tools button:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--shadow)}
+.rd-tools button:disabled{opacity:.35;cursor:default}
+.rd-prog{position:relative;z-index:1;flex:none;height:4px;margin:0 clamp(12px,3vw,18px);border-radius:4px;background:var(--rule);overflow:hidden}
+.rd-prog i{display:block;width:0;height:100%;border-radius:4px;background:var(--coral);transition:width .3s ease}
+.rd-body{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;padding:clamp(12px,2.6vw,20px) clamp(16px,4vw,34px) clamp(20px,4vw,32px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.rd-body.empty{display:flex}
+.rd-body p{margin:0 auto;max-width:62ch;font-family:var(--font-ipa);font-size:calc(var(--rs)*clamp(1.08rem,.98rem + .6vw,1.4rem));line-height:1.75;color:var(--ink);overflow-wrap:break-word;text-wrap:pretty;animation:rdIn .35s ease}
+@keyframes rdIn{from{opacity:0;transform:translateY(6px)}}
+.rd-body b{font-weight:400;color:var(--on);background:linear-gradient(transparent 14%,var(--yellow) 14%,var(--yellow) 92%,transparent 92%);border-radius:4px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rd-body b.cur{background:var(--coral);border-radius:6px;box-shadow:0 0 0 2px var(--line)}
+.rd-empty{margin:auto;max-width:34ch;padding:8px 0;text-align:center;color:var(--muted);font:600 clamp(.88rem,.84rem + .3vw,1rem)/1.5 var(--font)}
+.rd-empty .ic{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 10px;border:2.5px solid var(--line);border-radius:18px;background:var(--yellow);box-shadow:3px 3px 0 var(--shadow);color:var(--on);transform:rotate(-6deg)}
+.rd-empty h3{margin:0 0 4px;font:700 1.1rem/1.2 var(--font-display);color:var(--ink)}
+.rd-empty p{margin:0;font:inherit;max-width:none;animation:none}
+.list li .ls{display:block;margin-top:3px;font:600 .72rem/1.3 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.9}
+.list li.on .ls{color:var(--ink)}
 
 /* ===== Responsif ===== */
 
@@ -238,14 +280,46 @@ body::before,body::after{content:"";position:fixed;z-index:-1;border:2.5px solid
   body::before{right:-70px;top:110px;width:170px;height:170px;border-radius:50%;background:var(--yellow)}
   body::after{left:-70px;bottom:50px;width:150px;height:150px;border-radius:34px;background:var(--mint);-webkit-transform:rotate(18deg);transform:rotate(18deg)}
 }
+
+/* ===== Toggle & mode Baca: responsif ===== */
+@media(max-width:560px){.status{display:none}}
+@media(max-width:380px){.seg{height:38px}.seg button{padding:0 10px;gap:5px;font-size:.82rem}}
+@media(max-width:370px){.bn{display:none}}
+#app.rd .player{background:var(--paper)}
+#app.rd #next{background:var(--yellow);color:var(--on)}
+/* portrait normal: kartu bacaan lebih tinggi dari video 16:9 */
+@media(orientation:portrait) and (min-height:701px){
+  #app.rd .player{aspect-ratio:auto;height:clamp(230px,calc(var(--vh,1vh)*36),540px)}
+}
+/* landscape lega: kartu bacaan selebar kolom kiri */
+@media(orientation:landscape) and (min-width:700px) and (min-height:600px){
+  #app.rd{--pw:calc(100% - var(--gut))}
+  #app.rd .player{aspect-ratio:auto;height:var(--ph)}
+}
+/* layout pendek: toggle & kartu dipadatkan */
+@media(orientation:landscape) and (max-height:599px){
+  .seg{height:var(--btn)}
+  .seg button{padding:0 12px;font-size:.8rem}
+}
+@media(orientation:landscape) and (max-height:599px),(orientation:portrait) and (max-height:700px){
+  .rd-top{padding:6px 10px 4px}
+  .rd-prog{display:none}
+  .rd-tools button{width:28px;height:28px}
+  .rd-body{padding:6px 14px 14px}
+  .rd-body p{font-size:calc(var(--rs)*clamp(.92rem,calc(var(--u)*1.9),1.25rem));line-height:1.6}
+  .reader::after{font-size:5rem}
+  .rd-empty .ic{width:44px;height:44px;margin-bottom:6px}
+  .rd-empty h3{font-size:1rem}
+}
+@media(orientation:landscape) and (max-height:340px){.rd-top{display:none}}
 </style>
 <meta name="description" content="PhraseClip: ketik kata atau frasa, lalu tonton potongan video yang memuatnya untuk melatih pendengaran dan ucapan.">
-<link rel="canonical" href="https://learningfun.zone.id/playphrase.html">
+<link rel="canonical" href="https://learningfun.zone.id/playphrase">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="PhraseClip · Learning Fun">
 <meta property="og:description" content="PhraseClip: ketik kata atau frasa, lalu tonton potongan video yang memuatnya untuk melatih pendengaran dan ucapan.">
-<meta property="og:url" content="https://learningfun.zone.id/playphrase.html">
+<meta property="og:url" content="https://learningfun.zone.id/playphrase">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
@@ -256,11 +330,25 @@ body::before,body::after{content:"";position:fixed;z-index:-1;border:2.5px solid
 <body>
 <div id="app">
   <header>
-    <div class="lf-left"><a class="lf-back" href="index.html" aria-label="Kembali ke index">←</a><div class="brand"><span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>PhraseClip</div></div>
-    <div class="status" id="status">Memuat data…</div>
+    <div class="lf-left"><a class="lf-back" href="./" aria-label="Kembali ke index">←</a><div class="brand"><span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="bn">PhraseClip</span></div></div>
+    <div class="hd-right">
+      <div class="status" id="status" aria-live="polite">Memuat data…</div>
+      <div class="seg" id="seg" role="tablist" aria-label="Mode tampilan" data-m="video">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" id="mVideo" data-m="video" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Video</span></button>
+        <button type="button" role="tab" id="mRead" data-m="read" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg><span>Baca</span></button>
+      </div>
+    </div>
   </header>
 
-  <div class="player"><div id="yt"></div><div class="shield cover show" id="shield"><span class="big">▶</span></div></div>
+  <div class="player"><div id="yt"></div><div class="shield cover show" id="shield"><span class="big">▶</span></div><div class="reader" id="reader" hidden>
+    <div class="rd-top">
+      <span class="rd-src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg><span id="rdSrcT">Bacaan</span></span>
+      <span class="rd-tools"><button type="button" id="fMinus" aria-label="Perkecil teks">A−</button><button type="button" id="fPlus" aria-label="Perbesar teks">A+</button></span>
+    </div>
+    <div class="rd-prog" aria-hidden="true"><i id="rdProg"></i></div>
+    <div class="rd-body empty" id="rdBody"></div>
+  </div></div>
 
   <div class="ctrl">
     <div class="title" id="title">—</div>
@@ -287,6 +375,7 @@ body::before,body::after{content:"";position:fixed;z-index:-1;border:2.5px solid
 const INDEX_URL = 'data/index.json';
 const lessonUrl = slug => `data/${slug}.json`;   // ubah jika nama file materi berbeda
 const PAD_BEFORE = 0.15, PAD_AFTER = 0.25, LAST_LINE_LEN = 5, MAX_LEN = 15;
+const CTX_WORDS = 6;   // mode Baca: jumlah kata sebelum & sesudah kata yang dicari pada kutipan
 /* ========================== */
 
 /* tinggi layar sebenarnya (Chrome lama tidak mengenal dvh) */
@@ -302,7 +391,11 @@ let results = [];         // hasil pencarian saat ini
 let cur = -1;
 let queryRe = null;
 let ytPlayer = null, ytReady = false, pending = null;
-let loading = true;
+let mode = 'video';       // 'video' | 'read'
+let readCorpus = [];      // semua paragraf dari materi bacaan (type: "read")
+let okV = 0, okR = 0;
+const idleStatus = () => mode === 'read' ? `${okR} bacaan • ${readCorpus.length} paragraf` : `${okV} video • ${corpus.length} kalimat`;
+const BOOK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>';
 
 /* ---------- Cache di perangkat (IndexedDB) ----------
    Kunjungan berikutnya langsung tampil dari cache, lalu diperiksa ulang di latar belakang. */
@@ -319,27 +412,63 @@ async function cacheGet(k){
 async function cachePut(k, v){ try{ const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); }catch(e){} }
 const sigOf = str => { let h = 5381; for(let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h) + ':' + str.length; };
 
-/* ---------- Memuat data (hanya materi berupa video) ---------- */
-async function loadAll(){
+/* ---------- Memuat data: per mode, hanya yang sedang dipakai ----------
+   Video  -> hanya materi video.   Baca -> hanya materi bacaan (type: "read").
+   Mode lain baru dimuat ketika toggle diketuk, jadi keduanya tidak pernah dimuat bersamaan. */
+const loaded = {video: false, read: false};                // sudah bisa dipakai (sebagian data cukup)
+const full = {video: false, read: false};                  // sudah termuat seluruhnya
+const loadP = {};                                          // satu proses muat per mode
+let idxP = null;
+const getIndex = () => idxP || (idxP = fetch(INDEX_URL).then(r => r.json()));
+const isLoading = () => !full[mode];
+const wrap = kind => kind === 'read' ? readCorpus : corpus;
+
+function afterLoad(kind){                                  // hanya menyegarkan tampilan jika mode itu masih aktif
+  if(kind !== mode) return;
+  $('status').textContent = idleStatus();
+  if($('q').value.trim()) search($('q').value, true); else { render(); showSuggestions(); }
+}
+
+function ensureLoaded(kind){
+  if(loaded[kind]) return Promise.resolve();
+  return loadP[kind] || (loadP[kind] = loadKind(kind).finally(() => { delete loadP[kind]; }));
+}
+
+async function loadKind(kind){
+  const isRead = kind === 'read', KEY = 'corpus:' + kind + (isRead ? ':v3' : '');   // v3: buang cache bacaan lama yang berisi "[object Object]"
   // 1) tampilkan cache seketika (jika ada); data baru dicek diam-diam di latar belakang
-  const cached = await cacheGet('corpus');
+  const cached = await cacheGet(KEY);
   let shown = false;
-  if(cached && Array.isArray(cached.corpus) && cached.corpus.length){
-    corpus = cached.corpus; loading = false; shown = true;
-    $('status').textContent = `${cached.ok} video • ${corpus.length} kalimat`;
-    if($('q').value.trim()) search($('q').value, true); else showSuggestions();
+  if(cached && Array.isArray(cached.items) && cached.items.length){
+    if(isRead){ readCorpus = cached.items; okR = cached.ok || 0; } else { corpus = cached.items; okV = cached.ok || 0; }
+    loaded[kind] = true; full[kind] = true; shown = true;
+    afterLoad(kind);
   }
 
   let idx;
-  try { idx = await (await fetch(INDEX_URL)).json(); }
-  catch(e){ if(!shown) $('status').textContent = 'Gagal memuat ' + INDEX_URL; return; }
-  const lessons = (idx.lessons || []).filter(l => l.videoId && (!window.LFL || LFL.match(l)));   // lewati podcast/audio; hanya bahasa yang dipelajari
+  try { idx = await getIndex(); }
+  catch(e){ if(!shown && kind === mode) $('status').textContent = 'Gagal memuat ' + INDEX_URL; return; }
+  const lessons = (idx.lessons || []).filter(l =>
+    (isRead ? l.type === 'read' : !!l.videoId) && (!window.LFL || LFL.match(l)));   // hanya bahasa yang dipelajari; video: lewati podcast/audio
   const sig = sigOf(JSON.stringify(lessons) + '|' + (window.LFL && LFL.lang || ''));
   if(shown && cached.sig === sig) return;                  // cache masih terbaru
 
-  const target = shown ? [] : corpus;                      // tanpa cache: isi bertahap seperti biasa
-  let done = 0, ok = 0, i = 0;
-  const upd = () => { if(!shown) $('status').textContent = `Memuat ${done}/${lessons.length} • ${corpus.length} kalimat`; };
+  const target = shown ? [] : wrap(kind);                  // tanpa cache: isi bertahap seperti biasa
+  let done = 0, ok = 0, i = 0, lastFlush = 0;
+  const upd = () => {
+    if(shown || kind !== mode) return;
+    $('status').textContent = queryRe && results.length
+      ? `${resultStatus()} • memuat ${done}/${lessons.length}`
+      : `Memuat ${done}/${lessons.length} • ${target.length} ${isRead ? 'paragraf' : 'kalimat'}`;
+  };
+  /* bertahap: begitu ada data pertama, mode langsung bisa dipakai; sisanya mengalir masuk di latar belakang */
+  const flush = () => {
+    if(shown || !target.length) return;
+    if(!loaded[kind]){ loaded[kind] = true; lastFlush = Date.now(); afterLoad(kind); return; }
+    if(Date.now() - lastFlush < 350) return;
+    lastFlush = Date.now();
+    if(kind === mode) growResults();
+  };
   upd();
   async function worker(){
     while(i < lessons.length){
@@ -348,35 +477,49 @@ async function loadAll(){
         const r = await fetch(lessonUrl(ls.slug));
         if(!r.ok) throw 0;
         const d = await r.json();
-        const lines = d.lines || [];
-        const videoId = d.videoId || ls.videoId;
-        if(!videoId) throw 0;
-        lines.forEach((ln, k) => {
-          if(ln.music || !ln.text) return;
-          const next = lines[k+1];
-          let end = next ? next.start : ln.start + LAST_LINE_LEN;
-          if(end - ln.start > MAX_LEN) end = ln.start + MAX_LEN;
-          if(end - ln.start < 1) end = ln.start + 2;
-          target.push({
-            slug: ls.slug, title: ls.title || d.title || ls.slug, videoId,
-            start: ln.start, end, text: ln.text, ipa: ln.ipa || ''
+        if(isRead){                                        // materi bacaan: {type:"read", paragraphs:[...]}
+          (d.paragraphs || []).forEach((p, k) => {
+            if(p && typeof p === 'object' && p.heading) return;                          // lewati judul/URL/"By" (heading: 1)
+            const t = String(p && typeof p === 'object' ? (p.text || '') : p).trim();   // paragraf bisa berupa string atau {text, heading}
+            if(t) target.push({slug: ls.slug, title: ls.title || d.title || ls.slug, p: k, text: t});
           });
-        });
+        } else {
+          const lines = d.lines || [];
+          const videoId = d.videoId || ls.videoId;
+          if(!videoId) throw 0;
+          lines.forEach((ln, k) => {
+            if(ln.music || !ln.text) return;
+            const next = lines[k+1];
+            let end = next ? next.start : ln.start + LAST_LINE_LEN;
+            if(end - ln.start > MAX_LEN) end = ln.start + MAX_LEN;
+            if(end - ln.start < 1) end = ln.start + 2;
+            target.push({
+              slug: ls.slug, title: ls.title || d.title || ls.slug, videoId,
+              start: ln.start, end, text: ln.text, ipa: ln.ipa || ''
+            });
+          });
+        }
         ok++;
       }catch(e){}
-      done++; upd();
+      done++; flush(); upd();
     }
   }
   await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
-  cachePut('corpus', {sig, ok, corpus: target});
+  if(isRead) okR = ok; else okV = ok;
+  cachePut(KEY, {sig, ok, items: target});
   if(shown){                                               // data berubah: dipakai untuk pencarian berikutnya,
-    corpus = target;                                       // klip yang sedang diputar tidak diganggu
-    $('status').textContent = results.length ? $('status').textContent : `${ok} video • ${corpus.length} kalimat`;
+    if(isRead) readCorpus = target; else corpus = target;  // klip yang sedang diputar tidak diganggu
+    if(kind === mode && !results.length) $('status').textContent = idleStatus();
     return;
   }
-  loading = false;
-  $('status').textContent = `${ok} video • ${corpus.length} kalimat`;
-  if($('q').value.trim()) search($('q').value, true); else showSuggestions();
+  const was = loaded[kind];
+  loaded[kind] = true; full[kind] = true;
+  if(!was){ afterLoad(kind); return; }                     // tak ada data sebelumnya: gambar ulang sekali
+  if(kind === mode){                                       // lengkap: tambahkan sisa tanpa mengganggu posisi baca
+    if(queryRe) growResults(); else showSuggestions();
+    if(queryRe && !results.length) render();               // tampilkan pesan "tidak ada hasil"
+    $('status').textContent = queryRe ? resultStatus() : idleStatus();
+  }
 }
 
 /* ---------- Saran kata ---------- */
@@ -392,12 +535,13 @@ function showSuggestions(){
     words = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);
     $('chips').dataset.mode = 'next';
   } else {
-    if(topCache.n !== corpus.length){                      // hitung sekali saja, bukan tiap ketikan
+    const src = mode === 'read' ? readCorpus : corpus;
+    if(topCache.n !== src.length || topCache.m !== mode){  // hitung sekali saja, bukan tiap ketikan
       const freq = {};
-      corpus.forEach(c => (c.text.toLowerCase().match(/[a-z']+/g) || []).forEach(w => {
+      src.forEach(c => (c.text.toLowerCase().match(/[a-z']+/g) || []).forEach(w => {
         if(w.length > 2 && !STOP.has(w)) freq[w] = (freq[w]||0) + 1;
       }));
-      topCache = {n: corpus.length, words: Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0])};
+      topCache = {n: src.length, m: mode, words: Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0])};
     }
     words = topCache.words;
     $('chips').dataset.mode = 'top';
@@ -416,24 +560,63 @@ $('chips').addEventListener('click', e => {
 });
 
 /* ---------- Pencarian ---------- */
+/* Mode Baca: satu hasil per kemunculan kata, dikutip beberapa kata sebelum & sesudahnya saja */
+function readHit(c, a, b){
+  const t = c.text, ws = [], re = /\S+/g; let m;
+  while((m = re.exec(t))) ws.push([m.index, m.index + m[0].length]);
+  let i = ws.findIndex(w => w[1] > a), j = ws.findIndex(w => w[1] >= b);
+  if(i < 0) i = 0; if(j < 0) j = ws.length - 1;
+  const s = Math.max(0, i - CTX_WORDS), e = Math.min(ws.length - 1, j + CTX_WORDS);
+  return {slug: c.slug, title: c.title, para: t, at: a, ipa: '',
+    text: (s > 0 ? '… ' : '') + t.slice(ws[s][0], ws[e][1]) + (e < ws.length - 1 ? ' …' : '')};
+}
+function addReadHits(c){
+  const g = new RegExp(queryRe.source, 'giu'); let m;
+  while((m = g.exec(c.text))){
+    if(m[0].length === 0){ g.lastIndex++; continue; }
+    results.push(readHit(c, m.index, m.index + m[0].length));
+  }
+}
+let qKey = '', scanFrom = 0;
+function matchFrom(src, from){
+  for(let n = from; n < src.length; n++){
+    const c = src[n];
+    if((c.lc || (c.lc = c.text.toLowerCase())).indexOf(qKey) !== -1 && queryRe.test(c.text)){
+      if(mode === 'read') addReadHits(c); else results.push(c);
+    }
+  }
+}
+function resultStatus(){
+  const vids = new Set(); for(const x of results) vids.add(x.slug);
+  return mode === 'read' ? `${results.length} kutipan • ${vids.size} bacaan` : `${results.length} klip • ${vids.size} video`;
+}
+/* data baru mengalir masuk saat memuat: hanya yang baru dicocokkan lalu ditambahkan ke ujung daftar
+   (klip yang sedang diputar dan posisi gulir tidak berubah) */
+function growResults(){
+  const src = mode === 'read' ? readCorpus : corpus;
+  if(!queryRe || scanFrom >= src.length) return;
+  const before = results.length;
+  matchFrom(src, scanFrom); scanFrom = src.length;
+  if(results.length === before) return;
+  if(shownN < CHUNK) ensureRendered(Math.min(results.length, CHUNK) - 1);
+  $('counter').textContent = `${Math.max(cur+1,0)}/${results.length}`;
+  if(mode === 'read' && cur < 0 && before === 0) play(0);   // bacaan: hasil pertama langsung tampil
+}
 function search(raw, keep, quiet){
   const q = raw.trim();
-  if(!q){ results = []; queryRe = null; cur = -1; render(); showSuggestions(); $('status').textContent = `${corpus.length} kalimat`; return; }
+  const src = mode === 'read' ? readCorpus : corpus;
+  if(!q){ results = []; queryRe = null; cur = -1; render(); showSuggestions(); $('status').textContent = idleStatus(); return; }
   const words = q.split(/\s+/).map(reEsc).join('\\s+');
   // cocokkan sebagai kata utuh (apostrof dianggap bagian kata)
   queryRe = new RegExp(`(?<![\\p{L}\\p{N}'])(${words})(?![\\p{L}\\p{N}'])`, 'iu');
   // saring cepat dulu dengan includes() pada kata terpanjang, baru regex pada kandidat yang tersisa
   const key = q.toLowerCase().split(/\s+/).sort((a,b)=>b.length-a.length)[0];
-  results = [];
-  for(let n = 0; n < corpus.length; n++){
-    const c = corpus[n];
-    if((c.lc || (c.lc = c.text.toLowerCase())).indexOf(key) !== -1 && queryRe.test(c.text)) results.push(c);
-  }
+  results = []; qKey = key;
+  matchFrom(src, 0); scanFrom = src.length;
   if(!keep) cur = -1;
   render();
   clearTimeout(sugT); sugT = setTimeout(showSuggestions, 60);   // saran kata menyusul, tidak menahan ketikan
-  const vids = new Set(); for(const x of results) vids.add(x.slug);
-  $('status').textContent = `${results.length} klip • ${vids.size} video`;
+  $('status').textContent = resultStatus();
   if(!keep && !quiet && results.length) play(0);
 }
 let sugT;
@@ -442,19 +625,19 @@ let t0, t1;
 $('q').addEventListener('input', () => {
   clearTimeout(t0); clearTimeout(t1);
   const v = $('q').value;
-  t0 = setTimeout(() => search(v, false, true), 280);        // daftar diperbarui, video belum dimuat
+  t0 = setTimeout(() => search(v, false, mode !== 'read'), 280);        // daftar diperbarui, video belum dimuat
   t1 = setTimeout(() => {                                    // berhenti mengetik -> baru putar klip pertama
     if($('q').value === v && results.length && cur < 0) play(0);
   }, 1100);
 });
 $('clear').onclick = () => { $('q').value = ''; search(''); $('q').focus(); };
 
-function hl(text, g){
+function hl(text, g, at){
   if(!g) return esc(text);
   g.lastIndex = 0;
   let out = '', last = 0, m;
   while((m = g.exec(text))){
-    out += esc(text.slice(last, m.index)) + '<b>' + esc(m[0]) + '</b>';
+    out += esc(text.slice(last, m.index)) + (m.index === at ? '<b class="cur">' : '<b>') + esc(m[0]) + '</b>';
     last = m.index + m[0].length;
     if(m[0].length === 0) g.lastIndex++;
   }
@@ -466,14 +649,15 @@ function fmt(t){ t = Math.floor(t); return Math.floor(t/60) + ':' + String(t%60)
 /* Daftar digambar bertahap (50 baris), sisanya ditambahkan saat digulir / saat klip maju */
 const CHUNK = 50;
 let shownN = 0, hlRe = null;
-const liHtml = (r, i) => `<li data-i="${i}" class="${i===cur?'on':''}"><span class="n">${i+1}</span>${hl(r.text, hlRe)}<div class="ipa">${esc(r.ipa)}</div></li>`;
+const liHtml = (r, i) => `<li data-i="${i}" class="${i===cur?'on':''}"><span class="n">${i+1}</span>${hl(r.text, hlRe)}${r.para ? `<span class="ls">${esc(r.title)}</span>` : ''}${r.ipa ? `<div class="ipa">${esc(r.ipa)}</div>` : ''}</li>`;
 function render(){
   hlRe = queryRe ? new RegExp(queryRe.source, 'giu') : null;
   shownN = Math.min(results.length, Math.max(CHUNK, cur + 1));
   $('list').innerHTML = results.length
     ? results.slice(0, shownN).map(liHtml).join('')
-    : (queryRe && !loading ? `<div class="empty">Tidak ada klip untuk kata ini.</div>` : '');
+    : (queryRe && !isLoading() ? `<div class="empty">${mode === 'read' ? 'Tidak ada kutipan untuk kata ini.' : 'Tidak ada klip untuk kata ini.'}</div>` : '');
   $('counter').textContent = `${Math.max(cur+1,0)}/${results.length}`;
+  if(mode === 'read' && cur < 0) rdEmpty();
   $('listBox').scrollTop = 0;
 }
 function ensureRendered(i){
@@ -535,7 +719,7 @@ if(window.__ytApi && window.YT && YT.Player) onYouTubeIframeAPIReady();
 const GAP_MS = 500;
 let clipActive = false, advTimer = null;
 function clipEnded(){
-  if(!clipActive) return;
+  if(mode === 'read' || !clipActive) return;
   clipActive = false;
   if(cur < results.length-1){
     const from = cur;
@@ -544,8 +728,98 @@ function clipEnded(){
   }
 }
 
+/* Mode Baca: tampilkan paragraf lengkap di kartu bacaan, kata yang cocok disorot */
+function rdEmpty(){
+  const noHit = queryRe && !isLoading() && !results.length;
+  let h, p;
+  if(isLoading()){ h = 'Memuat bacaan…'; p = 'Sebentar ya, materi sedang disiapkan.'; }
+  else if(noHit){ h = 'Tidak ada kutipan'; p = 'Coba kata lain atau ejaan yang berbeda.'; }
+  else if(results.length){ h = 'Pilih kutipan'; p = 'Ketuk salah satu kutipan di daftar untuk membaca paragraf lengkapnya.'; }
+  else { h = 'Mode Baca'; p = 'Ketik kata di kolom cari, lalu ketuk kutipan untuk membaca paragraf lengkapnya.'; }
+  $('rdBody').className = 'rd-body empty';
+  $('rdBody').innerHTML = `<div class="rd-empty"><div class="ic">${BOOK_SVG}</div><h3>${h}</h3><p>${p}</p></div>`;
+  $('rdSrcT').textContent = 'Bacaan';
+  $('rdProg').style.width = '0';
+}
+function showRead(i){
+  clearTimeout(advTimer); clipActive = false;
+  const r = results[i]; cur = i;
+  ensureRendered(i);
+  document.querySelectorAll('#list li.on').forEach(x => x.classList.remove('on'));
+  const li = $('list').children[i]; if(li) li.classList.add('on');
+  $('counter').textContent = `${cur+1}/${results.length}`;
+  $('title').textContent = r.title;
+  $('rdSrcT').textContent = r.title;
+  $('rdProg').style.width = ((i + 1) / results.length * 100) + '%';
+  const body = $('rdBody');
+  body.className = 'rd-body';
+  body.innerHTML = `<p>${hl(r.para, hlRe, r.at)}</p>`;
+  const m = body.querySelector('b.cur');
+  body.scrollTop = m ? Math.max(0, m.offsetTop - body.clientHeight / 2) : 0;
+  scrollToCurrent();
+}
+
+/* ukuran teks bacaan (A− / A+), diingat di perangkat */
+let rs = 1; try{ rs = parseFloat(localStorage.getItem('lf:pc-rs')) || 1; }catch(e){}
+function setRs(v){
+  rs = Math.min(1.5, Math.max(.8, Math.round(v * 10) / 10));
+  $('reader').style.setProperty('--rs', rs);
+  $('fMinus').disabled = rs <= .8; $('fPlus').disabled = rs >= 1.5;
+  try{ localStorage.setItem('lf:pc-rs', rs); }catch(e){}
+}
+$('fMinus').onclick = () => setRs(rs - .1);
+$('fPlus').onclick = () => setRs(rs + .1);
+
+/* geser kiri/kanan pada kartu bacaan = kutipan berikutnya / sebelumnya */
+let tx = 0, ty = 0;
+$('reader').addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, {passive:true});
+$('reader').addEventListener('touchend', e => {
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+  if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) play(cur + (dx < 0 ? 1 : -1));
+}, {passive:true});
+
+function setMode(m){
+  if(m === mode) return;
+  mode = m;
+  const rd = m === 'read';
+  clearTimeout(advTimer); clipActive = false; pending = null;
+  if(ytReady){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+  $('app').classList.toggle('rd', rd);
+  $('reader').hidden = !rd; $('replay').hidden = rd;
+  $('seg').dataset.m = m;
+  [['mVideo', 'video'], ['mRead', 'read']].forEach(([id, k]) => {
+    const b = $(id), on = k === m;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+  });
+  $('q').placeholder = rd ? 'Cari kata di bacaan…' : 'Ketik kata atau frasa…';
+  $('title').textContent = '—';
+  results = []; cur = -1; queryRe = null;
+  topCache = {n: -1, words: []};
+  if(loaded[m]){
+    search($('q').value, false, true);
+    if(rd && results.length) play(0);
+  } else {                                                 // belum dimuat: muat hanya mode ini
+    render(); showSuggestions();
+    $('status').textContent = 'Memuat data…';
+    ensureLoaded(m).then(() => { if(mode === m && rd && results.length && cur < 0) play(0); });
+  }
+  try{ localStorage.setItem('lf:pc-mode', m); }catch(e){}
+}
+$('mVideo').onclick = () => setMode('video');
+$('mRead').onclick = () => setMode('read');
+$('seg').addEventListener('keydown', e => {
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const m = e.key === 'ArrowRight' ? 'read' : 'video';
+  setMode(m); $(m === 'read' ? 'mRead' : 'mVideo').focus();
+});
+/* saat belum ada klip aktif, teks status juga tampil di baris judul (status di header disembunyikan pada layar sempit) */
+new MutationObserver(() => { if(cur < 0) $('title').textContent = $('status').textContent; })
+  .observe($('status'), {childList:true});
+
 function play(i){
   if(i < 0 || i >= results.length) return;
+  if(mode === 'read') return showRead(i);
   clearTimeout(advTimer);
   clipActive = false;
   const r = results[i];
@@ -566,7 +840,7 @@ $('prev').onclick = () => play(cur-1);
 $('next').onclick = () => play(cur+1);
 /* play / pause (tap video atau tombol); jika klip sudah selesai, putar ulang klip itu */
 function toggle(){
-  if(!ytReady || cur < 0) return;
+  if(mode === 'read' || !ytReady || cur < 0) return;
   const s = ytPlayer.getPlayerState();
   if(s === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
   else if(s === YT.PlayerState.PAUSED) ytPlayer.playVideo();
@@ -575,7 +849,9 @@ function toggle(){
 $('replay').onclick = toggle;
 $('shield').onclick = toggle;
 
-loadAll();
+setRs(rs);
+try{ if(localStorage.getItem('lf:pc-mode') === 'read') setMode('read'); }catch(e){}
+if(!loaded[mode]) ensureLoaded(mode);
 </script>
 <script>
 /* Bilah tab bawah Learning Fun (jangan dipasang di player video/audio).
@@ -584,13 +860,13 @@ loadAll();
   const TABS = [
     { id: 'beranda',  label: 'Beranda',   href: './',            match: ['', 'index'],
       icon: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1H9.5v-5.5h5V20h3a1 1 0 0 0 1-1V9.8"/>' },
-    { id: 'cari',     label: 'Cari',      href: 'playphrase.html', match: ['playphrase', 'phrase'],
+    { id: 'cari',     label: 'Cari',      href: 'playphrase', match: ['playphrase', 'phrase'],
       icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
-    { id: 'path',     label: 'Path',      href: 'path.html',     match: ['path'],
+    { id: 'path',     label: 'Path',      href: 'path',     match: ['path'],
       icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5"/>' },
-    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata.html', match: ['kosakata'],
+    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata', match: ['kosakata'],
       icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>' },
-    { id: 'akun',     label: 'Akun',      href: 'akun.html',     match: ['akun'],
+    { id: 'akun',     label: 'Akun',      href: 'akun',     match: ['akun'],
       icon: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>' }
   ];
   const file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');

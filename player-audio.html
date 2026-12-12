@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-lf="fg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
 <title>Memuat…</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Gentium+Plus:ital,wght@0,400;1,400&display=swap">
 <style>:root{--bg:#EEF2FF;--fg:#14162B;--muted:#4F5575;--accent:#FFD23F;--accent-soft:#FFF0B3;--line:#D3D9F2;--bar:#FFFFFF;--head:#14162B;--field:#FFFFFF;--warn:#B3261E;--ink:#14162B;--shadow:#14162B;--on:#14162B;--accent-text:#1F5FB8;--ui:#0B7A58;--ui-soft:#DDF5EC;--ui-on:#FFFFFF;--font-read:"Albert Sans",system-ui,sans-serif;--font-ui:"Albert Sans",system-ui,sans-serif;--font-display:"Fredoka","Albert Sans",system-ui,sans-serif;}@media (prefers-color-scheme:dark){:root{--bg:#101226;--fg:#F2F3FF;--muted:#A9AED6;--accent:#FFD23F;--accent-soft:#4A3F14;--line:#2A2F55;--bar:#1B1E3A;--head:#F2F3FF;--field:#1B1E3A;--warn:#FF8A7D;--ink:#7A80C4;--shadow:#04050E;--on:#14162B;--accent-text:#8DB8FF;--ui:#34D3A1;--ui-soft:#12352B;--ui-on:#0B0D1E;color-scheme:dark}}body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);padding-inline:20px}[hidden]{display:none!important}
@@ -429,12 +430,12 @@
 .dprac .pnqt{margin:8px 0 0;font-size:.95rem;line-height:1.7;color:var(--muted)}
 </style>
 <meta name="description" content="Pemutar audio Learning Fun: audio asli dengan transkrip berwaktu dan IPA di setiap kata.">
-<link rel="canonical" href="https://learningfun.zone.id/player-audio.html">
+<link rel="canonical" href="https://learningfun.zone.id/player-audio">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Pemutar Audio · Learning Fun">
 <meta property="og:description" content="Pemutar audio Learning Fun: audio asli dengan transkrip berwaktu dan IPA di setiap kata.">
-<meta property="og:url" content="https://learningfun.zone.id/player-audio.html">
+<meta property="og:url" content="https://learningfun.zone.id/player-audio">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="robots" content="noindex">
@@ -2248,7 +2249,7 @@ function lfPracDone(after,quiet){ // latihan tuntas sampai akhir -> catat + tamp
   if(after&&after.parentNode){ // layar hasil latihan menutupi daftar, jadi tombolnya ikut ditaruh di layar hasil
     lfPracUndone();
     if(!document.getElementById('lfDoneCss')){var c=document.createElement('style');c.id='lfDoneCss';c.textContent='.lfdone{display:flex;align-items:center;justify-content:center;margin:16px auto 0;max-width:34rem;padding:12px 22px;border:2.5px solid var(--ink,#14162B);border-radius:999px;background:var(--accent,#FFD23F);color:var(--on,#14162B);font:600 1.05rem var(--font-display,system-ui);box-shadow:3px 3px 0 var(--shadow,#14162B);text-decoration:none;text-align:center}';document.head.appendChild(c)}
-    var a=document.createElement('a');a.id='lfDoneLink';a.className='lfdone';a.href='path.html';a.textContent='Selesai ✓ Kembali ke path';
+    var a=document.createElement('a');a.id='lfDoneLink';a.className='lfdone';a.href='path';a.textContent='Selesai ✓ Kembali ke path';
     after.parentNode.insertBefore(a,after.nextSibling);
   }
 }
@@ -2258,7 +2259,7 @@ function lessonEnd(slug,mount,self){
   var from=null,rvDone=false,STEP='';
   try{STEP=new URLSearchParams(location.search).get('step')||''}catch(e){}
   try{
-    if(new URLSearchParams(location.search).get('from')==='path')from='path.html'; // ?from=path dari path.html
+    if(new URLSearchParams(location.search).get('from')==='path')from='path'; // ?from=path dari path.html
     else{ // cadangan untuk tautan lama tanpa from: deteksi lewat referrer
       var r=document.referrer?new URL(document.referrer):null;
       if(r&&r.origin===location.origin&&/\/path(\.html)?$/.test(r.pathname))from=r.pathname+r.search;
@@ -2289,7 +2290,7 @@ function lessonEnd(slug,mount,self){
     rvDone=/[?&]rv=1(&|$)/.test(location.search);
     var here=(location.pathname.split('/').pop()||'')+location.search.replace(/([?&])rv=1(&|$)/,'$1').replace(/[?&]$/,'');
     var nx=document.createElement('a');nx.className='eb'+(rvDone?' pri':'');nx.hidden=true;nx.textContent='Lanjut berikutnya →';
-    var rv=document.createElement('a');rv.className='eb'+(rvDone?'':' pri');rv.href='kosakata.html?from='+encodeURIComponent(here);rv.textContent=rvDone?'Review kosakata lagi':'Review kosakata';
+    var rv=document.createElement('a');rv.className='eb'+(rvDone?'':' pri');rv.href='kosakata?from='+encodeURIComponent(here);rv.textContent=rvDone?'Review kosakata lagi':'Review kosakata';
     if(rvDone){bar.appendChild(nx);bar.appendChild(rv)}else{bar.appendChild(rv);bar.appendChild(nx)}
     var note=document.createElement('p');note.hidden=true;note.style.cssText='margin:0;text-align:center;font:500 .9rem var(--font-ui,system-ui);color:var(--muted,#4F5575)';
     bar.insertBefore(note,bar.firstChild);

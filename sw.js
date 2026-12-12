@@ -3,7 +3,7 @@
    - Hanya permintaan GET ke situs yang sama. /api/* (server) dan sumber luar (audio, gambar, YouTube) tidak disentuh.
    - Naikkan VERSION untuk membuang cache lama. */
 'use strict';
-var VERSION = 'lf-v6', SHELL = ['./', 'index.html', 'akun.html', 'i18n.js', 'lf-stats.js', 'lf-collect.js', 'lf-goals.js', 'pwa.js', 'lf-api.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/index.json', 'data/card.json'];
+var VERSION = 'lf-v8', SHELL = ['./', 'index.html', 'akun.html', 'i18n.js', 'theme.js', 'lf-stats.js', 'lf-collect.js', 'lf-goals.js', 'pwa.js', 'lf-api.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/index.json', 'data/card.json'];
 var SLOW_MS = 4000;
 
 self.addEventListener('install', function (e) {
@@ -20,14 +20,20 @@ function cacheable(req, url) {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return false;
   if (url.pathname.indexOf('/api/') === 0) return false;
   if (req.headers.has('range')) return false;                // permintaan sebagian (media) tidak di-cache
-  return /\.(?:html|js|json|css|png|svg|webmanifest|txt|xml)$/i.test(url.pathname) || url.pathname === '/' || url.pathname.slice(-1) === '/';
+  return /\.(?:html|js|json|css|png|svg|webmanifest|txt|xml)$/i.test(url.pathname) || url.pathname === '/' || url.pathname.slice(-1) === '/' || /^\/[A-Za-z0-9_-]+$/.test(url.pathname);   // termasuk URL bersih (/path)
 }
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (!cacheable(req, url)) return;
   e.respondWith(new Promise(function (resolve) {
     var done = false, timer;
-    function fromCache() { return caches.match(req, { ignoreSearch: req.mode === 'navigate' && url.pathname.slice(-5) === '.html' }); }
+    function fromCache() {
+      var nav = req.mode === 'navigate', page = /(?:\.html|\/[A-Za-z0-9_-]+)$/.test(url.pathname);
+      return caches.match(req, { ignoreSearch: nav && page }).then(function (hit) {
+        if (hit || !nav || !/^\/[A-Za-z0-9_-]+$/.test(url.pathname)) return hit;
+        return caches.match(url.pathname + '.html', { ignoreSearch: true });   // /path -> salinan path.html
+      });
+    }
     function fallback() {
       fromCache().then(function (hit) { if (!done) { done = true; clearTimeout(timer); resolve(hit || Response.error()); } });
     }

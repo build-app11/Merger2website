@@ -80,8 +80,20 @@ app.post("/v1/score", pron.proxy);
 
 // ---------- Halaman statis ----------
 // Folder proyek ini berisi kode server, jadi hanya berkas halaman yang disajikan (bukan server.js, node_modules, models, dsb.).
-const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
+const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|theme\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
 app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
+// URL bersih: /path dilayani dari path.html; /path.html dialihkan permanen ke /path (index.html -> /).
+app.get(/^\/([A-Za-z0-9_-]+)\.html$/, (req, res, next) => {
+  const name = req.params[0];
+  if (!fs.existsSync(path.join(ROOT, name + ".html"))) return next();
+  const q = req.originalUrl.indexOf("?");
+  res.redirect(301, (name === "index" ? "/" : "/" + name) + (q >= 0 ? req.originalUrl.slice(q) : ""));
+});
+app.get(/^\/([A-Za-z0-9_-]+)$/, (req, res, next) => {
+  const f = path.join(ROOT, req.params[0] + ".html");
+  if (!fs.existsSync(f)) return next();
+  res.sendFile(f, { dotfiles: "deny", maxAge: 0 }, (e) => { if (e) next(); });
+});
 app.get(STATIC_OK, (req, res, next) => res.sendFile(path.join(ROOT, req.path), { dotfiles: "deny", maxAge: req.path.startsWith("/icons/") ? "7d" : 0 }, (e) => { if (e) next(); }));
 
 // Web Link

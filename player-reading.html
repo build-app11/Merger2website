@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-lf="fg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
 <title>Player Reading</title>
 <meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
@@ -533,12 +534,12 @@ body.tray #ctl{display:none}
 .aiw .aim{margin-top:.7em;font-weight:600;color:var(--ui);min-height:1.3em}
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
-<link rel="canonical" href="https://learningfun.zone.id/player-reading.html">
+<link rel="canonical" href="https://learningfun.zone.id/player-reading">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Player Reading">
 <meta property="og:description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
-<meta property="og:url" content="https://learningfun.zone.id/player-reading.html">
+<meta property="og:url" content="https://learningfun.zone.id/player-reading">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="robots" content="noindex">
@@ -549,7 +550,7 @@ body.tray #ctl{display:none}
 </head>
 <body>
 <header class="bar" id="bar" hidden>
-  <a class="rb" id="back" href="index.html" aria-label="Kembali">←</a>
+  <a class="rb" id="back" href="./" aria-label="Kembali">←</a>
   <h1 id="ttl"></h1>
   <select id="part" aria-label="Bagian"></select>
   <button class="rb" id="bSet" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="setp" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.6 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
@@ -614,7 +615,7 @@ body.tray #ctl{display:none}
 <nav id="chbar" aria-label="Bab buku" hidden></nav>
 
 <section id="empty">
-  <a class="rb" href="reading-generator.html" aria-label="Ke Reading Generator">←</a>
+  <a class="rb" href="reading-generator" aria-label="Ke Reading Generator">←</a>
   <h2>Player Reading</h2>
   <p>Buka hasil Reading Generator: file JSON atau teks biasa. Lewat Reading Generator, tombol <b>Buka di Player</b> langsung membawa teksnya ke sini. Pelajaran yang sudah ada di folder <code>data</code> dibuka dengan <code>player-reading.html?q=slug</code>.</p>
   <label class="open">Pilih file JSON / TXT<input id="file" type="file" accept=".json,.txt,.md,application/json,text/plain" hidden></label>
@@ -2511,7 +2512,7 @@ addEventListener('popstate',()=>{
 });
 function flipClick(e,url,dir){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();flipTo(url,dir)}
 addEventListener('pageshow',()=>$('text').classList.remove('out-n','out-p'));
-const chHref=s=>{const q=new URLSearchParams(location.search);q.set('q',s);q.delete('resume');return 'player-reading.html?'+q.toString()};
+const chHref=s=>{const q=new URLSearchParams(location.search);q.set('q',s);q.delete('resume');return 'player-reading?'+q.toString()};
 async function setupBook(){
   NEXT=null;const bar=$('chbar');bar.hidden=true;bar.innerHTML='';$('nextRow').hidden=true;
   if(!D||!D.book)return;
@@ -2541,7 +2542,7 @@ function start(j,fallback,fromPreview){
   POSOK=!fromPreview;setPanel(false);closeTray();phonBusy.clear();selWas=false;D=normalize(j,fallback);fixLoad(j);document.title=D.title+' · Player Reading';$('ttl').textContent=D.title;
   $('empty').hidden=true;$('bar').hidden=false;$('text').hidden=false;$('ctl').hidden=false;
   const fromPath=new URLSearchParams(location.search).get('from')==='path';
-  $('back').href=fromPreview?'reading-generator.html':fromPath?'path.html':'index.html';
+  $('back').href=fromPreview?'reading-generator':fromPath?'path':'./';
   doneOK=fromPath&&!fromPreview&&new URLSearchParams(location.search).get('step')!=='practice';doneSeen=false;endInit(fromPath,fromPreview);
   $('rate').value=String(pref.rate);$('fs').value=String(pref.fs);document.documentElement.style.setProperty('--fs',pref.fs+'rem');
   $('cVoc').checked=pref.vx===true;document.body.classList.toggle('voc',pref.vx===true);vocTts();$('cIpa').checked=pref.ipa;$('cRm').checked=pref.rm;$('cSayTr').checked=pref.sayTr;applyAnnoUi();
@@ -2577,7 +2578,7 @@ LF.mountPanel($('srv'));
 function finishLesson(){
   try{if(window.LFStats)LFStats.read(D.slug,D.lang)}catch(e){}
   try{const p=JSON.parse(localStorage.getItem('lf:path'))||{};if(!p.done||typeof p.done!=='object')p.done={};p.done[D.slug]={at:Date.now()};localStorage.setItem('lf:path',JSON.stringify(p));localStorage.setItem('lf:path:pending','null')}catch(e){}
-  location.href='path.html';
+  location.href='path';
 }
 
 /* ---------- akhir bacaan: di bawah teks, muncul setelah selesai dibaca ----------
@@ -2611,7 +2612,7 @@ function endInit(fromPath,fromPreview){
   }
   END_RV=/[?&]rv=1(&|$)/.test(location.search);   // baru kembali dari review kosakata: bar langsung tampil
   const here=(location.pathname.split('/').pop()||'')+location.search.replace(/([?&])rv=1(&|$)/,'$1').replace(/[?&]$/,'');
-  const rv=mk('a','pill'+(END_RV?'':' main'),END_RV?'Review kosakata lagi':'Review kosakata');rv.href='kosakata.html?from='+encodeURIComponent(here);
+  const rv=mk('a','pill'+(END_RV?'':' main'),END_RV?'Review kosakata lagi':'Review kosakata');rv.href='kosakata?from='+encodeURIComponent(here);
   const nx=mk('a','pill'+(END_RV?' main':''),'Lanjut berikutnya →');nx.hidden=true;
   const note=mk('p');note.hidden=true;
   if(END_RV){endEl.append(nx,rv,note)}else{endEl.append(rv,nx,note)}
@@ -2732,7 +2733,7 @@ function roRecord(){
 function roFinBtn(f,txt){   // tombol di ringkasan latihan (hanya bila dibuka dari path)
   if(!RO_STEP)return;
   const b=mk('button','pill main',txt||'Selesai latihan ✓');b.type='button';b.style.cssText='display:block;margin:12px auto 0';
-  b.onclick=()=>{roRecord();location.href='path.html'};f.appendChild(b);
+  b.onclick=()=>{roRecord();location.href='path'};f.appendChild(b);
 }
 function roCheck(){
   if(RO.checked){RO.checked=false;$('roFb').hidden=true;roDraw();return}     // "Perbaiki": lanjut menyusun

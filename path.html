@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <title>Jalur belajar · Learning Fun</title>
 <meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
@@ -113,12 +114,12 @@ dialog h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="description" content="Jalur belajar bertahap: selesaikan latihan satu per satu, setiap latihan yang selesai membuka latihan berikutnya.">
-<link rel="canonical" href="https://learningfun.zone.id/path.html">
+<link rel="canonical" href="https://learningfun.zone.id/path">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Jalur belajar · Learning Fun">
 <meta property="og:description" content="Jalur belajar bertahap: selesaikan latihan satu per satu, setiap latihan yang selesai membuka latihan berikutnya.">
-<meta property="og:url" content="https://learningfun.zone.id/path.html">
+<meta property="og:url" content="https://learningfun.zone.id/path">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
@@ -146,7 +147,7 @@ dialog h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
 <dialog id="menu">
   <h2>Progres belajar</h2>
   <p class="meta">Tersimpan di browser ini. Untuk mencadangkan atau memindahkannya ke perangkat lain, pakai Ekspor/Impor di halaman Akun.</p>
-  <a class="btn pri" href="akun.html">Buka halaman Akun</a>
+  <a class="btn pri" href="akun">Buka halaman Akun</a>
   <button class="btn" data-a="rst">Reset progres</button>
   <button class="btn" data-a="close">Tutup</button>
 </dialog>
@@ -161,9 +162,9 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
 (() => {
   const CFG = {
     index: 'data/index.json',
-    viewer: 'player-video.html',        // ?q=slug
-    readViewer: 'player-reading.html',  // ?q=slug (pelajaran bertipe "read")
-    audioViewer: 'player-audio.html',   // ?q=slug (pelajaran yang punya kolom "audio")
+    viewer: 'player-video',        // ?q=slug
+    readViewer: 'player-reading',  // ?q=slug (pelajaran bertipe "read")
+    audioViewer: 'player-audio',   // ?q=slug (pelajaran yang punya kolom "audio")
     perUnit: 7,                         // jumlah pelajaran per unit (5 sebelum Kuis + 2 sesudah Kuis)
     /* pola tipe per unit (7 slot): v = video, r = read, a = audio (selingan). 3 video + 4 read.
        Audio sedikit, jadi menggantikan video di slot AUDIO_SLOT selama stok audio masih ada.
@@ -255,7 +256,7 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
   const stepHref = (l, k) => k === 'learn' ? href(l)
     : k === 'practice' ? href(l) + '&step=practice'
     : href(l);
-  const gateHref = g => 'kosakata.html?from=path&auto=' + g.g + '&q=' + g.slugs.map(encodeURIComponent).join(',');   // ?from=path, sama seperti player
+  const gateHref = g => 'kosakata?from=path&auto=' + g.g + '&q=' + g.slugs.map(encodeURIComponent).join(',');   // ?from=path, sama seperti player
   const gateRec = g => S.gates[g.key] || {};
   const save = () => store.set(CFG.key, S);
 
@@ -501,13 +502,13 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
   const TABS = [
     { id: 'beranda',  label: 'Beranda',   href: './',            match: ['', 'index'],
       icon: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1H9.5v-5.5h5V20h3a1 1 0 0 0 1-1V9.8"/>' },
-    { id: 'cari',     label: 'Cari',      href: 'playphrase.html', match: ['playphrase', 'phrase'],
+    { id: 'cari',     label: 'Cari',      href: 'playphrase', match: ['playphrase', 'phrase'],
       icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
-    { id: 'path',     label: 'Path',      href: 'path.html',     match: ['path'],
+    { id: 'path',     label: 'Path',      href: 'path',     match: ['path'],
       icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5"/>' },
-    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata.html', match: ['kosakata'],
+    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata', match: ['kosakata'],
       icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>' },
-    { id: 'akun',     label: 'Akun',      href: 'akun.html',     match: ['akun'],
+    { id: 'akun',     label: 'Akun',      href: 'akun',     match: ['akun'],
       icon: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>' }
   ];
   const file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
@@ -579,7 +580,7 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
     document.head.appendChild(st);
     const el = document.createElement('div'); el.id = 'lfRemind'; el.setAttribute('role', 'status');
     const t = document.createElement('span'); t.textContent = msg + ' Cadangkan agar tidak hilang saat cache dibersihkan.';
-    const a = document.createElement('a'); a.href = 'akun.html'; a.textContent = 'Cadangkan';
+    const a = document.createElement('a'); a.href = 'akun'; a.textContent = 'Cadangkan';
     const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Tutup pengingat'); x.textContent = '✕';
     x.onclick = () => { try { localStorage.setItem('lf:remind', String(Date.now())); } catch (e) {} el.remove(); };
     el.append(t, a, x);

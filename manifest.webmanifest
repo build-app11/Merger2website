@@ -3,7 +3,7 @@
   "short_name": "Learning Fun",
   "description": "Belajar bahasa dengan video, audio, dan bacaan asli, lengkap dengan IPA di setiap kata.",
   "lang": "id",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#EEF2FF",

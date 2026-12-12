@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
 <title>Shadowing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -540,12 +541,12 @@ body.voc .w.vl b, body.voc .sw.vl { background: rgba(34,180,90,.8); color: #0421
 }
 </style>
 <meta name="description" content="Pemutar shadowing Learning Fun: video asli, transkrip berwaktu, IPA di setiap kata, dan latihan mengulang.">
-<link rel="canonical" href="https://learningfun.zone.id/player-video.html">
+<link rel="canonical" href="https://learningfun.zone.id/player-video">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Shadowing">
 <meta property="og:description" content="Pemutar shadowing Learning Fun: video asli, transkrip berwaktu, IPA di setiap kata, dan latihan mengulang.">
-<meta property="og:url" content="https://learningfun.zone.id/player-video.html">
+<meta property="og:url" content="https://learningfun.zone.id/player-video">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="robots" content="noindex">
@@ -1201,7 +1202,7 @@ function lfPracDone(after,quiet){ // latihan tuntas sampai akhir -> catat + tamp
   if(after&&after.parentNode){ // layar hasil latihan menutupi daftar, jadi tombolnya ikut ditaruh di layar hasil
     lfPracUndone();
     if(!document.getElementById('lfDoneCss')){var c=document.createElement('style');c.id='lfDoneCss';c.textContent='.lfdone{display:flex;align-items:center;justify-content:center;margin:16px auto 0;max-width:34rem;padding:12px 22px;border:2.5px solid var(--ink,#14162B);border-radius:999px;background:var(--accent,#FFD23F);color:var(--on,#14162B);font:600 1.05rem var(--font-display,system-ui);box-shadow:3px 3px 0 var(--shadow,#14162B);text-decoration:none;text-align:center}';document.head.appendChild(c)}
-    var a=document.createElement('a');a.id='lfDoneLink';a.className='lfdone';a.href='path.html';a.textContent='Selesai ✓ Kembali ke path';
+    var a=document.createElement('a');a.id='lfDoneLink';a.className='lfdone';a.href='path';a.textContent='Selesai ✓ Kembali ke path';
     after.parentNode.insertBefore(a,after.nextSibling);
   }
 }
@@ -1221,7 +1222,7 @@ function lessonEnd(slug,mount,self){
   var from=null,rvDone=false,STEP='';
   try{STEP=new URLSearchParams(location.search).get('step')||''}catch(e){}
   try{
-    if(new URLSearchParams(location.search).get('from')==='path')from='path.html'; // ?from=path dari path.html
+    if(new URLSearchParams(location.search).get('from')==='path')from='path'; // ?from=path dari path.html
     else{ // cadangan untuk tautan lama tanpa from: deteksi lewat referrer
       var r=document.referrer?new URL(document.referrer):null;
       if(r&&r.origin===location.origin&&/\/path(\.html)?$/.test(r.pathname))from=r.pathname+r.search;
@@ -1252,7 +1253,7 @@ function lessonEnd(slug,mount,self){
     rvDone=/[?&]rv=1(&|$)/.test(location.search);
     var here=(location.pathname.split('/').pop()||'')+location.search.replace(/([?&])rv=1(&|$)/,'$1').replace(/[?&]$/,'');
     var nx=document.createElement('a');nx.className='eb'+(rvDone?' pri':'');nx.hidden=true;nx.textContent='Lanjut berikutnya →';
-    var rv=document.createElement('a');rv.className='eb'+(rvDone?'':' pri');rv.href='kosakata.html?from='+encodeURIComponent(here);rv.textContent=rvDone?'Review kosakata lagi':'Review kosakata';
+    var rv=document.createElement('a');rv.className='eb'+(rvDone?'':' pri');rv.href='kosakata?from='+encodeURIComponent(here);rv.textContent=rvDone?'Review kosakata lagi':'Review kosakata';
     if(rvDone){bar.appendChild(nx);bar.appendChild(rv)}else{bar.appendChild(rv);bar.appendChild(nx)}
     var note=document.createElement('p');note.hidden=true;note.style.cssText='margin:0;text-align:center;font:500 .9rem var(--font-ui,system-ui);color:var(--muted,#4F5575)';
     bar.insertBefore(note,bar.firstChild);

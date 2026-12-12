@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-lf="fg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
@@ -923,12 +924,12 @@ main,.lf-hd,.qzb,.foot,.bwh,.bwl,body.srs .qzb,body.srs .foot .go,body.srs .foot
 #notes .mh.lipatan{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);padding:13px 14px;text-align:left;cursor:pointer}
 </style>
 <meta name="description" content="Latihan kosakata dengan kartu ulasan berjarak (SM-2 dan FSRS). Cocokkan kata, simpan kata dari pelajaran, impor dan ekspor deck Anki.">
-<link rel="canonical" href="https://learningfun.zone.id/kosakata.html">
+<link rel="canonical" href="https://learningfun.zone.id/kosakata">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Latihan Kosakata · Learning Fun">
 <meta property="og:description" content="Latihan kosakata dengan kartu ulasan berjarak (SM-2 dan FSRS). Cocokkan kata, simpan kata dari pelajaran, impor dan ekspor deck Anki.">
-<meta property="og:url" content="https://learningfun.zone.id/kosakata.html">
+<meta property="og:url" content="https://learningfun.zone.id/kosakata">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2166,8 +2167,8 @@ const gateOk=()=>{if(!GATE)return false;const g=(lfP().gates||{})[GATE];return!!
 function gateDone(){if(!gateOk())return;try{const p=lfP();p.gates[GATE].done=Date.now();localStorage.setItem('lf:path',JSON.stringify(p))}catch(e){}}
 function lfStep(step){if(!ASLUG)return;try{const p=JSON.parse(localStorage.getItem('lf:path'))||{};if(!p.steps||typeof p.steps!=='object')p.steps={};(p.steps[ASLUG]=p.steps[ASLUG]||{})[step]=Date.now();localStorage.setItem('lf:path',JSON.stringify(p));localStorage.setItem('lf:path:pending','null')}catch(e){}}
 /* ---------- kembali ke pelajaran asal: dibuka dari pemutar lewat kosakata.html?from=<halaman pelajaran> ---------- */
-const RET=(()=>{try{let f=new URLSearchParams(location.search).get('from');if(f==='path')f='path.html';if(!f)return'';const u=new URL(f,location.href);
-  if(u.origin!==location.origin||!/\.html$/i.test(u.pathname))return''; // hanya halaman di situs yang sama
+const RET=(()=>{try{let f=new URLSearchParams(location.search).get('from');if(f==='path')f='path';if(!f)return'';const u=new URL(f,location.href);
+  if(u.origin!==location.origin||/\.[A-Za-z0-9]+$/.test(u.pathname)&&!/\.html$/i.test(u.pathname))return''; // hanya halaman di situs yang sama
   u.searchParams.set('rv','1'); // tanda "kosakata sudah direview" untuk pemutar
   return u.href}catch(e){return''}})();
 if(RET){
@@ -5366,13 +5367,13 @@ addEventListener('load',()=>{if(location.hash!=='#notion')return;if(!history.sta
   const TABS = [
     { id: 'beranda',  label: 'Beranda',   href: './',            match: ['', 'index'],
       icon: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1H9.5v-5.5h5V20h3a1 1 0 0 0 1-1V9.8"/>' },
-    { id: 'cari',     label: 'Cari',      href: 'playphrase.html', match: ['playphrase', 'phrase'],
+    { id: 'cari',     label: 'Cari',      href: 'playphrase', match: ['playphrase', 'phrase'],
       icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
-    { id: 'path',     label: 'Path',      href: 'path.html',     match: ['path'],
+    { id: 'path',     label: 'Path',      href: 'path',     match: ['path'],
       icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5"/>' },
-    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata.html', match: ['kosakata'],
+    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata', match: ['kosakata'],
       icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>' },
-    { id: 'akun',     label: 'Akun',      href: 'akun.html',     match: ['akun'],
+    { id: 'akun',     label: 'Akun',      href: 'akun',     match: ['akun'],
       icon: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>' }
   ];
   const file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
