@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <title>Pembuat Shadowing</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=DM+Mono:wght@400;500&family=Gentium+Plus:ital,wght@0,400;1,400&display=swap">
@@ -134,12 +135,12 @@ body.pv { margin: 0; overflow: hidden; }
 .code#bSampleOut { max-height: 320px; overflow: auto; }
 </style>
 <meta name="description" content="Pembuat halaman shadowing: isi link video dan transkrip, hasilnya satu halaman latihan dengan transkrip yang menyorot baris sesuai waktu video dan fonetik per kata.">
-<link rel="canonical" href="https://learningfun.zone.id/video-generator.html">
+<link rel="canonical" href="https://learningfun.zone.id/video-generator">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Learning Fun">
 <meta property="og:title" content="Pembuat Shadowing">
 <meta property="og:description" content="Pembuat halaman shadowing: isi link video dan transkrip, hasilnya satu halaman latihan dengan transkrip yang menyorot baris sesuai waktu video dan fonetik per kata.">
-<meta property="og:url" content="https://learningfun.zone.id/video-generator.html">
+<meta property="og:url" content="https://learningfun.zone.id/video-generator">
 <meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
@@ -152,7 +153,7 @@ body.pv { margin: 0; overflow: hidden; }
 <div id="vIn">
 <main class="wrap">
   <header>
-    <a class="gback" href="index.html" aria-label="Kembali ke beranda">← Beranda</a>
+    <a class="gback" href="./" aria-label="Kembali ke beranda">← Beranda</a>
     <h1>Pembuat halaman shadowing</h1>
     <p class="lead">Isi link video dan tempel transkrip dari toPhonetics. Hasilnya satu file HTML yang siap diunggah, dengan transkrip yang menyorot baris sesuai waktu video, fonetik per kata, fitur ulang, dan kecepatan.</p>
   </header>
@@ -945,7 +946,7 @@ function buildJson() {
 }
 
 /* Preview: JSON disimpan sementara di sessionStorage, lalu player-video.html (di iframe) membacanya sendiri lewat ?preview=1. */
-const PLAYER = 'player-video.html', PV_KEY = 'lf:preview';
+const PLAYER = 'player-video', PV_KEY = 'lf:preview';
 function loadPreview() {
   try { sessionStorage.setItem(PV_KEY, buildJson()); }
   catch (e) { toast('Preview gagal: sessionStorage tidak bisa dipakai di browser ini.', true); return; }
