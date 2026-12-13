@@ -236,6 +236,16 @@ h1, h2, h3, p { margin: 0; }
 .go { align-self: flex-start; margin-top: auto; padding: 8px 20px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--c); color: var(--on); font-family: var(--font-display); font-weight: 600; }
 
 
+/* Ukuran kartu seragam: bagian atas setinggi sama, judul 2 baris, deskripsi 3 baris, tombol selalu di dasar */
+:root { --top: 200px; }
+.card .media { aspect-ratio: auto; height: var(--top); }
+.card.read .rtop, .card.audio .atop { box-sizing: border-box; height: var(--top); justify-content: center; }
+.card .t, .card.read .t, .card.audio .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.4em; }
+.card .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 4.5em; min-height: 3lh; }
+.card .tags { flex-wrap: nowrap; overflow: hidden; min-height: 1.7em; align-content: flex-start; }
+.card .tag { flex: none; }
+.grid { grid-auto-rows: 1fr; }
+
 /* Kartu read: lembar bacaan vertikal (pita kertas bergaris + foto terjepit + sudut terlipat) */
 .card.read { position: relative; }
 .card.read::after { content: ""; position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; background: linear-gradient(315deg, var(--bg) 0 50%, var(--c) 50% 100%); border-left: 2.5px solid var(--line); border-top: 2.5px solid var(--line); border-radius: 12px 0 0 0; }
@@ -1152,7 +1162,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          ${r.description ? `<span class="desc">${esc(r.description)}</span>` : ''}
+          <span class="desc">${esc(r.description || '')}</span>
+          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="rule"><span class="go">Baca</span></span>
         </span>
       </a></li>`;
@@ -1179,7 +1190,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          ${r.description ? `<span class="desc">${esc(r.description)}</span>` : ''}
+          <span class="desc">${esc(r.description || '')}</span>
+          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="rule"><span class="go">${PLAY_SVG}Dengar</span></span>
         </span>
       </a></li>`;
@@ -1197,8 +1209,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          ${r.description ? `<span class="desc">${esc(r.description)}</span>` : ''}
-          ${r.tags.length ? `<span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>` : ''}
+          <span class="desc">${esc(r.description || '')}</span>
+          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="go">${esc(info.verb)}</span>
         </span>
       </a></li>`;
