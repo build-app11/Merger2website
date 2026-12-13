@@ -169,14 +169,12 @@
     scan();
   }
 
-  /* Kartu miring mengikuti kursor (hanya mouse): kilau, bayangan, dan isi kartu ikut bergerak */
+  /* Kilau dan isi kartu bergeser halus mengikuti kursor (hanya mouse). Kartu sendiri tidak dimiringkan. */
   if (fine && list) {
-    let current = null, down = false;
+    let current = null;
     const reset = () => {
       if (!current) return;
-      const st = current.style;
-      st.transform = ''; st.boxShadow = '';
-      ['--gx', '--gy', '--tx', '--ty'].forEach(k => st.removeProperty(k));
+      ['--gx', '--gy', '--tx', '--ty'].forEach(k => current.style.removeProperty(k));
       current = null;
     };
     list.addEventListener('pointermove', e => {
@@ -186,16 +184,11 @@
       current = card;
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      const st = card.style;
-      st.transform = `perspective(800px) rotateX(${-y * 11}deg) rotateY(${x * 11}deg) translate(-3px,-3px)${down ? ' scale(.97)' : ''}`;
-      st.boxShadow = `${9 - x * 16}px ${9 - y * 16}px 0 var(--shadow)`;
-      st.setProperty('--gx', `${(x + .5) * 100}%`);
-      st.setProperty('--gy', `${(y + .5) * 100}%`);
-      st.setProperty('--tx', x.toFixed(3));
-      st.setProperty('--ty', y.toFixed(3));
+      card.style.setProperty('--gx', `${(x + .5) * 100}%`);
+      card.style.setProperty('--gy', `${(y + .5) * 100}%`);
+      card.style.setProperty('--tx', x.toFixed(3));
+      card.style.setProperty('--ty', y.toFixed(3));
     });
-    list.addEventListener('pointerdown', () => { down = true; });
-    addEventListener('pointerup', () => { down = false; });
     list.addEventListener('pointerleave', reset);
   }
 

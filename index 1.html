@@ -240,8 +240,8 @@ h1, h2, h3, p { margin: 0; }
 :root { --top: 200px; }
 .card .media { aspect-ratio: auto; height: var(--top); }
 .card.read .rtop, .card.audio .atop { box-sizing: border-box; height: var(--top); justify-content: center; }
-.card .t, .card.read .t, .card.audio .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.4em; }
-.card .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 4.5em; min-height: 3lh; }
+.card .t, .card.read .t, .card.audio .t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card .desc { flex: 1 0 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .card .tags { flex-wrap: nowrap; overflow: hidden; min-height: 1.7em; align-content: flex-start; }
 .card .tag { flex: none; }
 .grid { grid-auto-rows: 1fr; }
@@ -961,6 +961,10 @@ h1, h2, h3, p { margin: 0; }
   /* ---------- Tampilan ---------- */
   const elList = $('#list'), elCat = $('#catSel'), elChan = $('#chanSel'), elStatus = $('#status'), elQ = $('#q'), elHint = $('#hint');
   const elProg = $('#progress'), elTagRow = $('#tagrow'), elTags = $('#tags');
+  /* Teks pengisi agar semua kartu sama penuh: kalimat tambahan jika deskripsi pendek/kosong, dan chip otomatis jika tanpa tag */
+  const FILL = { read: 'Baca teks pelan-pelan sambil melihat cara baca setiap kata lewat IPA, lalu ulangi dengan suaramu sendiri.', audio: 'Dengarkan, tirukan, dan lihat cara baca setiap kata lewat IPA supaya ucapanmu makin natural.', video: 'Tonton video asli, tirukan ucapannya, dan lihat cara baca setiap kata lewat IPA.', page: 'Buka halaman ini untuk membantu latihan English-mu.' };
+  const descOf = r => { const d = (r.description || '').trim(); const f = FILL[r.read ? 'read' : r.audio ? 'audio' : isLesson(r.path) ? 'video' : 'page']; return d.length >= 60 ? d : (d ? d + ' ' : '') + f; };
+  const tagsOf = r => { if (r.tags.length) return r.tags; const t = [r.read ? 'Bacaan' : r.audio ? 'Audio' : isLesson(r.path) ? 'Video' : 'Alat', 'IPA']; if (r.duration) t.push(r.duration); return t; };
   const PLAY_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 
   const getSeen = () => new Set(store.get('lf:seen') || []);
@@ -1162,8 +1166,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          <span class="desc">${esc(r.description || '')}</span>
-          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
+          <span class="desc">${esc(descOf(r))}</span>
+          <span class="tags">${tagsOf(r).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="rule"><span class="go">Baca</span></span>
         </span>
       </a></li>`;
@@ -1190,8 +1194,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          <span class="desc">${esc(r.description || '')}</span>
-          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
+          <span class="desc">${esc(descOf(r))}</span>
+          <span class="tags">${tagsOf(r).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="rule"><span class="go">${PLAY_SVG}Dengar</span></span>
         </span>
       </a></li>`;
@@ -1209,8 +1213,8 @@ h1, h2, h3, p { margin: 0; }
             ${qa(r)}
           </span>
           <span class="t">${esc(r.title)}</span>
-          <span class="desc">${esc(r.description || '')}</span>
-          <span class="tags">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
+          <span class="desc">${esc(descOf(r))}</span>
+          <span class="tags">${tagsOf(r).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
           <span class="go">${esc(info.verb)}</span>
         </span>
       </a></li>`;
