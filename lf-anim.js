@@ -48,6 +48,42 @@
 @keyframes lfa-shine { 0% { left: -60%; } 35%, 100% { left: 130%; } }
 @keyframes lfa-pop { 40% { scale: 1.16; } }
 @keyframes lfa-eq { to { transform: scaleY(.35); } }
+
+/* ===== Kartu: wow ===== */
+.card { transition: transform .14s ease, box-shadow .14s ease, scale .35s ease, opacity .35s ease, filter .35s ease; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.62), rgba(255,255,255,0) 52%); mix-blend-mode: soft-light; }
+.card:hover::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .grid:has(a.card:hover) > li:not(:hover) a.card { scale: .965; opacity: .82; filter: saturate(.75); }
+}
+.card .media :is(img, .big), .card .photo, .card .disc, .card .play { translate: calc(var(--tx, 0) * -12px) calc(var(--ty, 0) * -12px); }
+.card .media img { transition: scale .5s ease, translate .2s ease-out; }
+.card .media .big, .card .photo, .card .disc { transition: translate .2s ease-out, transform .4s ease; }
+.card .play { transition: scale .25s ${EASE}, translate .2s ease-out; }
+.card:hover .media .big { animation: lfa-glyph .7s ${EASE}; }
+.card:hover .badge i { animation: lfa-spin360 .8s ${EASE}; }
+.card:hover .pill { animation: lfa-hop .5s ${EASE} both; }
+.card:hover .pill:nth-child(2) { animation-delay: .06s; } .card:hover .pill:nth-child(3) { animation-delay: .12s; } .card:hover .pill:nth-child(4) { animation-delay: .18s; }
+.card .go { transition: scale .25s ${EASE}, translate .25s ${EASE}, rotate .25s ${EASE}, box-shadow .2s ease; }
+.card:hover .go { translate: 5px 0; rotate: -2deg; box-shadow: 3px 3px 0 var(--shadow); }
+.card .go::after { content: "\\2192"; display: inline-block; width: 0; margin-left: 0; overflow: hidden; opacity: 0; vertical-align: bottom; transition: width .25s ease, margin-left .25s ease, opacity .25s ease; }
+.card:hover .go::after { width: 1.1em; margin-left: 6px; opacity: 1; }
+.pill.new { animation: lfa-wiggle 3.2s ease-in-out infinite, lfa-glow 2.4s ease-in-out infinite; }
+.card:hover .play::after { content: ""; position: absolute; inset: -2.5px; border: 2.5px solid var(--yellow); border-radius: 50%; animation: lfa-ping 1.1s ease-out infinite; }
+.card.read::after { transition: width .3s ${EASE}, height .3s ${EASE}; }
+.card.read:hover::after { width: 48px; height: 48px; }
+.card.read:hover .rtop { animation: lfa-lines 1.2s linear infinite; }
+.card.audio:hover .atop { animation: lfa-dots 1.2s linear infinite; }
+.card.audio:hover .disc { transform: none; animation: lfa-disc 2.6s linear infinite; }
+@keyframes lfa-glyph { 0% { scale: 1; rotate: 0deg; } 35% { scale: 1.3; rotate: -10deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes lfa-spin360 { to { rotate: 360deg; } }
+@keyframes lfa-hop { 0% { translate: 0 0; } 40% { translate: 0 -6px; rotate: -4deg; } 100% { translate: 0 0; } }
+@keyframes lfa-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,200,40,0); } 50% { box-shadow: 0 0 0 5px rgba(255,200,40,.45); } }
+@keyframes lfa-ping { to { scale: 1.55; opacity: 0; } }
+@keyframes lfa-lines { to { background-position: 0 24px; } }
+@keyframes lfa-dots { to { background-position: 14px 14px; } }
+@keyframes lfa-disc { to { rotate: 360deg; } }
 `;
   document.head.appendChild(style);
 
@@ -96,21 +132,32 @@
 
   /* Muncul saat digulir: sekali saja per elemen, jadi tidak berkedip saat mencari atau memfilter */
   const seen = new Set();
+  let batchIndex = 0;
   let batch = 0, batchTimer = 0;
   const reveal = new IntersectionObserver(entries => entries.forEach(en => {
     if (!en.isIntersecting) return;
     reveal.unobserve(en.target);
     clearTimeout(batchTimer);
     batchTimer = setTimeout(() => { batch = 0; }, 120);
-    (en.target.lfaAnim || { play() {} }).play();
-    if (en.target.lfaAnim) en.target.lfaAnim.effect.updateTiming({ delay: Math.min(batch++, 6) * 90 });
+    const delay = Math.min(batch++, 6) * 90;
+    if (en.target.lfaAnim) { en.target.lfaAnim.effect.updateTiming({ delay }); en.target.lfaAnim.play(); }
+    const c = en.target.firstElementChild;
+    if (c && c.matches('a.card')) {
+      // bayangan "distempel" setelah kartu mendarat, lalu isi kartu muncul berurutan
+      c.animate([{ boxShadow: '0 0 0 0 var(--shadow)' }, { boxShadow: '6px 6px 0 0 var(--shadow)' }], { duration: 520, delay: delay + 380, easing: EASE, fill: 'backwards' });
+      $$('.photo, .disc, .media .big', c).forEach(n => n.animate([{ scale: .2, rotate: '-40deg', opacity: 0 }, { scale: 1, rotate: '0deg', opacity: 1 }], { duration: 650, delay: delay + 250, easing: EASE, fill: 'backwards' }));
+      $$('.badge, .meta, .pill, .t, .desc, .tag, .go, .play', c).forEach((n, i) => n.animate([{ scale: .5, opacity: 0, translate: '0 10px' }, { scale: 1, opacity: 1, translate: '0 0' }], { duration: 450, delay: delay + 420 + i * 45, easing: EASE, fill: 'backwards' }));
+    }
   }), { rootMargin: '0px 0px -6% 0px' });
   const watch = (el, key) => {
     if (seen.has(key)) return;
     seen.add(key);
-    el.lfaAnim = el.animate(
-      [{ opacity: 0, translate: '0 46px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }],
-      { duration: 620, easing: EASE, fill: 'backwards' });
+    const isCard = !!(el.firstElementChild && el.firstElementChild.matches('a.card'));
+    const tilt = (batchIndex++ % 2 ? 1 : -1) * 6;
+    el.lfaAnim = el.animate(isCard
+      ? [{ opacity: 0, translate: '0 90px', rotate: `${tilt}deg`, scale: '.82' }, { opacity: 1, translate: '0 0', rotate: '0deg', scale: '1' }]
+      : [{ opacity: 0, translate: '0 46px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }],
+      { duration: isCard ? 800 : 620, easing: EASE, fill: 'backwards' });
     el.lfaAnim.pause();
     reveal.observe(el);
   };
@@ -122,10 +169,16 @@
     scan();
   }
 
-  /* Kartu miring mengikuti kursor (hanya mouse) */
+  /* Kartu miring mengikuti kursor (hanya mouse): kilau, bayangan, dan isi kartu ikut bergerak */
   if (fine && list) {
-    let current = null;
-    const reset = () => { if (current) { current.style.transform = ''; current = null; } };
+    let current = null, down = false;
+    const reset = () => {
+      if (!current) return;
+      const st = current.style;
+      st.transform = ''; st.boxShadow = '';
+      ['--gx', '--gy', '--tx', '--ty'].forEach(k => st.removeProperty(k));
+      current = null;
+    };
     list.addEventListener('pointermove', e => {
       const card = e.target.closest('a.card');
       if (card !== current) reset();
@@ -133,8 +186,16 @@
       current = card;
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `perspective(900px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translate(-3px,-3px)`;
+      const st = card.style;
+      st.transform = `perspective(800px) rotateX(${-y * 11}deg) rotateY(${x * 11}deg) translate(-3px,-3px)${down ? ' scale(.97)' : ''}`;
+      st.boxShadow = `${9 - x * 16}px ${9 - y * 16}px 0 var(--shadow)`;
+      st.setProperty('--gx', `${(x + .5) * 100}%`);
+      st.setProperty('--gy', `${(y + .5) * 100}%`);
+      st.setProperty('--tx', x.toFixed(3));
+      st.setProperty('--ty', y.toFixed(3));
     });
+    list.addEventListener('pointerdown', () => { down = true; });
+    addEventListener('pointerup', () => { down = false; });
     list.addEventListener('pointerleave', reset);
   }
 
