@@ -237,6 +237,17 @@ h1, h2, h3, p { margin: 0; }
 .go { align-self: flex-start; margin-top: auto; padding: 8px 20px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--c); color: var(--on); font-family: var(--font-display); font-weight: 600; }
 
 
+/* Baris kategori + tombol aksi selalu sejajar; channel di baris sendiri (dipotong "…" jika panjang) */
+.pills { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+.prow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.prow:nth-child(2) { min-height: 30px; }
+.prow:nth-child(2):not(:has(.fol)) { display: none; }
+.prow .pill { flex: none; }
+.prow .pill.cat { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .qa { margin-left: auto; flex: none; }
+.fslot { flex: 1 1 0; min-width: 0; display: flex; }
+.fslot .fol { min-width: 0; }
+
 /* Ukuran kartu seragam: bagian atas setinggi sama, judul 2 baris, deskripsi 3 baris, tombol selalu di dasar */
 :root { --top: 200px; }
 .card .media { aspect-ratio: auto; height: var(--top); }
@@ -1160,11 +1171,8 @@ h1, h2, h3, p { margin: 0; }
         </span>
         <span class="info">
           <span class="pills">
-            <span class="pill">${esc(r.category)}</span>
-            ${r.isNew ? '<span class="pill new">Baru</span>' : ''}
-            ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dibaca</span>' : ''}
-            ${fol(r)}
-            ${qa(r)}
+            <span class="prow"><span class="pill cat">${esc(r.category)}</span> ${r.isNew ? '<span class="pill new">Baru</span>' : ''} ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dibaca</span>' : ''} ${qa(r)}</span>
+            <span class="prow"><span class="fslot">${fol(r)}</span></span>
           </span>
           <span class="t">${esc(r.title)}</span>
           <span class="desc">${esc(descOf(r))}</span>
@@ -1188,11 +1196,8 @@ h1, h2, h3, p { margin: 0; }
         </span>
         <span class="info">
           <span class="pills">
-            <span class="pill">${esc(r.category)}</span>
-            ${r.isNew ? '<span class="pill new">Baru</span>' : ''}
-            ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dicoba</span>' : ''}
-            ${fol(r)}
-            ${qa(r)}
+            <span class="prow"><span class="pill cat">${esc(r.category)}</span> ${r.isNew ? '<span class="pill new">Baru</span>' : ''} ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dicoba</span>' : ''} ${qa(r)}</span>
+            <span class="prow"><span class="fslot">${fol(r)}</span></span>
           </span>
           <span class="t">${esc(r.title)}</span>
           <span class="desc">${esc(descOf(r))}</span>
@@ -1206,12 +1211,8 @@ h1, h2, h3, p { margin: 0; }
         ${media}
         <span class="info">
           <span class="pills">
-            <span class="pill">${esc(r.category)}</span>
-            ${r.audio ? '<span class="pill">Audio</span>' : ''}
-            ${r.isNew ? '<span class="pill new">Baru</span>' : ''}
-            ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dicoba</span>' : ''}
-            ${fol(r)}
-            ${qa(r)}
+            <span class="prow"><span class="pill cat">${esc(r.category)}</span> ${r.audio ? '<span class="pill">Audio</span>' : ''} ${r.isNew ? '<span class="pill new">Baru</span>' : ''} ${seenSet.has(r.path) ? '<span class="pill seen">Sudah dicoba</span>' : ''} ${qa(r)}</span>
+            <span class="prow"><span class="fslot">${fol(r)}</span></span>
           </span>
           <span class="t">${esc(r.title)}</span>
           <span class="desc">${esc(descOf(r))}</span>
