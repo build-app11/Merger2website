@@ -106,8 +106,9 @@ h1, h2, h3, p { margin: 0; }
 /* Header */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; text-decoration: none; }
-.logo { display: grid; place-items: center; width: 40px; height: 40px; border: 2.5px solid var(--line); border-radius: 12px; background: var(--yellow); box-shadow: 3px 3px 0 var(--shadow); }
+.logo { transition: rotate .3s cubic-bezier(.2,.9,.25,1.25), scale .3s cubic-bezier(.2,.9,.25,1.25); display: grid; place-items: center; width: 40px; height: 40px; border: 2.5px solid var(--line); border-radius: 12px; background: var(--yellow); box-shadow: 3px 3px 0 var(--shadow); }
 .right { display: flex; align-items: center; gap: 8px; }
+.brand:hover .logo { rotate: -8deg; scale: 1.1; }
 @media (max-width: 430px) { .brand { white-space: nowrap; font-size: 1.1rem; gap: 8px; } .top { gap: 8px; } .right { gap: 6px; } .right .icon-btn { width: 38px; height: 38px; } }
 .nav { display: flex; gap: 4px; }
 .nav a { padding: 8px 14px; border-radius: 999px; font-weight: 600; text-decoration: none; }
@@ -415,7 +416,7 @@ h1, h2, h3, p { margin: 0; }
 <header class="wrap top">
   <a class="brand" href="./">
     <span class="logo" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg width="30" height="30" viewBox="0 0 28 28" stroke="#14162B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M13 3h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1v4.5L18.5 15H13a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" style="fill:var(--blue)"/><circle cx="16.5" cy="9" r=".9" fill="#fff" stroke="none"/><circle cx="19.5" cy="9" r=".9" fill="#fff" stroke="none"/><path d="M4 11h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5l-4.5 4.5V22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="7.5" cy="15.5" r="1" fill="#14162B" stroke="none"/><circle cx="12.5" cy="15.5" r="1" fill="#14162B" stroke="none"/><path d="M7 18.2q3 2.8 6 0" fill="none"/><path d="M24 20l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" style="fill:var(--coral)" stroke-width="1.2"/></svg>
     </span>
     Learning Fun
   </a>
