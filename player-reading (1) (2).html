@@ -850,32 +850,84 @@ const POS_KEY=[['b','To be'],['a','Auxiliary / Modal'],['n','Noun'],['v','Verb']
 /* urutan penting: tag yang lebih spesifik diperiksa lebih dulu */
 const POS_TAGS=[['Pronoun','p'],['Expression','x'],['Determiner','d'],['Conjunction','c'],['Preposition','i'],['Adverb','r'],['Adjective','j'],['Modal','v'],['Auxiliary','v'],['Copula','v'],['Verb','v'],['Value','m'],['Noun','n']];
 const POS_SRC='https://cdn.jsdelivr.net/npm/compromise@14.14.4/builds/compromise.js';
-let posLib=null;
+/* satu pustaka per bahasa, dipilih dari "lang" pelajaran; diunduh hanya saat dipakai */
+const POS_LIBS={en:[POS_SRC,'nlp'],es:['es-compromise@0.4.0/builds/es-compromise.min.js','esCompromise'],fr:['fr-compromise@0.4.0/builds/fr-compromise.min.js','frCompromise'],it:['it-compromise@0.4.0/builds/it-compromise.min.js','itCompromise'],de:['de-compromise@0.2.0/builds/de-compromise.min.js','deCompromise'],ja:['kuromoji@0.1.2/build/kuromoji.js','kuromoji'],zh:['jieba-wasm@2.2.0/pkg/web/jieba_rs_wasm.js','jiebaWasm']};
+/* Jepang: kuromoji butuh kamus (±17 MB, diunduh sekali lalu di-cache browser); tokenizer dibuat setelah skrip termuat */
+const KURO_DICT='https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';let kuroTok=null,jiebaM=null;   // Mandarin: jieba-wasm (modul ES + wasm ±3,7 MB, kamus sudah di dalamnya)
+const posLibs={};
+const posFn=()=>{const l=POS_LIBS[slBase()];if(!l)return null;if(slBase()==='ja')return kuroTok?(t=>kuroTok.tokenize(t)):null;if(slBase()==='zh')return jiebaM?(t=>jiebaM.tag(t,true)):null;const f=window[l[1]];return f&&(f.default||f)};
 function posLoad(){
-  if(window.nlp)return Promise.resolve();
-  return posLib||(posLib=(async()=>{
-    let src=POS_SRC;
-    try{const c=await caches.open('lf-pos-v1');let hit=await c.match(POS_SRC);
-      if(!hit){const r=await fetch(POS_SRC);if(!r.ok)throw 0;await c.put(POS_SRC,r.clone());hit=r}
+  if(posFn())return Promise.resolve();
+  const lang=slBase(),p=POS_LIBS[lang][0],url=p.startsWith('https:')?p:'https://cdn.jsdelivr.net/npm/'+p;
+  return posLibs[lang]||(posLibs[lang]=(async()=>{
+    if(lang==='zh'){const m=await import(url);await m.default();jiebaM=m;return}
+    let src=url;
+    try{const c=await caches.open('lf-pos-v1');let hit=await c.match(url);
+      if(!hit){const r=await fetch(url);if(!r.ok)throw 0;await c.put(url,r.clone());hit=r}
       src=URL.createObjectURL(new Blob([await hit.blob()],{type:'text/javascript'}))}catch(e){}
     await new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.appendChild(x)});
-    if(!window.nlp)throw 0;
-  })().catch(e=>{posLib=null;throw e}));
+    if(!window[POS_LIBS[lang][1]])throw 0;
+    if(lang==='ja'&&!kuroTok)kuroTok=await new Promise((ok,no)=>window.kuromoji.builder({dicPath:KURO_DICT}).build((e,t)=>e||!t?no(e||0):ok(t)));
+  })().catch(e=>{delete posLibs[lang];throw e}));
 }
-const posOn=()=>!!pref.pos&&!!D&&slBase()==='en';
+/* kata "to be", kata penentu dan kata bantu negasi per bahasa; bentuk yang bisa bermakna lain sengaja tidak dimasukkan */
+const POS_ML={
+  es:{b:'soy eres es somos sois son era eras éramos eran estoy estás está estamos estáis están estaba estabas estábamos estaban ser estar sido estado siendo estando',d:'el la los las un una unos unas mi mis tu tus su sus nuestro nuestra'},
+  fr:{b:"suis es est sommes êtes sont étais était étions étiez étaient serai sera serons serez seront être c'est n'est",d:'le la les un une des du mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs ce cet cette ces'},
+  it:{b:"sono sei è siamo siete ero eri era eravamo eravate erano sarò sarai sarà saremo sarete saranno essere stato stata stati state c'è",d:'il lo la i gli le un uno una mio mia miei mie tuo tua suo sua suoi sue nostro nostra'},
+  de:{b:'bin bist ist sind seid war warst waren wart gewesen',d:'der die das den dem des ein eine einen einem einer eines mein meine dein deine ihr ihre unser unsere kein keine'}
+};
+const posLangTags=(lang,low)=>{const m=POS_ML[lang];if(!m)return'';return m.b.split(' ').includes(low)?'b':m.d.split(' ').includes(low)?'d':''};
+const posOn=()=>!!pref.pos&&!!D&&!!POS_LIBS[slBase()];
 /* kata tugas yang sering salah dikenali tagger: ditetapkan langsung */
 const POS_FIX={};
 [['p','what which who whom whose whoever whatever whichever'],['r','why where when how'],['a',"will would can could shall should may might must cannot can't won't wouldn't couldn't shouldn't shan't mustn't mightn't don't doesn't didn't haven't hasn't hadn't"],['b',"am is are was were be been being isn't aren't wasn't weren't ain't"],['d','a an the my your his its our their every each some any no'],['p','i you he she it we they me him us them mine yours hers ours theirs myself yourself himself herself itself ourselves themselves'],['r','not never always often here there now then very too also soon again almost yesterday today tomorrow tonight'],['i','to of in on at for from with without into onto about under over between among through during until'],['c','and but or nor because although though while whereas unless if']].forEach(([k,ws])=>ws.split(' ').forEach(w=>POS_FIX[w]=k));
+/* kuromoji (IPADIC): pos / pos_detail_1 -> kategori stabilo yang sama dengan bahasa lain */
+function posJa(t){
+  const p=t.pos,d=t.pos_detail_1,b=t.basic_form;
+  if(p==='助動詞')return(b==='です'||b==='だ')?'b':'a';
+  if(p==='名詞')return d==='代名詞'?'p':d==='数'?'m':d==='形容動詞語幹'?'j':'n';
+  if(p==='動詞')return d==='非自立'?'a':'v';
+  if(p==='形容詞')return d==='非自立'?'a':'j';
+  if(p==='副詞')return'r';
+  if(p==='助詞')return'i';
+  if(p==='接続詞')return'c';
+  if(p==='連体詞')return'd';
+  if(p==='感動詞'||p==='フィラー')return'x';
+  if(p==='接頭詞')return d==='数接続'?'m':'';
+  return'';
+}
+/* jieba (gaya ICTCLAS): n*, v*, a*, d*, r*, m*, q*, p, c, u*, y, e, o, t, f, s, z, b */
+function posZh(t){
+  const g=t.tag,w=t.word,c=g[0];
+  if(w==='是')return'b';
+  if(g==='zg')return'r';            // jieba menandai 很/太 dsb. sebagai zg
+  if(c==='u'||g==='y')return'a';    // 助词 (的 了 着 过) & 语气词 (吗 呢)
+  if(g==='p')return'i';
+  if(c==='n'||g==='s'||g==='f')return'n';
+  if(c==='v')return'v';
+  if(c==='a'||c==='z'||g==='b')return'j';
+  if(c==='d'||c==='t')return'r';
+  if(c==='r')return'p';
+  if(c==='m'||c==='q')return'm';
+  if(g==='c')return'c';
+  if(g==='e'||g==='o')return'x';
+  return'';                          // tanda baca, idiom, singkatan, dsb.
+}
 function posTerms(s){
-  if(!s.pos){const out=[];nlp(s.text.replace(/[‘’]/g,"'")).json({offset:true}).forEach(p=>p.terms.forEach(t=>{
+  if(!s.pos&&(slBase()==='ja'||slBase()==='zh')){const ja=slBase()==='ja',out=[],txt=s.text;let off=0;
+    posFn()(txt).forEach(t=>{const sf=ja?t.surface_form:t.word;let a=txt.indexOf(sf,off);if(a<0)a=off;off=a+sf.length;const k=ja?posJa(t):posZh(t);if(k)out.push({a,b:off,k})});s.pos=out}
+  if(!s.pos){const out=[];posFn()(s.text.replace(/[‘’]/g,"'")).json({offset:true}).forEach(p=>p.terms.forEach(t=>{
     if(!t.offset||!t.offset.length)return;
-    const hit=POS_TAGS.find(([tag])=>t.tags.includes(tag));
+    const hit=POS_TAGS.find(([tag])=>t.tags.includes(tag))||(t.tags.includes('Negative')&&['Negative','r']);
     if(hit)out.push({a:t.offset.start,b:t.offset.start+t.offset.length,k:hit[1],cop:t.tags.includes('Copula')})}));s.pos=out}
   return s.pos;
 }
 function posPaint(s){
-  if(!posOn()||!window.nlp||!s.wEls)return;
-  const ts=posTerms(s);
+  if(!posOn()||!posFn()||!s.wEls)return;
+  const ts=posTerms(s),lang=slBase();
+  if(lang==='ja'||lang==='zh'){const pri='nvjrcdpmx';s.wEls.forEach(w=>{const hs=ts.filter(x=>x.a<w.end&&x.b>w.start),h=hs.find(x=>pri.includes(x.k))||hs[0];if(h)w.el.classList.add('pos-'+h.k)});return}
+  if(lang!=='en'){s.wEls.forEach(w=>{const low=w.el.dataset.w.toLowerCase().replace(/’/g,"'"),t=ts.find(x=>x.a<w.end&&x.b>w.start),k=posLangTags(lang,low)||(t&&t.k);if(k)w.el.classList.add('pos-'+k)});return}
   const word=i=>s.wEls[i]?s.wEls[i].el.dataset.w.toLowerCase().replace(/’/g,"'"):'';
   const isVerb=i=>{const x=s.wEls[i];return !!x&&ts.some(t=>t.k==='v'&&t.a<x.end&&t.b>x.start)};
   /* do/have/has/had hanya kata bantu bila diikuti kata kerja (boleh diselingi subjek atau keterangan) */
@@ -903,15 +955,21 @@ function posPaint(s){
     const k=aux?'a':fx?fx:isLike?'v':/'(m|re)$/.test(low)||(/'s$/.test(low)&&hits.some(x=>x.cop))||(/^(he|she|it|that|there|here|what|who|where|how)'s$/.test(low)&&!/^(been|got|gotten|had)$|ed$/.test(next))?'b':POS_FIX[low]||(hits[0]&&hits[0].k);if(k)w.el.classList.add('pos-'+k)});
 }
 function posApply(){
-  const en=!D||slBase()==='en';
-  $('cPos').disabled=!en;$('posNote').textContent=en?'':'hanya bahasa Inggris';
+  const ok=!D||!!POS_LIBS[slBase()];
+  $('cPos').disabled=!ok;$('posNote').textContent=ok?((D&&slBase()==='ja'&&!kuroTok)?'kamus Jepang ±17 MB diunduh saat pertama dipakai':(D&&slBase()==='zh'&&!jiebaM)?'mesin kata Mandarin ±4 MB diunduh saat pertama dipakai':''):'bahasa ini belum didukung';
   const on=posOn();
   document.body.classList.toggle('pos',on);
-  $('cPos').checked=on||(!!pref.pos&&en);
+  $('cPos').checked=on||(!!pref.pos&&ok);
   let key=$('posKey');
   if(!key){key=mk('div');key.id='posKey';key.setAttribute('aria-label','Keterangan warna jenis kata');POS_KEY.forEach(([k,n])=>key.appendChild(mk('span','pos-'+k,n)));$('cPos').closest('label').after(key)}
   key.hidden=!on;
-  if(on)posLoad().then(()=>SENTS.forEach(s=>{if(s.el&&s.el.isConnected)posPaint(s)}),()=>{$('posNote').textContent='gagal memuat, cek internet';say('Stabilo jenis kata gagal dimuat. Cek koneksi internet.',true)});
+  if(D){const L=slBase(),ja=L==='ja',zh=L==='zh',q=k=>key.querySelector('.pos-'+k);
+    q('a').hidden=!(L==='en'||ja||zh);q('x').hidden=!(L==='en'||ja||zh);q('d').hidden=zh;
+    q('a').textContent=ja?'Auxiliary (助動詞)':zh?'Particle (助词)':'Auxiliary / Modal';
+    q('i').textContent=ja?'Particle (助詞)':zh?'Preposition (介词)':'Preposition';
+    q('d').textContent=ja?'Adnominal (連体詞)':'Determiner';
+    q('b').textContent=ja?'To be (です・だ)':zh?'To be (是)':({es:'To be (ser/estar)',fr:'To be (être)',it:'To be (essere)',de:'To be (sein)'})[L]||'To be'}
+  if(on)posLoad().then(()=>{if(slBase()==='ja'||slBase()==='zh')$('posNote').textContent='';SENTS.forEach(s=>{if(s.el&&s.el.isConnected)posPaint(s)})},()=>{$('posNote').textContent='gagal memuat, cek internet';say('Stabilo jenis kata gagal dimuat. Cek koneksi internet.',true)});
 }
 const posSet=v=>{pref.pos=v;savePref();posApply()};
 $('cPos').onchange=e=>posSet(e.target.checked);
