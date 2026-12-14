@@ -550,8 +550,7 @@ body.tray #ctl{display:none}
 body.pos .w.w[class*="pos-"] .pl{background-image:linear-gradient(transparent 68%,var(--pc) 68%,var(--pc) 98%,transparent 98%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 body.pos .w.w.pos-a .pl,#posKey .pos-a{background:repeating-linear-gradient(135deg,var(--pc) 0 3px,transparent 3px 6px) 0 92%/100% .34em no-repeat}
 body.pos .s.cur{background:rgba(127,127,127,.15)}
-#bPos[aria-pressed="true"]{background:var(--accent);color:#14162B}
-#posKey{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 14px;border-bottom:1.5px solid var(--line);font:600 .76rem var(--font-ui);flex:none}
+#posKey{display:flex;flex-wrap:wrap;gap:6px 10px;padding:2px 4px 6px;font:600 .76rem var(--font-ui);text-align:left}
 #posKey span{background:linear-gradient(transparent 55%,var(--pc) 55%,var(--pc) 95%,transparent 95%);padding:0 3px;line-height:1.5}
 </style>
 <meta name="description" content="Pembaca Learning Fun: sorotan kalimat dan kata, suara, terjemahan, romanisasi, IPA, dan popup arti.">
@@ -574,7 +573,6 @@ body.pos .s.cur{background:rgba(127,127,127,.15)}
   <a class="rb" id="back" href="./" aria-label="Kembali">←</a>
   <h1 id="ttl"></h1>
   <select id="part" aria-label="Bagian"></select>
-  <button class="rb" id="bPos" type="button" aria-pressed="false" aria-label="Stabilo jenis kata" title="Stabilo jenis kata">🖍</button>
   <button class="rb" id="bSet" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="setp" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.6 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   <div id="setp" hidden role="dialog" aria-label="Pengaturan">
     <div class="sptabs" role="tablist" aria-label="Menu"><button class="sptab" role="tab" data-sp="set" aria-selected="true" type="button">Pengaturan</button><button class="sptab" role="tab" data-sp="prac" aria-selected="false" type="button">Practice</button></div>
@@ -855,7 +853,14 @@ const POS_SRC='https://cdn.jsdelivr.net/npm/compromise@14.14.4/builds/compromise
 let posLib=null;
 function posLoad(){
   if(window.nlp)return Promise.resolve();
-  return posLib||(posLib=new Promise((ok,no)=>{const x=document.createElement('script');x.src=POS_SRC;x.onload=ok;x.onerror=()=>{posLib=null;x.remove();no()};document.head.appendChild(x)}));
+  return posLib||(posLib=(async()=>{
+    let src=POS_SRC;
+    try{const c=await caches.open('lf-pos-v1');let hit=await c.match(POS_SRC);
+      if(!hit){const r=await fetch(POS_SRC);if(!r.ok)throw 0;await c.put(POS_SRC,r.clone());hit=r}
+      src=URL.createObjectURL(new Blob([await hit.blob()],{type:'text/javascript'}))}catch(e){}
+    await new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>{x.remove();no()};document.head.appendChild(x)});
+    if(!window.nlp)throw 0;
+  })().catch(e=>{posLib=null;throw e}));
 }
 const posOn=()=>!!pref.pos&&!!D&&slBase()==='en';
 /* kata tugas yang sering salah dikenali tagger: ditetapkan langsung */
@@ -874,7 +879,7 @@ function posPaint(s){
   const word=i=>s.wEls[i]?s.wEls[i].el.dataset.w.toLowerCase().replace(/’/g,"'"):'';
   const isVerb=i=>{const x=s.wEls[i];return !!x&&ts.some(t=>t.k==='v'&&t.a<x.end&&t.b>x.start)};
   /* do/have/has/had hanya kata bantu bila diikuti kata kerja (boleh diselingi subjek atau keterangan) */
-  const helps=n=>{let i=n+1;const skip=/^(not|never|always|already|just|ever|also|still|only|really|i|you|he|she|it|we|they)$/;while(skip.test(word(i))&&i<n+4)i++;const x=word(i);return x==='to'?false:x==='like'||/^(been|got|had|done)$/.test(x)||(!POS_FIX[x]&&isVerb(i))};
+  const helps=n=>{let i=n+1;const skip=/^(not|never|always|already|just|ever|also|still|only|really|yet|i|you|he|she|it|we|they)$/;while(skip.test(word(i))&&i<n+4)i++;const x=word(i);return x==='to'?false:x==='like'||/^(been|got|had|done)$/.test(x)||(!POS_FIX[x]&&isVerb(i))};
   s.wEls.forEach((w,n)=>{const next=s.wEls[n+1]?s.wEls[n+1].el.dataset.w.toLowerCase():'';const hits=ts.filter(x=>x.a<w.end&&x.b>w.start),low=w.el.dataset.w.toLowerCase().replace(/’/g,"'");
     const aux=/'(ll|ve|d)$/.test(low)||(/^(do|does|did|have|has|had)$/.test(low)&&helps(n))||(/^(he|she|it|that|there|what|who)'s$/.test(low)&&/^(been|got|gotten|had)$/.test(next));
     const isLike=low==='like'&&/^(i|you|we|they|to|not|don't|doesn't|didn't|would|will|can|might|really|also)$/.test(word(n-1));
@@ -883,6 +888,18 @@ function posPaint(s){
     if(low==='like'&&/^(look|looks|looked|feel|feels|felt|sound|sounds|seem|seems|just)$/.test(word(n-1)))fx='i';
     else if(low==='her'&&isKind(n+1))fx='d';
     else if(/^(this|that|these|those)$/.test(low)&&/^(is|are|was|were|will|can|would)$/.test(word(n+1)))fx='p';
+    const raw=w.el.dataset.w,prev=word(n-1);
+    if(low==='that'){
+      if(/^(say|says|said|understand|understands|understood|warn|warns|warned|argue|argues|argued|realise|realize|realised|realized|add|adds|added|ensure|ensuring|think|thinks|thought|know|knows|knew|believe|believes|hope|show|shows|showed|announced|indicated|mean|means|is|was|pretend|claim|claims|claimed|say|reported)$/.test(prev)&&(/^(the|a|an|these|those|our|their|his|her|its|my|your|it|he|she|they|we|you|i|continuing|there)$/.test(word(n+1))||(word(n+1).endsWith('s')&&isKind(n+1))))fx='c';
+      else if(isKind(n-1)&&(isVerb(n+1)||isVerb(n+2)||POS_FIX[word(n+1)]==='a'))fx='p';
+      else if(/^(could|would|will|can|may|might|should|must)$/.test(word(n+1)))fx='p';
+    }
+    else if(low==='however')fx='r';
+    else if(low==='yet'&&prev==='not')fx='r';
+    else if(low==='including'||(low==='according'&&word(n+1)==='to'))fx='i';
+    else if(low==='less'&&isKind(n+1))fx='d';
+    else if(raw==='US'||(low==='treasury'&&prev==='us'))fx='n';
+    else if(/-old\b/i.test(s.text)&&(low==='old'||(low==='year'&&word(n+1)==='old')))fx='j';
     const k=aux?'a':fx?fx:isLike?'v':/'(m|re)$/.test(low)||(/'s$/.test(low)&&hits.some(x=>x.cop))||(/^(he|she|it|that|there|here|what|who|where|how)'s$/.test(low)&&!/^(been|got|gotten|had)$|ed$/.test(next))?'b':POS_FIX[low]||(hits[0]&&hits[0].k);if(k)w.el.classList.add('pos-'+k)});
 }
 function posApply(){
@@ -890,15 +907,14 @@ function posApply(){
   $('cPos').disabled=!en;$('posNote').textContent=en?'':'hanya bahasa Inggris';
   const on=posOn();
   document.body.classList.toggle('pos',on);
-  $('bPos').setAttribute('aria-pressed',String(on));$('cPos').checked=on||(!!pref.pos&&en);
+  $('cPos').checked=on||(!!pref.pos&&en);
   let key=$('posKey');
-  if(!key){key=mk('div');key.id='posKey';key.setAttribute('aria-label','Keterangan warna jenis kata');POS_KEY.forEach(([k,n])=>key.appendChild(mk('span','pos-'+k,n)));$('text').before(key)}
+  if(!key){key=mk('div');key.id='posKey';key.setAttribute('aria-label','Keterangan warna jenis kata');POS_KEY.forEach(([k,n])=>key.appendChild(mk('span','pos-'+k,n)));$('cPos').closest('label').after(key)}
   key.hidden=!on;
   if(on)posLoad().then(()=>SENTS.forEach(s=>{if(s.el&&s.el.isConnected)posPaint(s)}),()=>{$('posNote').textContent='gagal memuat, cek internet';say('Stabilo jenis kata gagal dimuat. Cek koneksi internet.',true)});
 }
 const posSet=v=>{pref.pos=v;savePref();posApply()};
 $('cPos').onchange=e=>posSet(e.target.checked);
-$('bPos').onclick=()=>{if(D&&slBase()!=='en'){say('Stabilo jenis kata hanya untuk bacaan bahasa Inggris.',true);return}posSet(!pref.pos)};
 
 /* ---------- kalimat: kata + romanisasi + IPA ---------- */
 function fillSentence(s){
