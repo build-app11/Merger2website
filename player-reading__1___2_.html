@@ -879,23 +879,27 @@ function jaPick(toks,text,start,end,q){
   let off=0;const hit=[];
   toks.forEach(t=>{let a=text.indexOf(t.surface_form,off);if(a<0)a=off;off=a+t.surface_form.length;if(a<end&&off>start)hit.push({t,a,b:off})});
   const h=hit.find(x=>!['助詞','助動詞','記号'].includes(x.t.pos))||hit[0];if(!h)return[q];
+  if(h.t.pos_detail_1==='固有名詞')JA_P[q]=1;
   const base=h.t.basic_form&&h.t.basic_form!=='*'?h.t.basic_form:h.t.surface_form;
   const baseFirst=h.t.pos==='動詞'||h.t.pos==='形容詞'||h.t.pos==='助動詞'||h.a<start||h.b>end;
   return[...new Set(baseFirst?[base,q]:[q,base])];
 }
 /* JMdict lokal (folder jmdict/ di sebelah file ini). Dimuat lewat <script> supaya jalan juga dari file:// */
-const JMD={},jmdWait={};
+const JMD={},jmdWait={},JA_P={};
 function JMD_ADD(n,d){JMD[n]=d}
-function jmdShard(n){
-  if(JMD[n])return Promise.resolve(JMD[n]);
-  return jmdWait[n]||(jmdWait[n]=new Promise(ok=>{const x=document.createElement('script');x.src='jmdict/'+n+'.js';x.charset='utf-8';
-    x.onload=()=>{x.remove();ok(JMD[n]||null)};x.onerror=()=>{x.remove();delete jmdWait[n];ok(null)};document.head.appendChild(x)}));
+function jmdShard(id,src){
+  if(JMD[id])return Promise.resolve(JMD[id]);
+  return jmdWait[id]||(jmdWait[id]=new Promise(ok=>{const x=document.createElement('script');x.src=src;x.charset='utf-8';
+    x.onload=()=>{x.remove();ok(JMD[id]||null)};x.onerror=()=>{x.remove();delete jmdWait[id];ok(null)};document.head.appendChild(x)}));
 }
-async function jmdLook(words){
+async function jmdGet(dir,pref,count,w){
+  let n=0;for(let i=0;i<w.length;i++)n=(n*31+w.charCodeAt(i))%count;
+  const d=await jmdShard(pref+n,dir+'/'+n+'.js');
+  return d&&Object.prototype.hasOwnProperty.call(d,w)?d[w]:null;
+}
+async function jmdWord(words){
   for(const w of words){
-    let n=0;for(let i=0;i<w.length;i++)n=(n*31+w.charCodeAt(i))%128;
-    const d=await jmdShard(n),list=d&&Object.prototype.hasOwnProperty.call(d,w)&&d[w];
-    if(!list)continue;
+    const list=await jmdGet('jmdict','',128,w);if(!list)continue;
     const entries=[];
     list.forEach(([head,rd,senses])=>{const by=new Map();
       senses.forEach(([p,def])=>{if(!by.has(p))by.set(p,[]);by.get(p).push({definition:def})});
@@ -904,8 +908,35 @@ async function jmdLook(words){
   }
   return null;
 }
+async function jmdName(words){
+  for(const w of words){
+    const list=await jmdGet('jmnedict','n',256,w);if(!list)continue;
+    return{word:w,entries:list.map(([rd,typ,name])=>({partOfSpeech:typ+' · JMnedict',pronunciations:[{text:'['+rd+']'}],senses:[{definition:name}]}))};
+  }
+  return null;
+}
+/* JMdict dulu; JMnedict kalau tidak ada, atau ditambahkan kalau kuromoji menandainya nama diri */
+async function jmdLook(words){
+  const hit=await jmdWord(words);
+  if(hit&&!words.some(w=>JA_P[w]))return hit;
+  const nm=await jmdName(hit?[hit.word]:words);
+  return hit&&nm?{word:hit.word,entries:hit.entries.concat(nm.entries)}:hit||nm;
+}
+/* rincian tiap kanji (KANJIDIC) di bawah arti kata */
+async function jaKanji(res){
+  if(!res||slBase()!=='ja')return res;
+  const extra=[];
+  for(const c of [...new Set(res.word.match(/\p{Script=Han}/gu)||[])].slice(0,6)){
+    const k=await jmdGet('kanjidic','k',32,c);if(!k)continue;
+    const[m,on,kun,st]=k;
+    extra.push({partOfSpeech:'kanji '+c+' · KANJIDIC',pronunciations:[],senses:[{definition:[m,on&&'on: '+on,kun&&'kun: '+kun,st+' goresan'].filter(Boolean).join(' | ')}]});
+  }
+  /* keterangan sumber: tambahkan EDRDG kalau data Jepang dipakai */
+  if(res.entries.some(e=>/JMdict|JMnedict|KANJIDIC/.test(e.partOfSpeech)))setTimeout(()=>document.querySelectorAll('a[href*="freedictionaryapi.com"]').forEach(a=>{const b=a.parentElement;if(b.querySelector('.edrdg'))return;const x=document.createElement('a');x.className='edrdg';x.href='https://www.edrdg.org/edrdg/licence.html';x.target='_blank';x.rel='noopener';x.textContent='JMdict/JMnedict/KANJIDIC (EDRDG)';b.prepend(x,' · ')}));
+  return{word:res.word,entries:res.entries.concat(extra)};
+}
 function jaPrep(before,q,word,after){
-  delete JA_C[q];
+  delete JA_C[q];delete JA_P[q];
   if(slBase()!=='ja')return Promise.resolve();
   const text=before+word+after;
   const run=posLoad().then(()=>kuroTok.ask(text)).then(t=>{JA_C[q]=jaPick(t,text,before.length,before.length+word.length,q)}).catch(()=>{});
@@ -1732,7 +1763,7 @@ async function openDict(q,wEl,sIdx){
   srv.then(r=>{if(my!==dTok||!r)return;const t=[r.translit,(r.ipa||[])[0]].filter(Boolean).join('   ');if(t&&!dip.textContent)dip.textContent=t;
     if(!st.res&&r.translation)did.textContent='Terjemahan otomatis: '+r.translation+'. Kata tidak ditemukan di kamus.'});
   const jt=SENTS[sIdx].text,jo=+wEl.dataset.o,je=+wEl.dataset.e;
-  jaPrep(jt.slice(0,jo),q,jt.slice(jo,je),jt.slice(je)).then(()=>my===dTok?kdFetch(q):null).then(res=>{
+  jaPrep(jt.slice(0,jo),q,jt.slice(jo,je),jt.slice(je)).then(()=>my===dTok?kdFetch(q):null).then(jaKanji).then(res=>{
     if(my!==dTok)return;
     if(!res){
       did.textContent='Kata tidak ditemukan di kamus.';
