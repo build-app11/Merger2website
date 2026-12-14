@@ -1,0 +1,3 @@
+Data: KANJIDIC2, milik Electronic Dictionary Research and Development Group (EDRDG),
+dipakai sesuai lisensi grup tersebut (CC BY-SA 4.0): https://www.edrdg.org/edrdg/licence.html
+Konversi JSON: https://github.com/scriptin/jmdict-simplified
