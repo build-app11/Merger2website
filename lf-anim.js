@@ -391,3 +391,88 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, tran
     check();
   }
 })();
+
+/* ===== Lapisan pustaka: GSAP + ScrollTrigger, Lenis, tsParticles, confetti.
+   Pustaka dimuat dari CDN oleh file ini sendiri, jadi index.html tidak perlu diubah.
+   Dilewati jika "kurangi gerakan" aktif; jika CDN gagal, halaman tetap jalan dengan animasi di atas. ===== */
+(() => {
+  'use strict';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const HEX = ['#FFD23F', '#FF6B5E', '#4C84FF', '#2ED3A0', '#A07CFA'];
+  const CDN = {
+    gsap: 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
+    st: 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
+    lenis: 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js',
+    particles: 'https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.5.0/tsparticles.slim.bundle.min.js',
+    confetti: 'https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.5.0/tsparticles.confetti.bundle.min.js'
+  };
+  const load = src => new Promise(res => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false; s.onload = () => res(true); s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+  const ready = fn => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', fn) : fn();
+
+  const css = document.createElement('style');
+  css.textContent = `
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+#lfpParticles { position: absolute; inset: 0; z-index: -1; pointer-events: none; }`;
+  document.head.appendChild(css);
+
+  ready(async () => {
+    const okG = await load(CDN.gsap) && await load(CDN.st);
+    const [okL, okP, okC] = await Promise.all([load(CDN.lenis), load(CDN.particles), load(CDN.confetti)]);
+
+    /* GSAP + ScrollTrigger */
+    if (okG && window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Header masuk dari atas, lalu kata-kata IPA di kotak contoh memantul satu per satu
+      gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .from('.brand, .nav a, .right .icon-btn', { y: -24, opacity: 0, duration: 0.6, stagger: 0.06, clearProps: 'transform,opacity' })
+        .from('.demo .dw', { scale: 0, y: 24, rotate: () => gsap.utils.random(-25, 25), duration: 0.7, stagger: 0.08, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' }, 0.7);
+
+      // Blob hero bergeser pelan saat digulir (CSS di atas sudah membuatnya melayang)
+      $$('.hero .blob').forEach((b, i) => gsap.to(b, { yPercent: -40 - i * 30, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+
+      // Scroll halus (Lenis), sinkron dengan ScrollTrigger
+      if (okL && window.Lenis) {
+        const lenis = new Lenis({ lerp: 0.1, anchors: true,
+          prevent: n => !!(n.closest && n.closest('dialog,[role=dialog],#lfSrs,.tagrow,select')) });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(t => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+        // tombol "kembali ke atas" memakai scrollTo smooth bawaan; arahkan ke Lenis supaya tidak bentrok
+        const nativeScrollTo = window.scrollTo.bind(window);
+        window.scrollTo = (a, b) => (a && typeof a === 'object' && a.behavior === 'smooth')
+          ? lenis.scrollTo(a.top || 0) : nativeScrollTo(a, b);
+      }
+    }
+
+    /* Partikel warna-warni di belakang hero (tsParticles) */
+    const hero = $('.hero');
+    if (okP && window.tsParticles && hero) {
+      const host = document.createElement('div');
+      host.id = 'lfpParticles'; host.setAttribute('aria-hidden', 'true'); host.setAttribute('data-no-i18n', '');
+      hero.prepend(host);
+      tsParticles.load({ id: 'lfpParticles', options: {
+        fullScreen: { enable: false }, fpsLimit: 60, detectRetina: true,
+        particles: { number: { value: innerWidth < 640 ? 10 : 20, density: { enable: false } }, color: { value: HEX }, shape: { type: 'circle' },
+          opacity: { value: { min: 0.3, max: 0.6 } }, size: { value: { min: 3, max: 8 } },
+          move: { enable: true, speed: 0.8, direction: 'top', random: true, outModes: { default: 'out' } } },
+        interactivity: { detectsOn: 'window', events: { onHover: { enable: true, mode: 'repulse' } }, modes: { repulse: { distance: 90, duration: 0.4 } } }
+      } }).catch(() => {});
+    }
+
+    /* Confetti dari tombol "Dengarkan kalimat" */
+    const play = $('#demo-play');
+    if (okC && window.confetti && play) play.addEventListener('click', () => {
+      const r = play.getBoundingClientRect();
+      confetti({ particleCount: 70, spread: 75, startVelocity: 35, colors: HEX, zIndex: 30,
+        origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight } });
+    });
+  });
+})();
