@@ -15,7 +15,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-.lfa-bar { position: fixed; left: 0; top: 0; z-index: 30; width: 100%; height: 5px; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--yellow), var(--coral), var(--purple), var(--blue), var(--mint)); pointer-events: none; }
+.lfa-bar { position: fixed; left: 0; top: 0; z-index: 30; width: 100%; height: 5px; transform-origin: 0 50%; transform: scaleX(0); background: var(--yellow); pointer-events: none; }
 .lfa-sky { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
 .lfa-sym { position: absolute; font-family: var(--font-ipa); color: var(--ipa); opacity: .22; line-height: 1; translate: var(--px, 0) var(--py, 0); transition: translate .5s ease-out; }
 .lfa-sym i { display: block; font-style: normal; animation: lfa-float var(--d) ease-in-out var(--w) infinite alternate; }
