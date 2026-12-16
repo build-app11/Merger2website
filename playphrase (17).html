@@ -966,10 +966,10 @@ const SYN_MAX = 12;
 const wbPos1 = x => ((x && x.tags) || []).find(t => t === 'n' || t === 'v' || t === 'adj' || t === 'adv') || '';
 async function wbFetch(w){
   if(WB.mem.has(w)) return WB.mem.get(w);
-  try{ const c = JSON.parse(localStorage.getItem('lf:wb4:' + w)); if(c && c.d && Date.now() - c.t < 2592e6){ WB.mem.set(w, c.d); return c.d; } }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem('lf:wb5:' + w)); if(c && c.d && Date.now() - c.t < 2592e6){ WB.mem.set(w, c.d); return c.d; } }catch(e){}
   const e = encodeURIComponent(w);
   const get = q => fetch(DM + '?' + q).then(r => r.ok ? r.json() : Promise.reject()).catch(() => null);
-  const [syn, trg, ml, df] = await Promise.all([get(`rel_syn=${e}&md=p&max=100`), get(`rel_trg=${e}&max=100`), get(`ml=${e}&md=p&max=100`), get(`sp=${e}&md=dp&max=1`)]);
+  const [syn, trg, ml, df] = await Promise.all([get(`rel_syn=${e}&md=p&max=100`), get(`rel_trg=${e}&max=300`), get(`ml=${e}&md=p&max=300`), get(`sp=${e}&md=dp&max=1`)]);
   if(!syn && !trg && !ml) return null;                                  // jaringan gagal
   const used = new Set([w]);
   const take = arr => (arr || []).map(x => wbNorm(x.word)).filter(v => !used.has(v) && wbOk(v) && used.add(v));
@@ -986,7 +986,7 @@ async function wbFetch(w){
   const def = p ? (POS[p[0]] ? POS[p[0]] + ' · ' : '') + (p[1] || '') : '';
   const d = {syn: s, rel, def, pos};
   if(syn && trg && ml && df && (s.length || rel.length)){                     // simpan hanya jika semua permintaan berhasil
-    WB.mem.set(w, d); try{ localStorage.setItem('lf:wb4:' + w, JSON.stringify({t: Date.now(), d})); }catch(err){}
+    WB.mem.set(w, d); try{ localStorage.setItem('lf:wb5:' + w, JSON.stringify({t: Date.now(), d})); }catch(err){}
   }
   return d;
 }
@@ -996,7 +996,7 @@ const KIND = {col: 'kolokasi', ctx: 'related'};
 const COL_SKIP = new Set('a an the and or but of it its is are was were be been that this these those he she they we you i his her their our your my him them me us not no so as if then than which who what there here will would can could may might must shall should has have had do does did'.split(' '));
 /* kolokasi: benda -> kata sifat di depannya, kata sifat -> benda sesudahnya, lainnya -> kata sesudahnya */
 /* kata segar: tiap muat ulang mulai dari kelompok berikutnya; setelah habis kembali ke awal */
-const POOL = 40;
+const POOL = 400;   // semua kata (pelajaran + Datamuse) masuk daftar putar; reload menggilir seluruhnya
 function wbRotate(w, list){
   if(list.length <= WB.ex) return list.slice().sort(() => Math.random() - .5);
   const key = 'lf:wb-rot:' + WB.kind + ':' + w;
@@ -1013,7 +1013,7 @@ async function wbFetchCol(w){
   if(!info) return null;
   const pos = info[0] && info[0].word === w ? wbPos1(info[0]) : '';
   const rel = pos === 'n' ? 'rel_jjb' : pos === 'adj' ? 'rel_jja' : 'rel_bga';
-  const res = await get(`${rel}=${e}&md=p&max=60`);
+  const res = await get(`${rel}=${e}&md=p&max=200`);
   if(!res) return null;
   const words = [...new Set(res.map(x => wbNorm(x.word)))]
     .filter(v => v !== w && wbOk(v) && !COL_SKIP.has(v)).slice(0, POOL);
