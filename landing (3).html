@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://learningfun.zone.id/landing">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Learning Fun: latihan speaking English dengan video asli">
+<meta property="og:description" content="Tonton video asli, tirukan ucapannya, dan lihat cara baca setiap kata lewat IPA.">
+<meta property="og:url" content="https://learningfun.zone.id/landing">
+<meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Learning Fun: latihan speaking English dengan video asli</title>
+<meta name="description" content="Tonton video asli, tirukan ucapannya, dan lihat cara baca setiap kata lewat IPA. Latihan shadowing English yang seru.">
+<meta name="theme-color" content="#101226">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101226;--card:#1a1d3b;--text:#f3f2ff;--muted:#a9abd0;--a:#ffcf4a;--b:#ff6f91;--c:#5ee6c5;--on:#101226}
+[data-tema="laut"]{--bg:#06202b;--card:#0d3140;--text:#eefcff;--muted:#9cc4cf;--a:#5ee6ff;--b:#8b9bff;--c:#b6f36a;--on:#06202b}
+[data-tema="terang"]{--bg:#fff8ec;--card:#fff;--text:#1d1b33;--muted:#5d5a78;--a:#ff8a3d;--b:#e8437a;--c:#0c9c7f;--on:#1d1b33}
+*{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:clip}
+body{background:var(--bg);color:var(--text);font:400 17px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:hidden;transition:background .4s,color .4s}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(2rem,6vw,3.8rem);margin-bottom:1rem}
+a{color:inherit}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+section{position:relative}section.wrap{padding-block:100px}
+#bar{position:fixed;top:0;left:0;height:4px;width:100%;background:linear-gradient(90deg,var(--a),var(--b),var(--c));transform-origin:0 0;transform:scaleX(0);z-index:20}
+nav{display:flex;justify-content:space-between;align-items:center;padding-top:22px;gap:12px}
+.logo{font:800 1.35rem "Bricolage Grotesque",sans-serif;text-decoration:none;white-space:nowrap}
+.logo span{color:var(--a)}
+.tema{display:flex;gap:8px}
+.tema button{width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);cursor:pointer}
+.tema button[aria-pressed="true"]{border-color:var(--text);outline:2px solid var(--a)}
+.btn{display:inline-block;padding:15px 28px;border-radius:99px;font-weight:700;text-decoration:none;background:var(--a);color:var(--on)}
+.btn.ghost{background:none;color:var(--text);border:2px solid var(--muted)}
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}.hero.wrap{padding-block:60px}
+h1{font-size:clamp(2.7rem,10vw,6.5rem);font-weight:800;max-width:12ch}
+h1 .w{display:inline-block}
+h1 .hl{color:var(--a)}
+.hero p{color:var(--muted);max-width:34rem;margin:22px auto 30px;font-size:1.1rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.float{position:absolute;font:800 2rem "Bricolage Grotesque",sans-serif;color:var(--b);opacity:.35;pointer-events:none;user-select:none}
+.demo{margin-top:50px;background:var(--card);border-radius:26px;padding:24px;width:min(100%,720px);box-shadow:0 30px 70px #0004}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 18px}
+.word{background:none;border:2px solid transparent;border-radius:14px;color:var(--text);cursor:pointer;padding:6px 10px;font:700 1.35rem "Plus Jakarta Sans",sans-serif}
+.word small{display:block;font-weight:400;font-size:.85rem;color:var(--c)}
+.word:hover,.word.on{border-color:var(--a)}
+.word.on{background:var(--a);color:var(--on)}
+.word.on small{color:var(--on)}
+button.btn{border:0;cursor:pointer;font:700 1rem "Plus Jakarta Sans",sans-serif}
+.marquee{overflow:hidden;background:var(--a);color:var(--on);padding:16px 0;transform:rotate(-2deg) scale(1.03)}
+.track{display:flex;width:max-content;font:800 1.8rem "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.track span{padding-right:40px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.card{background:var(--card);border-radius:24px;padding:30px;border:1px solid #8883}
+.num{font:800 4.5rem "Bricolage Grotesque",sans-serif;color:var(--a);line-height:1}
+.card h3{font-size:1.7rem;margin:14px 0 8px}
+.card p{color:var(--muted)}
+.fitur{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:40px}
+.fitur .card{transform-style:preserve-3d}
+.tag{display:inline-block;font:700 1.5rem "Plus Jakarta Sans",sans-serif;color:var(--c)}
+.big{font-size:clamp(1.8rem,5vw,3.4rem);font:800 clamp(1.8rem,5vw,3.4rem)/1.25 "Bricolage Grotesque",sans-serif;max-width:20ch}
+.big span{display:inline-block}
+.end{text-align:center;background:var(--card);border-radius:36px;padding:70px 24px}
+.end p{color:var(--muted);margin-bottom:28px}
+footer{text-align:center;color:var(--muted);padding:40px 20px;font-size:.9rem}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+@media(max-width:760px){.steps,.fitur{grid-template-columns:1fr}section.wrap{padding-block:70px}.float{font-size:1.3rem}}
+
+[hidden]{display:none!important}
+#glow{position:fixed;left:0;top:0;width:480px;height:480px;margin:-240px;border-radius:50%;background:radial-gradient(circle,var(--b),transparent 65%);opacity:.13;pointer-events:none;z-index:0}
+#intro{position:fixed;inset:0;z-index:50;background:var(--a);color:var(--on);display:none;place-items:center;font:800 clamp(2.5rem,12vw,7rem) "Bricolage Grotesque",sans-serif;text-align:center}
+.pill{display:inline-block;border:1px solid #8886;border-radius:99px;padding:6px 16px;margin-bottom:22px;font-size:.9rem;font-weight:700;color:var(--c)}
+#ganti{display:inline-block;color:var(--b);min-width:6ch}
+.sub{color:var(--muted);max-width:38rem}
+.chat{display:flex;flex-direction:column;gap:14px;margin:36px 0;max-width:640px}
+.bubble{background:var(--card);padding:16px 22px;border-radius:24px 24px 24px 6px;align-self:flex-start;font-size:1.15rem}
+.bubble:nth-child(even){align-self:flex-end;border-radius:24px 24px 6px 24px;background:var(--b);color:#101226}
+.answer{font:800 clamp(1.5rem,4vw,2.4rem)/1.25 "Bricolage Grotesque",sans-serif;max-width:22ch;color:var(--a)}
+#cara{overflow:hidden}
+.panels{display:flex;gap:24px;margin-top:40px}
+.panel{flex:1;background:var(--card);border-radius:32px;padding:36px;border:1px solid #8883;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.panel h3{font-size:clamp(2rem,5vw,3.5rem)}
+.wave{display:flex;gap:6px;align-items:center;height:90px}
+.wave i{flex:1;height:100%;border-radius:9px;background:var(--c)}
+.line{padding:10px 16px;border-radius:12px;color:var(--muted)}
+.line.on{background:var(--a);color:var(--on);font-weight:700}
+.game{text-align:center;max-width:720px;margin:36px auto 0;background:var(--card);border-radius:32px;padding:32px 20px;border:2px solid var(--a)}
+#soal{font:800 clamp(2.4rem,9vw,4.5rem) "Bricolage Grotesque",sans-serif;margin:16px 0;color:var(--c)}
+.opsi{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opsi button,.chip{font:700 1.1rem "Plus Jakarta Sans",sans-serif;padding:14px 26px;border-radius:16px;border:2px solid var(--muted);background:none;color:var(--text);cursor:pointer}
+.opsi button.benar{background:var(--c);border-color:var(--c);color:#101226}
+.opsi button.salah{background:var(--b);border-color:var(--b);color:#101226}
+#info{min-height:3.4em;margin-top:18px}
+.confetti{position:fixed;width:10px;height:14px;z-index:40;pointer-events:none}
+#twist{font:800 clamp(1.7rem,5vw,3rem)/1.3 "Bricolage Grotesque",sans-serif;margin:28px 0}
+.speeds{display:flex;gap:10px;flex-wrap:wrap}
+.chip:hover{border-color:var(--a)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.days .card b{color:var(--c);font-size:1.3rem}
+details{background:var(--card);border-radius:18px;padding:20px 24px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;font-size:1.1rem}
+details p{color:var(--muted);margin-top:10px}
+@media(max-width:860px){.panels{flex-direction:column}.days{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.days{grid-template-columns:1fr}}
+@media(min-width:1000px){
+.hero.wrap{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:repeat(5,auto);column-gap:48px;align-content:center;justify-items:start;text-align:left;max-width:1240px;min-height:calc(100vh - 80px);padding-block:30px}
+.hero>:not(.float):not(.demo){grid-column:1}
+.hero h1{font-size:clamp(3.2rem,5.6vw,5rem)}
+.hero p.intro{margin-inline:0}
+.hero .cta{justify-content:flex-start;margin-top:0}
+.hero .demo{grid-column:2;grid-row:1/span 5;align-self:center;justify-self:stretch;margin:0;text-align:center}
+.float{opacity:.22}
+}
+.hero{isolation:isolate}
+#orb{position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+@media(max-width:999px){#orb{opacity:.22}}
+@media(min-width:1000px){
+.horizontal#cara{padding-block:40px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.horizontal .panels{width:max-content;flex-wrap:nowrap}
+.horizontal .panel{flex:0 0 min(640px,62vw);min-height:min(420px,56vh)}
+}
+.map{position:relative;margin-top:48px;display:grid;gap:36px;padding-left:56px}
+.rail{position:absolute;left:19px;top:0;bottom:0;width:4px;background:#8883;border-radius:4px}
+.rail i{display:block;height:100%;background:linear-gradient(var(--a),var(--b),var(--c));transform-origin:top}
+.stop{position:relative;background:var(--card);border:1px solid #8883;border-radius:28px;padding:28px}
+.dot{position:absolute;left:-56px;top:28px;width:42px;height:42px;border-radius:50%;background:var(--a);color:var(--on);display:grid;place-items:center;font-weight:700;border:4px solid var(--bg)}
+.stop h3{font-size:1.8rem;margin-bottom:10px}
+.stop p{color:var(--muted)}
+.stop ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:18px 0 22px}
+.stop li{border:1px solid #8886;border-radius:99px;padding:5px 14px;font-size:.9rem}
+.stop .btn{padding:11px 22px}
+.unit{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;list-style:none;margin-top:32px}
+.unit li{background:var(--card);border-radius:20px;padding:20px 12px;text-align:center;font-weight:700}
+.unit span{display:block;font-size:2.2rem}
+@media(min-width:1000px){
+.map{grid-template-columns:1fr 1fr;column-gap:110px;padding-left:0}
+.rail{left:calc(50% - 2px)}
+.stop:nth-of-type(odd){grid-column:1}.stop:nth-of-type(even){grid-column:2;margin-top:80px;margin-bottom:-80px}
+.map{padding-bottom:80px}
+.stop:nth-of-type(odd) .dot{left:auto;right:-76px}.stop:nth-of-type(even) .dot{left:-76px}
+}
+@media(max-width:860px){.unit{grid-template-columns:repeat(2,1fr)}}
+.masuk{margin-left:auto;font-weight:700;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="glow" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true"><span>/ˈlɜːrnɪŋ fʌn/</span></div>
+
+<header class="wrap">
+  <nav>
+    <a class="logo" href="#">Learning <span>Fun</span></a>
+    <a class="masuk" href="./">Masuk →</a>
+    <div class="tema" role="group" aria-label="Pilih tema warna">
+      <button data-t="malam" style="background:#101226" aria-label="Tema malam" aria-pressed="true"></button>
+      <button data-t="laut" style="background:#0e7490" aria-label="Tema laut" aria-pressed="false"></button>
+      <button data-t="terang" style="background:#fff8ec" aria-label="Tema terang" aria-pressed="false"></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<section class="hero wrap">
+  <canvas id="orb" aria-hidden="true"></canvas>
+  <span class="pill intro">🎧 Latihan shadowing English</span>
+  <h1 id="judul">Bicara English jadi seru, kata demi kata.</h1>
+  <p class="intro" style="margin-bottom:8px">Biar ngomongmu makin <strong id="ganti">lancar</strong></p>
+  <p class="intro" style="margin-top:0">Tonton video asli, tirukan ucapannya, dan lihat cara baca setiap kata lewat IPA.</p>
+  <div class="cta intro">
+    <a class="btn magnet" href="path">Mulai latihan</a>
+    <a class="btn ghost magnet" href="#peta">Lihat semua latihan</a>
+  </div>
+  <div class="demo">
+    <strong>Coba di sini: klik sebuah kata</strong>
+    <div class="words" id="words"></div>
+    <button class="btn" id="putar">▶ Dengarkan kalimat</button>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="wrap">
+  <h2 class="up">Pernah begini?</h2>
+  <div class="chat">
+    <p class="bubble">“Aku paham kalau baca, tapi begitu harus ngomong… kosong.” 😶</p>
+    <p class="bubble">“Tulisannya <b>walk</b>, kok bacanya bukan walek?” 🤔</p>
+    <p class="bubble">“Native speaker ngomongnya ngebut banget!” 🏃</p>
+    <p class="bubble">“Takut salah ucap, jadi diam saja.” 🙊</p>
+  </div>
+  <p class="answer up">Tenang. Mulut juga perlu latihan, sama seperti otot lainnya.</p>
+</section>
+
+<section class="wrap" id="cara">
+  <h2 class="up">Apa itu shadowing?</h2>
+  <p class="up" style="color:var(--muted);max-width:36rem">Menirukan penutur asli sambil mendengarkannya, seperti bayangan yang mengikuti.</p>
+  <div class="panels">
+    <article class="panel"><div><div class="num">1</div><h3>Dengar</h3><p class="sub">Putar videonya, lalu baca baris yang menyala di transkrip.</p></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+    <article class="panel"><div><div class="num">2</div><h3>Tirukan</h3><p class="sub">Ucapkan kalimatnya sambil melihat IPA di bawah setiap kata. Tiru juga nada dan jedanya.</p></div><div><p class="line">Hey, how are you?</p><p class="line on">We are going for a walk.</p><p class="line">Do you want to come?</p></div></article>
+    <article class="panel"><div><div class="num">3</div><h3>Ulangi</h3><p class="sub">Pin baris yang sulit, pelankan kecepatannya, dan ulangi sampai lancar.</p></div><div class="answer">🔁 Sekali lagi… nah, itu dia!</div></article>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="big" id="big">Dengar sekali, tirukan berkali-kali, sampai lidahmu terbiasa.</p>
+</section>
+
+<section class="wrap" id="game">
+  <h2 class="up">Tes telingamu 30 detik</h2>
+  <p class="sub up">Baca simbol IPA-nya, tebak katanya. Boleh salah, di sini tidak ada yang menilai.</p>
+  <div class="game up">
+    <div id="skor" aria-live="polite"></div>
+    <div id="soal"></div>
+    <div class="opsi" id="opsi"></div>
+    <p id="info" aria-live="polite"></p>
+    <button class="btn" id="lanjut" hidden>Lanjut →</button>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="up">Tantangan lidah 👅</h2>
+  <p class="sub up">Ucapkan bersama suaranya. Mulai pelan, lalu naikkan kecepatannya.</p>
+  <p id="twist" class="up">She sells seashells by the seashore.</p>
+  <div class="speeds up">
+    <button class="chip" data-r="0.6">🐢 Pelan</button>
+    <button class="chip" data-r="1">🚶 Normal</button>
+    <button class="chip" data-r="1.4">🚀 Ngebut</button>
+    <button class="chip" id="acak">🎲 Kalimat lain</button>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="up">Cukup 10 menit sehari</h2>
+  <p class="sub up">Contoh rutinitas ringan. Sedikit tapi rutin lebih terasa daripada maraton sekali sebulan.</p>
+  <div class="days">
+    <article class="card"><b>2 menit</b><h3>Tonton</h3><p>Pilih video yang topiknya kamu suka. Nikmati dulu.</p></article>
+    <article class="card"><b>3 menit</b><h3>Bedah</h3><p>Cek IPA kata yang terdengar asing.</p></article>
+    <article class="card"><b>4 menit</b><h3>Shadowing</h3><p>Tirukan baris demi baris, ulangi yang sulit.</p></article>
+    <article class="card"><b>1 menit</b><h3>Pamer diri</h3><p>Ucapkan tanpa jeda video. Rasakan bedanya.</p></article>
+  </div>
+</section>
+
+<section class="wrap" id="peta">
+  <h2 class="up">Peta belajarmu</h2>
+  <p class="sub up">Enam tempat latihan. Ikuti urutannya, atau lompat ke yang paling bikin penasaran.</p>
+  <div class="map"><div class="rail" aria-hidden="true"><i></i></div>
+    <article class="stop"><span class="dot" aria-hidden="true">1</span><h3>🗺️ Jalur belajar</h3><p>Belajar berurutan per unit, masing-masing satu dari 12 tense, supaya tidak bingung mulai dari mana.</p><ul><li>Pelajaran dengan ChatGPT</li><li>Review kosakata</li><li>Kuis</li><li>Conversation AI</li></ul><a class="btn" href="path">Buka Jalur belajar →</a></article>
+    <article class="stop"><span class="dot" aria-hidden="true">2</span><h3>🧠 Latihan Kosakata</h3><p>Kartu ulang berjeda (SM-2 dan FSRS) membantumu mengingat kata lebih lama. Deck Anki bisa diimpor dan diekspor.</p><ul><li>Cocokkan kata</li><li>Terjemahkan</li><li>Hafalan SRS</li><li>Tulis tangan</li><li>Pasangan kata</li><li>Kartu memori</li><li>Cari kata</li><li>Teka-teki silang</li><li>Catatan</li></ul><a class="btn" href="kosakata">Buka Latihan Kosakata →</a></article>
+    <article class="stop"><span class="dot" aria-hidden="true">3</span><h3>🎬 Player Video</h3><p>Shadowing dengan video asli, transkrip berwaktu, dan IPA tiap kata.</p><ul><li>Practice</li><li>Dictation</li><li>Terjemahan otomatis</li><li>Pin</li><li>Ulang</li><li>Atur kecepatan</li><li>Koreksi transkrip</li></ul><a class="btn" href="player-video">Buka Player Video →</a></article>
+    <article class="stop"><span class="dot" aria-hidden="true">4</span><h3>🎧 Player Audio</h3><p>Latihan telinga dengan audio asli, transkrip berwaktu, dan IPA tiap kata.</p><ul><li>Audio asli</li><li>Transkrip</li><li>IPA</li></ul><a class="btn" href="player-audio">Buka Player Audio →</a></article>
+    <article class="stop"><span class="dot" aria-hidden="true">5</span><h3>📖 Player Reading</h3><p>Baca sambil mendengar. Kata dan kalimat disorot, lengkap dengan terjemahan, IPA, dan arti.</p><ul><li>Susun paragraf</li><li>Pilihan ganda</li><li>Isi kosong: dropdown</li><li>Isi kosong: seret</li><li>Menulis</li></ul><a class="btn" href="player-reading">Buka Player Reading →</a></article>
+    <article class="stop"><span class="dot" aria-hidden="true">6</span><h3>🔎 PhraseClip</h3><p>Ketik kata atau frasa, lalu tonton klip video yang mengucapkannya. Ada juga mode Baca dan Jaring kata.</p><ul><li>Klip video</li><li>Baca</li><li>Jaring: Kolokasi</li><li>Jaring: Related</li></ul><a class="btn" href="playphrase">Buka PhraseClip →</a></article>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="up">Isi satu unit di Jalur belajar</h2>
+  <p class="sub up">Sedikit demi sedikit, ditutup dengan ngobrol bersama AI. Progresmu tersimpan di browser dan bisa dipindahkan lewat Export/Import.</p>
+  <ol class="unit"><li><span>📘</span>Pelajaran 1–3</li><li><span>🧠</span>Review kosakata</li><li><span>📘</span>Pelajaran 4–5</li><li><span>📝</span>Kuis</li><li><span>📘</span>2 pelajaran lagi</li><li><span>🤖</span>Conversation AI</li></ol>
+</section>
+
+<section class="wrap">
+  <h2 class="up">Masih ragu?</h2>
+  <details class="up"><summary>Bahasa Inggrisku masih pemula, bisa ikut?</summary><p>Bisa. Mulai dari video dengan kalimat pendek dan pelankan kecepatannya.</p></details>
+  <details class="up"><summary>Apa itu IPA?</summary><p>International Phonetic Alphabet, simbol yang menunjukkan cara mengucapkan bunyi. Contohnya /ʃ/ seperti bunyi “sy”.</p></details>
+  <details class="up"><summary>Harus hafal semua simbol IPA dulu?</summary><p>Tidak. Sambil mendengar dan menirukan, simbolnya akan makin familiar.</p></details>
+  <details class="up"><summary>Malu kalau suaraku aneh.</summary><p>Latihan saja sendirian di kamar. Kedengaran aneh di awal itu wajar.</p></details>
+</section>
+
+<section class="wrap">
+  <div class="end up">
+    <h2>Siap bersuara?</h2>
+    <p>Pilih video favoritmu dan tirukan baris pertamanya.</p>
+    <a class="btn magnet" href="./#halaman">Pilih latihanmu sendiri</a>
+  </div>
+</section>
+</main>
+
+<footer>Learning Fun · learningfun.zone.id</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* Demo kalimat (suara bawaan browser) */
+const data = [["we","wiː"],["are","ɑːr"],["going","ˈɡoʊɪŋ"],["for","fɔːr"],["a","ə"],["walk","wɔːk"]];
+$("#words").innerHTML = data.map(([w,i]) => `<button class="word">${w}<small>/${i}/</small></button>`).join("");
+const words = $$(".word");
+function ucap(text, rate, onboundary, onend){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = rate; u.onboundary = onboundary; u.onend = onend;
+  speechSynthesis.speak(u);
+}
+const nyala = el => {
+  words.forEach(w => w.classList.toggle("on", w === el));
+  if(el && window.gsap) gsap.fromTo(el, {y:-10}, {y:0, duration:.5, ease:"bounce.out"});
+};
+words.forEach((el,i) => el.onclick = () => { nyala(el); ucap(data[i][0], .8, null, () => nyala()); });
+$("#putar").onclick = () => {
+  const s = data.map(d => d[0]).join(" ");
+  ucap(s, .8, e => nyala(words[s.slice(0, e.charIndex).split(" ").length - 1]), () => nyala());
+};
+
+/* Tema warna */
+function tema(t){
+  document.documentElement.dataset.tema = t;
+  $$(".tema button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+  try{ localStorage.setItem("lf-tema", t) }catch(e){}
+}
+$$(".tema button").forEach(b => b.onclick = () => tema(b.dataset.t));
+try{ const t = localStorage.getItem("lf-tema"); if(t) tema(t) }catch(e){}
+
+$("#track").innerHTML = "<span>Dengar ✦ Tirukan ✦ Ulangi ✦ Shadowing ✦ IPA ✦</span>".repeat(4);
+
+/* Tebak IPA */
+const kuis=[["θɪŋk",["think","sink","tink"],"Lidah menyentuh gigi untuk bunyi /θ/."],["ʃɪp",["ship","sheep","chip"],"/ɪ/ pendek. Kalau panjang /iː/, jadi sheep."],["wɔːk",["walk","work","woke"],"Huruf L pada walk tidak dibaca."],["naɪf",["knife","nice","knee"],"Huruf K di depan knife diam."],["ˈaɪlənd",["island","inland","Iceland"],"Huruf S pada island tidak dibaca."]];
+let no=0,benar=0;
+function soal(){
+  const [ipa,ops,ket]=kuis[no];
+  $("#skor").textContent=`Soal ${no+1}/${kuis.length} · Benar ${benar}`;
+  $("#soal").textContent=`/${ipa}/`;$("#info").textContent="";$("#lanjut").hidden=true;
+  $("#opsi").innerHTML="";
+  [...ops].sort(()=>Math.random()-.5).forEach(o=>{
+    const b=document.createElement("button");b.textContent=o;
+    b.onclick=()=>{
+      const ok=o===ops[0];if(ok){benar++;pesta(b)}
+      $$("#opsi button").forEach(x=>{x.disabled=true;if(x.textContent===ops[0])x.className="benar"});
+      if(!ok)b.className="salah";
+      $("#info").textContent=(ok?"Mantap! ":"Hampir! ")+ket;
+      $("#skor").textContent=`Soal ${no+1}/${kuis.length} · Benar ${benar}`;
+      ucap(ops[0],.8);$("#lanjut").hidden=false;
+      $("#lanjut").textContent=no<kuis.length-1?"Lanjut →":"Lihat hasil";
+    };
+    $("#opsi").append(b);
+  });
+}
+$("#lanjut").onclick=()=>{
+  if(no===kuis.length)return no=0,benar=0,soal();
+  if(++no<kuis.length)return soal();
+  $("#skor").textContent="Selesai!";$("#soal").textContent=`${benar}/${kuis.length}`;$("#opsi").innerHTML="";
+  $("#info").innerHTML=(benar>3?"Telingamu tajam! ":"Awal yang bagus! ")+'<a href="./#halaman">Lanjut latihan dengan video asli →</a>';
+  $("#lanjut").textContent="Main lagi";pesta($("#soal"));
+};
+soal();
+function pesta(el){
+  if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<36;i++){
+    const c=document.createElement("i");c.className="confetti";c.style.background=`var(--${"abc"[i%3]})`;
+    c.style.left=r.left+r.width/2+"px";c.style.top=r.top+"px";document.body.append(c);
+    gsap.to(c,{x:gsap.utils.random(-220,220),y:gsap.utils.random(-260,120),rotation:gsap.utils.random(-500,500),opacity:0,duration:1.4,ease:"power3.out",onComplete:()=>c.remove()});
+  }
+}
+/* Tantangan lidah */
+const twist=["She sells seashells by the seashore.","Red lorry, yellow lorry.","Three free throws.","I scream, you scream, we all scream for ice cream."];
+let t=0;
+$$(".chip[data-r]").forEach(b=>b.onclick=()=>ucap(twist[t],+b.dataset.r));
+$("#acak").onclick=()=>{t=(t+1)%twist.length;$("#twist").textContent=twist[t];if(window.gsap)gsap.from("#twist",{x:40,opacity:0,duration:.5})};
+
+/* Animasi: halaman tetap terbaca kalau GSAP gagal dimuat */
+if(window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  gsap.registerPlugin(ScrollTrigger);
+  const pecah = el => {
+    el.innerHTML = el.textContent.trim().split(" ").map(w => `<span class="w${/seru/.test(w) ? " hl" : ""}">${w}</span>`).join(" ");
+    return el.querySelectorAll("span");
+  };
+
+    const intro=$("#intro");intro.style.display="grid";
+  gsap.timeline().from("#intro span",{scale:.4,opacity:0,duration:.5,ease:"back.out(2)"})
+    .to(intro,{yPercent:-100,duration:.6,delay:.35,ease:"power4.inOut",onComplete:()=>intro.remove()});
+
+  let k=0;const kata=["lancar","pede","natural","jelas"];
+  setInterval(()=>gsap.to("#ganti",{y:-18,opacity:0,duration:.25,onComplete:()=>{$("#ganti").textContent=kata[++k%kata.length];gsap.fromTo("#ganti",{y:18},{y:0,opacity:1,duration:.3})}}),2200);
+
+  if(matchMedia("(hover:hover)").matches){
+    const gx=gsap.quickTo("#glow","x",{duration:.7}),gy=gsap.quickTo("#glow","y",{duration:.7});
+    addEventListener("pointermove",e=>{gx(e.clientX);gy(e.clientY)});
+  }
+
+  gsap.utils.toArray(".bubble").forEach((el,i)=>gsap.from(el,{x:i%2?120:-120,scale:.6,opacity:0,duration:.7,ease:"back.out(1.6)",scrollTrigger:{trigger:el,start:"top 90%"}}));
+
+  gsap.to(".wave i",{scaleY:"random(.15,.6)",duration:.35,repeat:-1,yoyo:true,repeatRefresh:true,stagger:{each:.04,from:"random"}});
+
+  const mm=gsap.matchMedia();
+  mm.add("(min-width:1000px) and (min-height:640px)",()=>{
+    const sec=$("#cara"),rel=$(".panels");sec.classList.add("horizontal");
+    gsap.to(rel,{x:()=>-Math.max(0,rel.scrollWidth-rel.parentElement.clientWidth+40),ease:"none",
+      scrollTrigger:{trigger:sec,pin:true,scrub:1,start:"top top",end:()=>"+="+rel.scrollWidth,invalidateOnRefresh:true,refreshPriority:1}});
+    return ()=>sec.classList.remove("horizontal");
+  });
+  mm.add("(max-width:999px), (max-height:639px)",()=>{
+    gsap.from(".panel",{y:80,opacity:0,stagger:.15,duration:.8,scrollTrigger:{trigger:".panels",start:"top 85%"}});
+  });
+
+  gsap.from(".rail i",{scaleY:0,ease:"none",scrollTrigger:{trigger:".map",start:"top 70%",end:"bottom 70%",scrub:true}});
+  gsap.utils.toArray(".stop").forEach(el=>gsap.from(el,{y:70,opacity:0,duration:.8,ease:"back.out(1.4)",scrollTrigger:{trigger:el,start:"top 88%"}}));
+  gsap.from(".unit li",{scale:0,stagger:.12,ease:"back.out(2)",scrollTrigger:{trigger:".unit",start:"top 85%"}});
+  if(window.Lenis){
+    const lenis=new Lenis();
+    lenis.on("scroll",ScrollTrigger.update);
+    gsap.ticker.add(x=>lenis.raf(x*1000));gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(l=>l.onclick=e=>{e.preventDefault();lenis.scrollTo(l.getAttribute("href")==="#"?0:l.getAttribute("href"))});
+  }
+  addEventListener("load",()=>{ScrollTrigger.sort();ScrollTrigger.refresh()});
+
+  gsap.from(".days .card",{scale:.5,opacity:0,stagger:.12,ease:"back.out(1.7)",scrollTrigger:{trigger:".days",start:"top 85%"}});
+
+  gsap.timeline({delay:1.2,defaults:{ease:"back.out(1.6)"}})
+    .from("nav", {y:-40, opacity:0, duration:.6})
+    .from(pecah($("#judul")), {y:80, opacity:0, rotation:8, stagger:.08, duration:.8}, "-=.2")
+    .from(".intro", {y:30, opacity:0, stagger:.15}, "-=.4")
+    .from(".demo", {y:60, opacity:0, scale:.92}, "-=.3")
+    .from(".word", {y:20, opacity:0, stagger:.06}, "-=.3");
+
+  gsap.utils.toArray(".float").forEach((el,i) => {
+    gsap.to(el, {y:"random(-30,30)", x:"random(-18,18)", rotation:"random(-20,20)", duration:2 + i*.4, repeat:-1, yoyo:true, ease:"sine.inOut"});
+    gsap.to(el, {yPercent:-150 - i*60, scrollTrigger:{trigger:".hero", start:"top top", end:"bottom top", scrub:1}});
+  });
+
+  gsap.to("#bar", {scaleX:1, ease:"none", scrollTrigger:{start:0, end:"max", scrub:.3}});
+
+  const jalan = gsap.to("#track", {xPercent:-25, duration:10, ease:"none", repeat:-1});
+  ScrollTrigger.create({onUpdate:s => {
+    const v = Math.min(Math.abs(s.getVelocity())/300, 5);
+    gsap.fromTo(jalan, {timeScale:1+v}, {timeScale:1, duration:.8, overwrite:true});
+  }});
+
+  gsap.utils.toArray(".up").forEach(el =>
+    gsap.from(el, {y:60, opacity:0, duration:.8, ease:"power3.out", scrollTrigger:{trigger:el, start:"top 88%"}}));
+
+
+  gsap.from(pecah($("#big")), {opacity:.12, stagger:.1, ease:"none",
+    scrollTrigger:{trigger:"#big", start:"top 85%", end:"bottom 45%", scrub:true}});
+
+  gsap.utils.toArray(".fitur .card").forEach((el,i) =>
+    gsap.from(el, {x:i%2 ? 80 : -80, opacity:0, duration:.8, ease:"power3.out", scrollTrigger:{trigger:el, start:"top 90%"}}));
+
+  if(matchMedia("(hover:hover)").matches){
+    $$(".magnet").forEach(b => {
+      b.onmousemove = e => { const r = b.getBoundingClientRect();
+        gsap.to(b, {x:(e.clientX-r.left-r.width/2)*.3, y:(e.clientY-r.top-r.height/2)*.4, duration:.3}) };
+      b.onmouseleave = () => gsap.to(b, {x:0, y:0, duration:.6, ease:"elastic.out(1,.4)"});
+    });
+    $$(".fitur .card").forEach(c => {
+      c.onmousemove = e => { const r = c.getBoundingClientRect();
+        gsap.to(c, {rotationY:((e.clientX-r.left)/r.width-.5)*10, rotationX:-((e.clientY-r.top)/r.height-.5)*10, transformPerspective:700, duration:.3}) };
+      c.onmouseleave = () => gsap.to(c, {rotationX:0, rotationY:0, duration:.5});
+    });
+  }
+}
+
+/* Bola IPA 3D: dilewati kalau Three.js/WebGL tidak tersedia */
+(()=>{
+  if(!window.THREE)return;
+  const cv=$("#orb"),hero=$(".hero");let r;
+  try{r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=12;
+  const orb=new THREE.Group();scene.add(orb);
+  const huruf=["θ","ð","ʃ","ʒ","ŋ","æ","ə","ʌ","ɔː","iː","ʊ","tʃ","dʒ","ɑː"];
+  const mats=huruf.map(h=>{
+    const c=document.createElement("canvas");c.width=c.height=128;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.font="bold 72px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(h,64,64);
+    return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false});
+  });
+  const N=170,titik=[];
+  for(let i=0;i<N;i++){
+    const sp=new THREE.Sprite(mats[i%mats.length]);
+    const y=1-2*(i+.5)/N,rad=Math.sqrt(1-y*y),a=i*2.39996;
+    titik.push({sp,bola:new THREE.Vector3(Math.cos(a)*rad,y,Math.sin(a)*rad).multiplyScalar(4),
+      ombak:new THREE.Vector3((i%17-8)*1.5,0,(Math.floor(i/17)-5)*1.2)});
+    sp.scale.setScalar(.55);orb.add(sp);
+  }
+  const warna=()=>{const c=getComputedStyle(document.documentElement);
+    mats.forEach((m,i)=>m.color.set(c.getPropertyValue("--"+"abc"[i%3]).trim()))};
+  warna();new MutationObserver(warna).observe(document.documentElement,{attributes:true});
+  let mx=0,my=0,tampak=true,baseX=0;
+  const ukur=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    baseX=innerWidth>=1000?3.6:0};
+  ukur();new ResizeObserver(ukur).observe(cv);
+  new IntersectionObserver(e=>tampak=e[0].isIntersecting).observe(hero);
+  addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  const diam=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gambar=ms=>{
+    if(!diam)requestAnimationFrame(gambar);
+    if(!tampak)return;
+    const t=diam?0:ms/1000,p=Math.min(Math.max(scrollY/(hero.offsetHeight*.8),0),1);
+    titik.forEach(o=>{
+      const wy=Math.sin(o.ombak.x*.6+t*2)*.7+Math.cos(o.ombak.z+t)*.4-3;
+      o.sp.position.set(o.bola.x+(o.ombak.x-o.bola.x)*p,o.bola.y+(wy-o.bola.y)*p,o.bola.z+(o.ombak.z-o.bola.z)*p);
+    });
+    orb.position.x=baseX*(1-p);
+    orb.rotation.y=(t*.18+mx*1.2)*(1-p);orb.rotation.x=my*.7*(1-p);
+    r.render(scene,cam);
+  };
+  requestAnimationFrame(gambar);
+})();
+
+/* Begitu pengunjung masuk ke aplikasi, kunjungan berikutnya langsung ke home */
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");
+  if(a&&!a.getAttribute("href").startsWith("#"))try{localStorage.setItem("lf:masuk","1")}catch(x){}});
+</script>
+</body>
+</html>
