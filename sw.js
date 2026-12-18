@@ -3,7 +3,7 @@
    - Hanya permintaan GET ke situs yang sama. /api/* (server) dan sumber luar (audio, gambar, YouTube) tidak disentuh.
    - Naikkan VERSION untuk membuang cache lama. */
 'use strict';
-var VERSION = 'lf-v8', SHELL = ['./', 'index.html', 'akun.html', 'i18n.js', 'theme.js', 'lf-stats.js', 'lf-collect.js', 'lf-goals.js', 'pwa.js', 'lf-api.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/index.json', 'data/card.json'];
+var VERSION = 'lf-v9', SHELL = ['./', 'index.html', 'akun.html', 'i18n.js', 'theme.js', 'lf-stats.js', 'lf-collect.js', 'qr-gen.js', 'qr-scan.js', 'lf-goals.js', 'pwa.js', 'lf-api.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/index.json', 'data/card.json'];
 var SLOW_MS = 4000;
 
 self.addEventListener('install', function (e) {
