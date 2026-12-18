@@ -228,6 +228,20 @@ footer{text-align:center;color:var(--mut);padding:36px 20px 44px;font-size:.88re
 html.lenis{scroll-behavior:auto}
 .confetti{position:fixed;width:9px;height:13px;z-index:40;pointer-events:none;border-radius:2px}
 
+/* modal player (iframe) */
+.pm{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:#1c1a3d99;backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.pm.open{opacity:1;visibility:visible}
+.pm-box{width:min(1100px,100%);height:min(780px,100%);display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 40px 80px -30px #000a;transform:translateY(16px) scale(.98);transition:transform .25s}
+.pm.open .pm-box{transform:none}
+.pm-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft2)}
+.pm-bar b{font-size:.95rem;margin-right:auto}
+.pm-bar a{font-size:.82rem;font-weight:700;color:var(--p);text-decoration:none}
+.pm-bar a:hover{text-decoration:underline}
+.pm-x{border:0;background:var(--p);color:#fff;font:700 .85rem "Plus Jakarta Sans",sans-serif;padding:8px 16px;border-radius:99px;cursor:pointer}
+.pm iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:640px){.pm{padding:0}.pm-box{height:100%;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.pm,.pm-box{transition:none}}
+
 /* reveal */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .rv.in{opacity:1;transform:none}
@@ -349,14 +363,14 @@ html.lenis{scroll-behavior:auto}
 
 <!-- TEMPAT LATIHAN -->
 <section class="card rv" id="peta">
-  <div class="sec-head"><h2>Tempat latihan</h2><a href="path">Mulai dari Jalur belajar →</a></div>
+  <div class="sec-head"><h2>Tempat latihan</h2><a href="path" data-embed="path" data-judul="Jalur belajar">Mulai dari Jalur belajar →</a></div>
   <div class="cats">
-    <a class="cat" href="path"><div class="ic">🗺️</div><b>Jalur belajar</b><small>12 tense · berurutan</small></a>
-    <a class="cat" href="kosakata"><div class="ic">🧠</div><b>Latihan Kosakata</b><small>9 mode · SM-2 &amp; FSRS</small></a>
-    <a class="cat" href="player-video"><div class="ic">🎬</div><b>Player Video</b><small>Transkrip + IPA tiap kata</small></a>
-    <a class="cat" href="player-audio"><div class="ic">🎧</div><b>Player Audio</b><small>Latihan telinga</small></a>
-    <a class="cat" href="player-reading"><div class="ic">📖</div><b>Player Reading</b><small>5 mode membaca</small></a>
-    <a class="cat" href="playphrase"><div class="ic">🔎</div><b>PhraseClip</b><small>Cari klip dari kata</small></a>
+    <a class="cat" href="path" data-embed="path" data-judul="Jalur belajar"><div class="ic">🗺️</div><b>Jalur belajar</b><small>12 tense · berurutan</small></a>
+    <a class="cat" href="kosakata" data-embed="kosakata" data-judul="Latihan Kosakata"><div class="ic">🧠</div><b>Latihan Kosakata</b><small>9 mode · SM-2 &amp; FSRS</small></a>
+    <a class="cat" href="player-video" data-embed="player-video?q=learn-english-with-inside-out-riley-becomes-a-teenager" data-judul="Player Video"><div class="ic">🎬</div><b>Player Video</b><small>Transkrip + IPA tiap kata</small></a>
+    <a class="cat" href="player-audio" data-embed="player-audio?q=could-vaccines-cure-cancer" data-judul="Player Audio"><div class="ic">🎧</div><b>Player Audio</b><small>Latihan telinga</small></a>
+    <a class="cat" href="player-reading" data-embed="player-reading?q=instacart-launches-an-ai-grocery-shopping-assistant-called-c" data-judul="Player Reading"><div class="ic">📖</div><b>Player Reading</b><small>5 mode membaca</small></a>
+    <a class="cat" href="playphrase" data-embed="playphrase" data-judul="PhraseClip"><div class="ic">🔎</div><b>PhraseClip</b><small>Cari klip dari kata</small></a>
   </div>
 </section>
 
@@ -465,6 +479,13 @@ html.lenis{scroll-behavior:auto}
 <footer>Learning Fun · learningfun.zone.id</footer>
 </div>
 
+<div class="pm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pm-t" data-lenis-prevent>
+  <div class="pm-box">
+    <div class="pm-bar"><b id="pm-t">Player</b><a id="pm-full" href="#" target="_blank" rel="noopener">Buka layar penuh ↗</a><button class="pm-x" id="pm-x" type="button">✕ Tutup</button></div>
+    <iframe id="pm-f" title="Player" allow="autoplay; fullscreen; microphone; clipboard-write"></iframe>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
@@ -564,7 +585,7 @@ if(useGsap){
 
   /* scroll halus */
   if(window.Lenis){
-    const lenis=new Lenis();
+    const lenis=window.__lenis=new Lenis();
     lenis.on("scroll",ScrollTrigger.update);
     gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
     $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
@@ -639,6 +660,31 @@ if(useGsap){
   /* hitung ulang posisi setelah font/gambar selesai */
   addEventListener("load",()=>ScrollTrigger.refresh());
 }
+
+/* Player dalam modal iframe: tutup = kembali ke landing */
+(()=>{
+  const m=$("#pm"),f=$("#pm-f");let pemicu=null;
+  const buka=a=>{
+    pemicu=a;if("speechSynthesis" in window)speechSynthesis.cancel();
+    const u=a.dataset.embed+(a.dataset.embed.includes("?")?"&":"?")+"embed=1";
+    $("#pm-t").textContent=a.dataset.judul;$("#pm-full").href=a.dataset.embed;
+    f.src=u;m.classList.add("open");
+    document.documentElement.style.overflow="hidden";window.__lenis&&window.__lenis.stop();
+    $("#pm-x").focus();
+  };
+  const tutup=()=>{
+    m.classList.remove("open");f.src="about:blank";
+    document.documentElement.style.overflow="";window.__lenis&&window.__lenis.start();
+    pemicu&&pemicu.focus();
+  };
+  $$("a[data-embed]").forEach(a=>a.addEventListener("click",e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    e.preventDefault();buka(a);
+  }));
+  $("#pm-x").onclick=tutup;
+  m.addEventListener("click",e=>{if(e.target===m)tutup()});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("open"))tutup()});
+})();
 
 /* Begitu pengunjung masuk ke aplikasi, kunjungan berikutnya langsung ke home */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href]");
