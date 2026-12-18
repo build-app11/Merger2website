@@ -1055,6 +1055,13 @@ progress{width:100%;height:14px;margin-top:12px}
     finally { bs.forEach(b => b.disabled = false); paintShare(); setTimeout(() => prog(null), 1200); }
   }
 
+  /* impor otomatis dari file cadangan yang diterima lewat Kirim file antar perangkat (selalu mode gabung) */
+  window.LFImport = async blob => {
+    const ctx = await inspect(blob);
+    await applyImport(ctx);
+    const e = $('#status'); return { ok: e.className !== 'err', msg: e.textContent };
+  };
+
   /* kirim cadangan lewat sambungan "Kirim file antar perangkat" (harus sudah tersambung) */
   async function doSend() {
     const S = window.LFShare;
@@ -1464,6 +1471,11 @@ progress{width:100%;height:14px;margin-top:12px}
         a.className = 'dlb'; a.href = URL.createObjectURL(blob); a.download = c.name; a.textContent = 'Unduh';
         c.it.done('Selesai'); c.it.li.appendChild(a);
         say('File diterima: ' + c.name);
+        if (/^learningfun-akun-.*\.zip(\.txt)?$/i.test(c.name) && window.LFImport) {
+          say('Cadangan akun diterima. Mengimpor dan memperbarui data otomatis…');
+          window.LFImport(blob).then(r => { say(r.ok ? 'Cadangan diterima dan diimpor otomatis. ' + r.msg : 'Cadangan diterima, tapi impor gagal. ' + r.msg + ' Kamu masih bisa memakai tombol Unduh.', !r.ok); })
+            .catch(e => say('Cadangan diterima, tapi bukan file cadangan yang valid: ' + (e && e.message || e), true));
+        }
       }
     } else if (cur) {
       cur.chunks.push(e.data); cur.got += e.data.byteLength; cur.it.set(cur.got);
