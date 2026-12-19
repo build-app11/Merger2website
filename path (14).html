@@ -75,11 +75,11 @@ main{max-width:var(--mw);margin:0 auto;padding:clamp(16px,3vw,28px) 0 24px}
 .rider{position:absolute;z-index:3;pointer-events:none;width:calc(var(--nw)*.95);aspect-ratio:64/48;transform:translate(-50%,-100%)}
 .rider svg{display:block;width:100%;height:100%;overflow:visible}
 .rider .rf{width:100%;height:100%;transition:transform .15s}
-.rider.rest .rb{animation:rbob 1.6s ease-in-out infinite}
+.rider.rest .rb{animation:rbob .32s ease-in-out infinite}
 .rider.drop{animation:rdrop .6s cubic-bezier(.34,1.56,.64,1) .5s backwards}
 .rider .wh{transform-box:fill-box;transform-origin:center}
 .rider.go .wh{animation:spin .45s linear infinite}
-@keyframes rbob{50%{transform:translateY(-5px)}}
+@keyframes rbob{50%{transform:translateY(-1.5px)}}
 @keyframes rdrop{from{opacity:0;margin-top:-60px}}
 .puff{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;transform:translate(-50%,-50%);animation:puff .7s ease-out forwards}
 @keyframes puff{to{opacity:0;transform:translate(-50%,-110%) scale(2.2)}}
@@ -858,14 +858,39 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
   const RIDE_KEY = 'lf:ride';
   let RS = null;
   const nodeXY = (nodes, i) => [parseFloat(nodes[i].style.left), parseFloat(nodes[i].style.top)];
-  const restOff = nodes => -(nodes[0].offsetHeight / 2 + 4);
-  function faceOf(nodes, k) {
-    const [x] = nodeXY(nodes, k);
-    if (nodes[k + 1]) return nodeXY(nodes, k + 1)[0] >= x ? 1 : -1;
-    return k > 0 && nodeXY(nodes, k - 1)[0] > x ? -1 : 1;
+  const SAMP = 40;
+  /* garis tengah jalan lewat semua node (kurva sama dengan garis jalur) + jarak kumulatif */
+  function roadOf(nodes) {
+    const pts = [], cum = [0];
+    if (nodes.length === 1) pts.push(nodeXY(nodes, 0));
+    for (let i = 1; i < nodes.length; i++) {
+      const [px, py] = nodeXY(nodes, i - 1), [x, y] = nodeXY(nodes, i), my = (py + y) / 2;
+      for (let s = (i === 1 ? 0 : 1); s <= SAMP; s++) {
+        const q = s / SAMP, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, c = 3 * (1 - q) * q * q, d = q ** 3;
+        pts.push([px * (a + b) + x * (c + d), py * a + my * (b + c) + y * d]);
+      }
+    }
+    for (let j = 1; j < pts.length; j++) cum[j] = cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+    return { pts, cum };
   }
+  function at(road, s) {   /* titik di jalan pada jarak s + arah jalan */
+    const { pts, cum } = road, n = cum.length - 1; s = Math.max(0, Math.min(cum[n], s));
+    let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+    const A = pts[lo], B = pts[hi] || A, q = cum[hi] > cum[lo] ? (s - cum[lo]) / (cum[hi] - cum[lo]) : 0;
+    return [A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q, B[0] - A[0], B[1] - A[1]];
+  }
+  /* diam di jalan, sedikit sebelum node (k=0: sedikit sesudahnya), supaya tidak menutupi tombol node */
+  const restS = (rs, k) => rs.road.cum[k * SAMP] + (k > 0 ? -rs.D : rs.D);
+  const tilt = (dx, dy) => Math.max(-.4, Math.min(.4, Math.atan2(dy, Math.abs(dx) + .5) * .5));
+  const sgn = v => v >= 0 ? 1 : -1;
   function putRider(x, y, f, rot) { RS.el.style.left = x + 'px'; RS.el.style.top = y + 'px'; RS.rf.style.transform = `scaleX(${f}) rotate(${rot || 0}rad)`; }
-  function placeRest() { const [x, y] = nodeXY(RS.nodes, RS.k); putRider(x, y + restOff(RS.nodes), faceOf(RS.nodes, RS.k), 0); }
+  function putAt(s, f) { const [x, y, dx, dy] = at(RS.road, s); putRider(x, y + RS.dy, f, tilt(dx, dy)); return [x, y]; }
+  function placeRest() {
+    RS.road = roadOf(RS.nodes); RS.D = RS.nodes[0].offsetWidth * .95; RS.dy = RS.el.offsetHeight * .42;
+    const n = RS.nodes, k = RS.k;
+    RS.f = n.length < 2 ? 1 : k > 0 ? sgn(nodeXY(n, k)[0] - nodeXY(n, k - 1)[0]) : sgn(nodeXY(n, 1)[0] - nodeXY(n, 0)[0]);
+    putAt(restS(RS, k), RS.f);
+  }
   function confetti(t, x, y, n) {
     const C = ['#FFD23F', '#FF6B5E', '#4C84FF', '#2ED3A0', '#A07CFA', '#FFFFFF'], parts = [];
     for (let i = 0; i < n; i++) {
@@ -895,26 +920,18 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
     el.innerHTML = '<div class="rb"><div class="rf">' + TRACTOR + '</div></div>';
     trail.appendChild(el);
     const rs = RS = { el, rf: el.querySelector('.rf'), trail, nodes, k, raf: 0, anim: false };
+    placeRest();
     const moved = typeof prev === 'number' && prev < cur;
-    const prevBtn = moved ? trail.querySelector(`.node[data-n="${prev}"]`) : null;
-    if (!moved) { placeRest(); return; }
+    if (!moved) return;
+    const prevBtn = trail.querySelector(`.node[data-n="${prev}"]`);
     if (!prevBtn || cur - prev > 3) {        /* beda unit / lompatan jauh: muncul langsung di tujuan */
-      placeRest(); el.classList.add('drop');
-      rs.to = setTimeout(() => celebrate(rs, !prevBtn), 900); return;
+      el.classList.add('drop'); rs.to = setTimeout(() => celebrate(rs, !prevBtn), 900); return;
     }
-    if (RM) { placeRest(); rs.to = setTimeout(() => celebrate(rs, false), 300); return; }
-    /* titik-titik sepanjang kurva jalur dari node lama ke node baru (kurva sama dengan garis jalur) */
-    const kp = nodes.indexOf(prevBtn.parentNode), pts = [];
-    for (let i = kp + 1; i <= k; i++) {
-      const [px, py] = nodeXY(nodes, i - 1), [x, y] = nodeXY(nodes, i), my = (py + y) / 2;
-      for (let s = (i === kp + 1 ? 0 : 1); s <= 40; s++) {
-        const q = s / 40, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, c = 3 * (1 - q) * q * q, d = q ** 3;
-        pts.push([px * (a + b) + x * (c + d), py * a + my * (b + c) + y * d]);
-      }
-    }
-    const f = nodeXY(nodes, k)[0] >= nodeXY(nodes, kp)[0] ? 1 : -1, off0 = restOff(nodes), road = 14;
+    if (RM) { rs.to = setTimeout(() => celebrate(rs, false), 300); return; }
+    const kp = nodes.indexOf(prevBtn.parentNode), sA = restS(rs, kp), sB = restS(rs, k);
+    const f = sgn(nodeXY(nodes, k)[0] - nodeXY(nodes, kp)[0]);
     const T = Math.max(1100, Math.min(3000, 900 * (k - kp) + 300));
-    const [sx, sy] = nodeXY(nodes, kp); putRider(sx, sy + off0, f, 0);
+    putAt(sA, f);                              /* mulai dari tempat parkir di jalan sebelum node lama */
     rs.to = setTimeout(() => {
       if (RS !== rs) return;
       rs.anim = true; el.classList.remove('rest'); el.classList.add('go');
@@ -923,18 +940,13 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
       const t0 = performance.now(); let lastPuff = 0;
       const step = now => {
         const t = Math.min(1, (now - t0) / T), p = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-        const fi = p * (pts.length - 1), i = Math.min(pts.length - 2, fi | 0), q = fi - i, A = pts[i], B = pts[i + 1];
-        const x = A[0] + (B[0] - A[0]) * q, y = A[1] + (B[1] - A[1]) * q;
-        const e = Math.min(1, Math.min(p, 1 - p) * 6), se = e * e * (3 - 2 * e);
-        const rot = Math.max(-.4, Math.min(.4, Math.atan2(B[1] - A[1], Math.abs(B[0] - A[0]) + .5) * .5));
-        const dy = off0 + (road - off0) * se;
-        putRider(x, y + dy, f, rot * se);
-        if (now - lastPuff > 120 && se > .5) {
+        const [x, y] = putAt(sA + (sB - sA) * p, f);
+        if (now - lastPuff > 120 && t < .97) {
           lastPuff = now; const pf = document.createElement('span'); pf.className = 'puff';
-          pf.style.cssText = `left:${x - f * el.offsetWidth * .45}px;top:${y + dy - el.offsetWidth * .1}px`; trail.appendChild(pf); setTimeout(() => pf.remove(), 750);
+          pf.style.cssText = `left:${x - f * el.offsetWidth * .45}px;top:${y + rs.dy - el.offsetWidth * .1}px`; trail.appendChild(pf); setTimeout(() => pf.remove(), 750);
         }
         if (t < 1) { rs.raf = requestAnimationFrame(step); return; }
-        rs.anim = false; el.classList.remove('go'); el.classList.add('rest'); placeRest(); celebrate(rs, false);
+        rs.anim = false; el.classList.remove('go'); el.classList.add('rest'); rs.f = f; placeRest(); celebrate(rs, false);
       };
       rs.raf = requestAnimationFrame(step);
     }, 750);
