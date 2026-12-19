@@ -31,7 +31,8 @@ button,a{font:inherit;color:inherit}
 .lf-brand{display:inline-flex;align-items:center;gap:10px;font:700 1.1rem/1 var(--font);color:var(--ink);text-decoration:none}
 .lf-logo{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pri),var(--pri2))}
 .lf-logo svg path{stroke:none}
-main{max-width:var(--mw);margin:0 auto;padding:16px 0 24px;display:grid;gap:16px;align-items:start}
+main{max-width:var(--mw);margin:0 auto;padding:16px 0 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+main>*{min-width:0;max-width:100%}
 .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:clamp(20px,5vw,30px);border-radius:26px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.22),transparent 45%),linear-gradient(135deg,#7B4BFF,#4A22C8)}
 .hero::after{content:"";position:absolute;right:-30px;bottom:-50px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(255,255,255,.12)}
 .hero h1{margin:0;font:700 clamp(1.6rem,6vw,2.2rem)/1.15 var(--font);position:relative;z-index:1}
@@ -167,9 +168,9 @@ html body #lfnav a[aria-current=page]{color:var(--pri);background:color-mix(in s
 /* Desktop: menu di atas + kartu dua kolom */
 @media(min-width:900px){
   :root{--mw:72rem}
-  main{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-  .hero,#dash,#prog,#status{grid-column:1/-1}
-  .hero{order:-2}#dash{order:-1}
+  main{display:block;column-count:2;column-gap:20px}
+  main>*{break-inside:avoid;margin:0 0 20px}
+  .hero,#dash,#prog,#status{column-span:all}
   .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
   .dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .aibtns{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -209,14 +210,6 @@ html body #lfnav a[aria-current=page]{color:var(--pri);background:color-mix(in s
     </div>
   </section>
 
-  <section class="card" id="koleksi" aria-labelledby="kolT">
-    <h2 id="kolT">Koleksi</h2>
-    <div class="tabs" id="kTabs" role="group" aria-label="Jenis koleksi"></div>
-    <div class="bar2" id="kBar" hidden></div>
-    <ul class="rows" id="kRows"></ul>
-    <p class="empty" id="kEmpty" hidden></p>
-  </section>
-
   <section class="card" id="dash" aria-labelledby="dashT">
     <h2 id="dashT">Dashboard belajar</h2>
     <p id="dashSub">Memuat statistik…</p>
@@ -232,6 +225,14 @@ html body #lfnav a[aria-current=page]{color:var(--pri);background:color-mix(in s
     <div id="dLangs"></div>
     <p id="dEmpty" hidden>Belum ada aktivitas. Putar audio atau video, selesaikan bacaan, atau review kosa kata, lalu statistiknya muncul di sini.</p>
     <p class="note" id="dNote"></p>
+  </section>
+
+  <section class="card" id="koleksi" aria-labelledby="kolT">
+    <h2 id="kolT">Koleksi</h2>
+    <div class="tabs" id="kTabs" role="group" aria-label="Jenis koleksi"></div>
+    <div class="bar2" id="kBar" hidden></div>
+    <ul class="rows" id="kRows"></ul>
+    <p class="empty" id="kEmpty" hidden></p>
   </section>
 
   <section class="card" id="aiEval" aria-labelledby="aiT">
