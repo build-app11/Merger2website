@@ -234,7 +234,7 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
   const fx = (() => {
     const noop = { intro() {}, after() {}, dialog() {}, toast() {}, shake() {} };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!(window.gsap && window.ScrollTrigger) || calm) return noop;
+    if (!(window.gsap && window.ScrollTrigger) || calm || /[?&]nofx\b/.test(location.search)) return noop;
     gsap.registerPlugin(ScrollTrigger);
     document.documentElement.classList.add('gs');
     const COLORS = ['#FFD23F', '#FF6B5E', '#4C84FF', '#2ED3A0', '#A07CFA'];
@@ -356,7 +356,8 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
     const toast = e => gsap.fromTo(e, { opacity: 0, marginBottom: -18 }, { opacity: 1, marginBottom: 0, duration: .35, ease: 'back.out(2.4)', overwrite: true });
     const shake = b => gsap.fromTo(b, { x: 0 }, { keyframes: { x: [-9, 9, -7, 7, -3, 0] }, duration: .45, ease: 'sine.inOut', clearProps: 'transform' });
 
-    return { intro, after, dialog, toast, shake };
+    const safe = f => (...a) => { try { return f(...a); } catch (e) { console.warn('fx', e); } };
+    return { intro: safe(intro), after, dialog: safe(dialog), toast: safe(toast), shake: safe(shake) };
   })();
   fx.intro();
   const store = {
