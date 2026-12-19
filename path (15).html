@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
+<title>Jalur belajar · Learning Fun</title>
+<meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
+<script src="i18n.js"></script>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#EEF2FF;--surface:#FFFFFF;--ink:#14162B;--on:#14162B;--muted:#4F5575;--line:#14162B;--shadow:#14162B;--rule:#D3D9F2;--yellow:#FFD23F;--coral:#FF6B5E;--blue:#4C84FF;--mint:#2ED3A0;--purple:#A07CFA;--font:'Albert Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Fredoka','Albert Sans',system-ui,sans-serif;
+  --gut:clamp(14px,4vw,40px);--mw:36rem;--nw:clamp(68px,22vw,92px);--nh:calc(var(--nw)*.86);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101226;--surface:#1B1E3A;--ink:#F2F3FF;--muted:#A9AED6;--line:#7A80C4;--shadow:#04050E;--rule:#2A2F55;--tm:46%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101226;--surface:#1B1E3A;--ink:#F2F3FF;--muted:#A9AED6;--line:#7A80C4;--shadow:#04050E;--rule:#2A2F55;--tm:46%;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px));padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+/* bulatan dekorasi, sama seperti halaman Kosa Kata */
+body::before,body::after{content:"";position:fixed;z-index:-1;border:2.5px solid var(--line);pointer-events:none}
+body::before{right:-40px;top:60px;width:130px;height:130px;border-radius:50%;background:var(--yellow);animation:bgIn .7s cubic-bezier(.34,1.56,.64,1) .15s backwards}
+body::after{left:-44px;bottom:110px;width:110px;height:110px;border-radius:30px;background:var(--mint);transform:rotate(18deg);animation:bgIn2 .7s cubic-bezier(.34,1.56,.64,1) .35s backwards}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* header ringkas: tombol kembali + merek */
+.lf-hd{max-width:var(--mw);margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0;display:flex;align-items:center;gap:12px}
+.lf-back{flex:none;display:grid;place-items:center;width:42px;height:42px;border:2.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);text-decoration:none;font:700 1.3rem/1 var(--font-display);box-shadow:3px 3px 0 var(--shadow);transition:transform .12s ease,box-shadow .12s ease}
+.lf-back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.lf-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;font:700 clamp(1.05rem,1rem + .4vw,1.25rem)/1 var(--font-display);color:var(--ink);text-decoration:none}
+.lf-logo{flex:none;display:grid;place-items:center;width:40px;height:40px;border:2.5px solid var(--line);border-radius:10px;background:var(--yellow);box-shadow:2px 2px 0 var(--shadow)}
+
+main{max-width:var(--mw);margin:0 auto;padding:clamp(16px,3vw,28px) 0 24px}
+
+/* kartu pembuka */
+.hero{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,5vw,30px);background:var(--surface);border:2.5px solid var(--line);border-radius:26px;box-shadow:7px 7px 0 var(--shadow)}
+.hero h1{margin:0;font:700 clamp(1.7rem,6vw,2.6rem)/1.1 var(--font-display);letter-spacing:-.01em}
+.lead{margin:0;color:var(--muted);line-height:1.6;font-size:clamp(.95rem,.9rem + .3vw,1.05rem);max-width:56ch}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+
+.chip,.btn{border:2.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--font-display);font-weight:600;cursor:pointer;text-decoration:none}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 18px;font-size:1rem;box-shadow:3px 3px 0 var(--shadow);transition:transform .12s ease,box-shadow .12s ease}
+.chip.fire{background:var(--yellow);color:var(--on)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:12px;padding:12px 22px;font-size:1.1rem;box-shadow:4px 4px 0 var(--shadow);transition:transform .12s ease,box-shadow .12s ease}
+.btn:active,.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.pri{background:var(--yellow);color:var(--on)}
+
+/* unit */
+.map{--tb:color-mix(in srgb,var(--c) var(--tm,100%),var(--surface));margin-top:clamp(22px,5vw,34px);border:2.5px solid var(--line);border-radius:26px;box-shadow:7px 7px 0 var(--shadow);overflow:hidden;background:var(--tb)}
+.unit{padding:clamp(12px,3vw,16px) clamp(16px,4vw,22px);background:color-mix(in srgb,var(--c) 55%,#14162B);color:#fff;border-bottom:2.5px solid var(--line);font-size:clamp(.9rem,.85rem + .3vw,1rem)}
+.unit b{display:block;font:700 clamp(1.35rem,1.1rem + 1.2vw,1.8rem)/1.15 var(--font-display)}
+.c-purple{--c:var(--purple)}.c-blue{--c:var(--blue)}.c-coral{--c:var(--coral)}.c-mint{--c:var(--mint)}
+
+/* jalur */
+.trail{position:relative;margin:0;--dash:color-mix(in srgb,var(--c) 66%,#14162B);background:radial-gradient(circle,rgba(255,255,255,.13) 0 14%,transparent 15%) 0 0/64px 64px,var(--tb)}
+.trail .road{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.road .rd{stroke:var(--surface);stroke-opacity:.34}
+.road .dl{stroke:var(--dash);stroke-width:4;stroke-dasharray:9 15;stroke-opacity:.9}
+.dc{position:absolute;z-index:0;pointer-events:none;transform-origin:50% 100%}
+.dc .ol{stroke:var(--line);stroke-width:var(--sw,1.6px);stroke-linejoin:round;stroke-linecap:round}
+.dc .ol *{vector-effect:non-scaling-stroke}
+/* muncul bertahap: sembunyikan yang belum dilewati jalur, lalu pop saat tiba */
+.trail.rv .dc:not(.in):not(.on){opacity:0}
+.trail.rv .nw:not(.in):not(.on) .node{opacity:0}
+.dc.in{animation:decoIn .55s cubic-bezier(.34,1.56,.64,1)}
+.nw.in .node{animation:nodeIn .5s cubic-bezier(.34,1.56,.64,1)}
+/* traktor: jalan menyusuri jalur ke latihan berikutnya */
+.rider{position:absolute;z-index:3;pointer-events:none;width:calc(var(--nw)*.95);aspect-ratio:64/40;transform:translate(-50%,-50%)}
+.rider svg{display:block;width:100%;height:100%;overflow:visible}
+.rider .rf,.rider .rb{position:relative;width:100%;height:100%}
+.rider .sh{position:absolute;left:5%;right:1%;top:6%;bottom:6%;border-radius:30%;background:rgba(20,22,43,.3);filter:blur(1.5px)}
+.rider .lc{opacity:.28;transition:opacity .3s}
+.rider.go .lc{opacity:.7}
+.rider .tl{transition:fill .15s}
+.rider.brake .tl{fill:#FF3B3B}
+.rider .fw{transform-box:fill-box;transform-origin:center}
+.rider.rest .rb{animation:rbob .32s ease-in-out infinite}
+.rider.drop{animation:rdrop .6s cubic-bezier(.34,1.56,.64,1) .5s backwards}
+@keyframes rbob{50%{transform:translateY(-1.5px)}}
+@keyframes rdrop{from{opacity:0;margin-top:-60px}}
+.puff{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;transform:translate(-50%,-50%);animation:puff .7s ease-out forwards}
+@keyframes puff{to{opacity:0;transform:translate(-50%,-110%) scale(2.2)}}
+/* perayaan: confetti + riak + node memantul */
+.cf{position:absolute;z-index:4;width:9px;height:9px;border:1.5px solid #14162B;border-radius:2px;pointer-events:none;animation:cf 1.1s cubic-bezier(.12,.8,.3,1) forwards}
+.cf.rd{border-radius:50%}
+@keyframes cf{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r));opacity:0}}
+.rip{position:absolute;z-index:2;width:calc(var(--nw)*1.1);height:calc(var(--nw)*1.1);border:4px solid var(--yellow);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:rip .8s ease-out forwards}
+@keyframes rip{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(-50%,-50%) scale(2);opacity:0}}
+.trail .nw .node.boing{animation:boing .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes boing{0%{transform:scale(1)}35%{transform:scale(1.22,.84)}65%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+@keyframes decoIn{from{opacity:0;transform:scale(.2) translateY(14px)}}
+@keyframes nodeIn{from{opacity:0;transform:scale(.3)}}
+@keyframes bgIn{from{opacity:0;transform:scale(.2)}}
+@keyframes bgIn2{from{opacity:0;transform:rotate(18deg) scale(.2)}}
+.dc svg{display:block;width:100%;height:100%;overflow:visible}
+.dc.sw svg{transform-origin:50% 96%;animation:sway var(--sd,4s) ease-in-out var(--dl,0s) infinite alternate}
+.dc.bf svg{animation:drift var(--sd,4s) ease-in-out var(--dl,0s) infinite}
+.dc .wg{transform-box:fill-box;transform-origin:right center;animation:flap .4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-7px)}50%{transform:translate(2px,-12px)}75%{transform:translate(-7px,-5px)}}
+.dc.tw svg{animation:tw var(--sd,3s) ease-in-out var(--dl,0s) infinite alternate}
+.dc .pd{transform-box:fill-box;transform-origin:50% 0;animation:pend 2.4s ease-in-out var(--dl,0s) infinite alternate}
+.dc .fk{transform-box:fill-box;transform-origin:50% 100%;animation:fk .5s ease-in-out infinite alternate}
+.dc .bl.sl{animation-duration:20s}
+@keyframes tw{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+@keyframes pend{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes fk{to{transform:scale(.9,.8)}}
+.dc .bl{transform-box:fill-box;transform-origin:center;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
+.nw{position:absolute;z-index:1;width:var(--nw);height:var(--nh);-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+/* tombol 3D bulat: cincin terang + cakram berwarna */
+.node{position:relative;isolation:isolate;width:var(--nw);height:var(--nh);display:grid;place-items:center;padding:0 0 6%;border:2.5px solid var(--line);border-radius:50%/48%;background:#E7EDFB;color:#fff;text-shadow:0 2px 0 rgba(20,22,43,.38);font:700 calc(var(--nw)*.36)/1 var(--font-display);box-shadow:0 7px 0 var(--shadow);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.node::before{content:"";position:absolute;z-index:-1;inset:10% 10% 18%;border-radius:50%/48%;background:var(--top,linear-gradient(#B4BED7,#929EBB));box-shadow:inset 0 -5px 0 rgba(20,22,43,.2),inset 0 3px 0 rgba(255,255,255,.4)}
+.node.gate{font-size:calc(var(--nw)*.4);border-radius:26%}
+.node.gate::before{border-radius:20%}
+.node.cur{--top:var(--yellow);color:var(--on);text-shadow:0 2px 0 rgba(255,255,255,.45);box-shadow:0 7px 0 var(--shadow),0 0 0 7px rgba(255,255,255,.3),0 0 26px 8px rgba(255,230,120,.8)}
+.node.cur::after{content:"";position:absolute;inset:-18%;border-radius:50%;border:3px dotted rgba(255,255,255,.9);pointer-events:none;animation:ring 1.8s ease-in-out infinite}
+.node.done{--top:var(--mint);color:var(--on);text-shadow:0 2px 0 rgba(255,255,255,.4)}
+.node.lock{cursor:not-allowed}
+.node.lock::after,.node.done::after{content:"";position:absolute;right:-7%;bottom:-9%;width:calc(var(--nw)*.34);height:calc(var(--nw)*.34);border-radius:50%;border:2.5px solid var(--line);background:#DDE6FA center/60% no-repeat}
+.node.lock::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%234F5575' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='5' y='10.5' width='14' height='10.5' rx='3' fill='%234C84FF'/%3E%3C/svg%3E")}
+.node.done::after{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2319A87F' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--shadow)}
+/* pin maskot di atas node aktif */
+.tip{position:absolute;bottom:calc(100% + 26px);left:50%;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:2.5px solid var(--line);border-radius:50% 50% 50% 0;background:#fff;transform:translateX(-50%) rotate(-45deg);animation:bob 1.6s ease-in-out infinite}
+.tip i{font-style:normal;font-size:1.4rem;line-height:1;transform:rotate(45deg)}
+@keyframes bob{50%{transform:translate(-50%,-6px) rotate(-45deg)}}
+@keyframes ring{50%{transform:scale(1.07);opacity:.55}}
+.msg{padding:56px 12px;text-align:center;color:var(--muted)}
+
+/* ikon buku tense: lepas dari aturan .trail svg / .trail path (garis putus-putus jalur) */
+.trail svg.bk{position:static;display:block;width:1.15em;height:1.15em;pointer-events:none;overflow:visible}
+.trail svg.bk path,dialog svg.bk path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;opacity:1}
+dialog svg.bk{display:block;width:100%;height:100%}
+.node.gate.done svg.bk,.node.gate.cur svg.bk{color:var(--on)}
+
+/* dialog */
+dialog{border:2.5px solid var(--line);border-radius:26px;background:var(--surface);color:var(--ink);padding:clamp(18px,5vw,26px);width:min(calc(100vw - 32px),400px);max-height:calc(var(--vh,1vh)*88);overflow:auto;box-shadow:7px 7px 0 var(--shadow)}
+dialog::backdrop{background:rgba(20,22,43,.55)}
+dialog h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
+.meta{margin:0 0 14px;color:var(--muted)}
+.st{padding:10px 0 12px;border-top:2px dashed var(--rule)}
+.st b{display:block;font-family:var(--font-display)}
+.st span{display:block;color:var(--muted);font-size:.92rem}
+.st .btn{min-height:42px;margin-top:8px;font-size:1rem}
+.st.ok b{color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(var(--lfb,var(--lfh,84px)) + 12px);transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);text-align:center;padding:10px 18px;border:2.5px solid var(--line);border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:3px 3px 0 var(--shadow)}
+
+/* ===== Responsif ===== */
+@media(max-width:380px){
+  .hero{border-radius:22px;box-shadow:5px 5px 0 var(--shadow)}
+  .chip{padding:6px 14px}
+  .tip{width:40px;height:40px}
+  .tip i{font-size:1.2rem}
+}
+@media(min-width:760px){
+  :root{--mw:44rem}
+  body::before{width:180px;height:180px;right:-50px;top:-30px}
+  body::after{width:150px;height:150px;left:-60px;bottom:40px}
+}
+@media(min-width:1100px){:root{--mw:50rem}}
+/* HP landscape / layar pendek */
+@media(orientation:landscape) and (max-height:560px){
+  :root{--nw:68px}
+  body::before,body::after{display:none}
+  .lf-hd{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  .hero{padding:14px 18px;gap:8px}
+  .hero h1{font-size:1.5rem}
+  .lead{font-size:.9rem}
+  .trail{margin-top:30px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="Jalur belajar bertahap: selesaikan latihan satu per satu, setiap latihan yang selesai membuka latihan berikutnya.">
+<link rel="canonical" href="https://learningfun.zone.id/path">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learning Fun">
+<meta property="og:title" content="Jalur belajar · Learning Fun">
+<meta property="og:description" content="Jalur belajar bertahap: selesaikan latihan satu per satu, setiap latihan yang selesai membuka latihan berikutnya.">
+<meta property="og:url" content="https://learningfun.zone.id/path">
+<meta property="og:image" content="https://learningfun.zone.id/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke daftar latihan">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>Learning Fun</a></header>
+
+<main>
+  <section class="hero">
+    <h1>Jalur belajar</h1>
+    <p class="lead">Selesaikan latihan satu per satu. Tiap unit diawali belajar 1 tense (dari 12 tenses) bersama ChatGPT. Setelah 3 pelajaran ada Review kosakata, setelah 5 pelajaran ada Kuis, lalu 2 pelajaran lagi dan ditutup Conversation AI (roleplay di satu tempat bersama AI).</p>
+    <div class="hero-row">
+      <span class="chip fire" id="streak" title="Hari berturut-turut berlatih">🔥 0</span>
+      <button class="chip" id="menuBtn" type="button">Progres</button>
+      <button class="chip" id="sndBtn" type="button" aria-pressed="true" aria-label="Matikan suara">🔊</button>
+    </div>
+  </section>
+  <div id="path"><p class="msg">Memuat jalur…</p></div>
+</main>
+
+<dialog id="sheet"></dialog>
+
+<dialog id="menu">
+  <h2>Progres belajar</h2>
+  <p class="meta">Tersimpan di browser ini. Untuk mencadangkan atau memindahkannya ke perangkat lain, pakai Ekspor/Impor di halaman Akun.</p>
+  <a class="btn pri" href="akun">Buka halaman Akun</a>
+  <button class="btn" data-a="rst">Reset progres</button>
+  <button class="btn" data-a="close">Tutup</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* tinggi layar sebenarnya (Chrome lama tidak mengenal dvh) */
+const setVh=()=>document.documentElement.style.setProperty('--vh',(window.innerHeight*0.01)+'px');
+setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()=>setTimeout(setVh,250));
+</script>
+<script>
+(() => {
+  const CFG = {
+    index: 'data/index.json',
+    viewer: 'player-video',        // ?q=slug
+    readViewer: 'player-reading',  // ?q=slug (pelajaran bertipe "read")
+    audioViewer: 'player-audio',   // ?q=slug (pelajaran yang punya kolom "audio")
+    perUnit: 7,                         // jumlah pelajaran per unit (5 sebelum Kuis + 2 sesudah Kuis)
+    /* pola tipe per unit (7 slot): v = video, r = read, a = audio (selingan). 3 video + 4 read.
+       Audio sedikit, jadi menggantikan video di slot AUDIO_SLOT selama stok audio masih ada.
+       Bila stok satu tipe habis, slot itu diisi tipe lain yang masih tersisa. */
+    pattern: ['v', 'r', 'v', 'r', 'v', 'r', 'r'],
+    audioSlot: 2,
+    reviewAfter: 3,                     // Review kosakata muncul setelah pelajaran ke-3 tiap unit
+    quizAfter: 5,                       // Kuis muncul setelah pelajaran ke-5 tiap unit
+    key: 'lf:path'                      // progres
+  };
+  const COL = ['purple', 'blue', 'coral', 'mint'];
+  /* ===== Dekorasi tepi jalan =====
+     Ilustrasi bergaya (pohon, pinus, rumah, semak, kolam, bangku, pagar, lampu, rambu, batu, jamur, bunga, kupu-kupu, awan).
+     Ditaburkan dari besar ke kecil di luar jalur, posisinya acak tapi tetap (seed per unit), jadi tepi jalan terlihat
+     rapat dan hidup, dan tidak berubah-ubah tiap render. */
+  const mulb = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pk = (r, a) => a[r() * a.length | 0];
+  const GR = [['#2A8F4A', '#44B861', '#9BE58F'], ['#1E8559', '#32AA76', '#86E0B4'], ['#4E9E2A', '#74C23B', '#C9F086'], ['#2B8A78', '#44B39B', '#A4E6D4']];
+  const FL = ['#FF6B5E', '#FFD23F', '#FF8FB1', '#FFFFFF', '#A07CFA', '#FF9F43', '#4C84FF'];
+  const RF = ['#E4572E', '#C23B3B', '#2E6FDB', '#8E5BE0', '#E08A1E'];
+  const WL = ['#FFF3DC', '#FBE3C4', '#EAF1FF', '#FFE9EC', '#E6F7E8'];
+  const shadow = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#14162B" fill-opacity=".22" stroke="none"/>`;
+  const flowerG = c => '<path d="M12 33V15" fill="none" stroke="#2E8B4F" stroke-width="2.4"/><path d="M12 27q-7-1-8-7 6 0 8 7zM12 24q7-1 8-7-6 0-8 7z" fill="#44B861"/>'
+    + [0, 1, 2, 3, 4].map(i => { const a = i * 72 * Math.PI / 180; return `<circle cx="${(12 + Math.sin(a) * 5.2).toFixed(1)}" cy="${(10 - Math.cos(a) * 5.2).toFixed(1)}" r="4.3" fill="${c}"/>`; }).join('')
+    + '<circle cx="12" cy="10" r="3.4" fill="#FFB800"/>';
+
+  /* ===== Warna dekorasi disesuaikan dengan palet website (kuning, coral, biru, mint, ungu + ink) =====
+     Tiap warna asli dipetakan ke keluarga warna website terdekat (nada: gelap sekali, gelap, dasar, terang).
+     Bila keluarganya sama dengan warna latar unit, nadanya digelapkan satu tingkat supaya tetap terbaca. */
+  const FAM = {
+    coral: ['#A83A33', '#D9483E', '#FF6B5E', '#FFA89F'], yellow: ['#B8860B', '#E3A700', '#FFD23F', '#FFE98F'],
+    mint: ['#0E7F61', '#19A87F', '#2ED3A0', '#97F0D2'], blue: ['#2347A8', '#3466E0', '#4C84FF', '#A4C0FF'],
+    purple: ['#5B3DB0', '#7F5BE0', '#A07CFA', '#CDBBFF'], wood: ['#5E331F', '#8A4A2D', '#B8683F', '#E3A877'],
+    slate: ['#14162B', '#4A4F78', '#8E96C4', '#D8DEF7']
+  };
+  const skinCache = {};
+  function mapHex(hex, bg) {
+    const key = hex + bg; if (skinCache[key]) return skinCache[key];
+    let h6 = hex.slice(1); if (h6.length === 3) h6 = h6.replace(/./g, '$&$&');
+    const r = parseInt(h6.slice(0, 2), 16) / 255, g = parseInt(h6.slice(2, 4), 16) / 255, b = parseInt(h6.slice(4, 6), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+    const sat = dl === 0 ? 0 : dl / (1 - Math.abs(2 * l - 1));
+    let hue = 0;
+    if (dl) { hue = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hue = (hue * 60 + 360) % 360; }
+    let out;
+    if (l > .95) out = '#FFFFFF';
+    else {
+      let fam;
+      if (sat < .12 || (hue >= 200 && hue < 260 && sat < .28)) fam = 'slate';
+      else if (hue >= 15 && hue < 45 && sat > .3 && l < .62) fam = 'wood';
+      else if (hue < 30 || hue >= 330) fam = 'coral';
+      else if (hue < 70) fam = 'yellow';
+      else if (hue < 165) fam = 'mint';
+      else if (hue < 255) fam = 'blue';
+      else fam = 'purple';
+      let i = l < .22 ? 0 : l < .42 ? 1 : l < .7 ? 2 : 3;
+      if (fam === bg && (i === 1 || i === 2)) i--;
+      out = FAM[fam][i];
+    }
+    return skinCache[key] = out;
+  }
+  const skin = (svg, bg) => svg.replace(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g, m => mapHex(m, bg));
+  const DECO = {
+    tree: { w: 64, h: 80, s: [56, 78], sw: 1, draw: r => { const g = pk(r, GR), ap = r() < .4 ? pk(r, ['#FF6B5E', '#FFD23F']) : null;
+      return shadow(32, 76, 21, 4) + '<path d="M28 77l1.6-27h5L36.4 77z" fill="#8B5A2B"/><path d="M33 77l1.6-27h2L37 77z" fill="#6A4120" stroke="none"/>'
+        + `<circle cx="19" cy="42" r="14" fill="${g[0]}"/><circle cx="45" cy="42" r="14" fill="${g[0]}"/><circle cx="32" cy="27" r="19" fill="${g[1]}"/><circle cx="36" cy="40" r="11" fill="${g[1]}" stroke="none"/><circle cx="24" cy="22" r="8" fill="${g[2]}" fill-opacity=".65" stroke="none"/>`
+        + (ap ? [[22, 38], [40, 30], [32, 46], [46, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${ap}"/>`).join('') : ''); } },
+    pine: { w: 56, h: 84, s: [44, 62], sw: 1, draw: r => { const g = pk(r, GR);
+      return shadow(28, 80, 17, 3.6) + '<rect x="25" y="62" width="6" height="18" rx="1" fill="#8B5A2B"/>'
+        + `<path d="M28 34L50 64H6z" fill="${g[0]}"/><path d="M28 20L47 46H9z" fill="${g[1]}"/><path d="M28 4L44 28H12z" fill="${g[1]}"/><path d="M28 4L12 28h16zM28 20L9 46h19zM28 34L6 64h22z" fill="${g[2]}" fill-opacity=".35" stroke="none"/>`; } },
+    house: { w: 72, h: 72, s: [62, 84], draw: r => { const rf = pk(r, RF), wl = pk(r, WL);
+      return shadow(36, 68, 31, 3.6) + '<rect x="49" y="8" width="8" height="18" fill="#B5543A"/>'
+        + `<rect x="10" y="32" width="52" height="35" fill="${wl}"/><path d="M3 35L36 8L69 35z" fill="${rf}"/><path d="M36 8L69 35H36z" fill="#14162B" fill-opacity=".16" stroke="none"/>`
+        + '<rect x="30" y="47" width="12" height="20" rx="2" fill="#8B5A2B"/><circle cx="39" cy="58" r="1.2" fill="#FFD23F" stroke="none"/>'
+        + '<rect x="14" y="42" width="11" height="11" rx="1.5" fill="#BFE6FF"/><path d="M19.5 42v11M14 47.5h11" stroke-width="1"/>'
+        + '<rect x="47" y="42" width="11" height="11" rx="1.5" fill="#FFE27A"/><path d="M52.5 42v11M47 47.5h11" stroke-width="1"/>'; } },
+    pond: { w: 64, h: 34, s: [70, 96], draw: () =>
+      '<path d="M8 20V6M12 21V9M54 19V8" stroke="#2E8B4F" stroke-width="2" fill="none"/><ellipse cx="8" cy="5" rx="1.6" ry="3" fill="#8B5A2B"/><ellipse cx="54" cy="7" rx="1.6" ry="3" fill="#8B5A2B"/>'
+      + '<ellipse cx="32" cy="22" rx="30" ry="11" fill="#2F9BE0"/><ellipse cx="32" cy="21" rx="26" ry="8" fill="#5BC8FF" stroke="none"/><path d="M16 19q6-3 12-1M36 24q6-2 12-1" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/>'
+      + '<ellipse cx="44" cy="19" rx="6" ry="3" fill="#44B861"/><circle cx="44" cy="17.5" r="2.4" fill="#FF8FB1"/>' },
+    bush: { w: 56, h: 36, s: [42, 62], sw: 1, draw: r => { const g = pk(r, GR), b = pk(r, FL.slice(0, 3));
+      return shadow(28, 32, 24, 3.6) + `<circle cx="15" cy="23" r="11" fill="${g[0]}"/><circle cx="42" cy="24" r="10" fill="${g[0]}"/><circle cx="29" cy="18" r="15" fill="${g[1]}"/><circle cx="23" cy="13" r="6" fill="${g[2]}" fill-opacity=".6" stroke="none"/>`
+        + (r() < .6 ? [[17, 22], [34, 14], [40, 26], [28, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${b}"/>`).join('') : ''); } },
+    bench: { w: 56, h: 34, s: [50, 64], draw: () => shadow(28, 32, 24, 2.6)
+      + '<rect x="7" y="5" width="42" height="5.5" rx="2" fill="#C98B4B"/><rect x="7" y="12.5" width="42" height="5.5" rx="2" fill="#C98B4B"/><rect x="6" y="4" width="3.4" height="26" rx="1.4" fill="#5A4A6B"/><rect x="46.6" y="4" width="3.4" height="26" rx="1.4" fill="#5A4A6B"/>'
+      + '<rect x="3" y="20" width="50" height="6" rx="2" fill="#E0A262"/>' },
+    fence: { w: 64, h: 30, s: [56, 76], draw: () => shadow(32, 28.5, 29, 2)
+      + [4, 16, 28, 40, 52].map(x => `<path d="M${x} 28V10l4.5-5 4.5 5v18z" fill="#F3D29B"/>`).join('')
+      + '<rect x="2" y="13" width="60" height="4" rx="1.5" fill="#D9AE6E"/><rect x="2" y="21" width="60" height="4" rx="1.5" fill="#D9AE6E"/>' },
+    sign: { w: 44, h: 64, s: [36, 46], draw: () => shadow(22, 62, 10, 2)
+      + '<rect x="20" y="6" width="5" height="56" rx="1" fill="#8B5A2B"/><path d="M6 10h26l6 6-6 6H6z" fill="#FFD23F"/><path d="M38 26H12L6 32l6 6h26z" fill="#FF6B5E"/>'
+      + '<path d="M11 16h14M17 32h14" stroke="#fff" stroke-width="2" stroke-opacity=".85" fill="none"/>' },
+    lamp: { w: 24, h: 72, s: [22, 28], draw: () => shadow(12, 70, 8, 1.8)
+      + '<circle cx="12" cy="14" r="11.5" fill="#FFE27A" fill-opacity=".38" stroke="none"/><rect x="10.5" y="22" width="3" height="46" rx="1" fill="#4A4F78"/><rect x="7" y="66" width="10" height="5" rx="2" fill="#4A4F78"/>'
+      + '<rect x="7" y="8" width="10" height="14" rx="3" fill="#FFD23F"/><path d="M5 9l7-6 7 6z" fill="#4A4F78"/>' },
+    rock: { w: 44, h: 30, s: [30, 46], draw: () => shadow(22, 27, 19, 2.6)
+      + '<path d="M4 26L10 12L22 6L36 10L41 26z" fill="#9AA3B8"/><path d="M10 12L22 6L26 14L14 18z" fill="#C7CEDE" stroke="none"/><path d="M26 14L36 10L41 26L28 26z" fill="#7B849C" stroke="none"/>' },
+    cloud: { w: 72, h: 36, s: [60, 90], ns: 1, draw: () => '<g fill="#fff" fill-opacity=".92"><circle cx="20" cy="22" r="10"/><circle cx="34" cy="16" r="13"/><circle cx="50" cy="21" r="10"/><rect x="12" y="22" width="48" height="10" rx="5"/></g><ellipse cx="36" cy="30" rx="22" ry="2.6" fill="#8FA2E0" fill-opacity=".4"/>' },
+    mush: { w: 30, h: 30, s: [22, 30], draw: r => shadow(15, 28, 10, 2)
+      + '<rect x="11" y="16" width="8" height="11" rx="3" fill="#FFF1D6"/><path d="M3 18a12 12 0 0 1 24 0z" fill="#FF5B4E"/><circle cx="8" cy="14" r="2" fill="#fff" stroke="none"/><circle cx="15" cy="9.5" r="2.2" fill="#fff" stroke="none"/><circle cx="22" cy="14.5" r="1.8" fill="#fff" stroke="none"/>' },
+    flower: { w: 24, h: 34, s: [18, 26], sw: 1, draw: r => flowerG(pk(r, FL)) },
+    patch: { w: 44, h: 34, s: [36, 50], sw: 1, draw: r => `<g transform="translate(-3 3) scale(.85)">${flowerG(pk(r, FL))}</g><g transform="translate(16 1) scale(.95)">${flowerG(pk(r, FL))}</g><g transform="translate(26 6) scale(.78)">${flowerG(pk(r, FL))}</g>` },
+    bfly: { w: 22, h: 20, s: [18, 24], bf: 1, draw: r => { const c = pk(r, FL.filter(x => x !== '#FFFFFF')), c2 = pk(r, ['#FFD23F', '#FF8FB1', '#fff']);
+      const wing = `<g class="wg"><ellipse cx="6" cy="7" rx="5.5" ry="4.5" fill="${c}"/><ellipse cx="6.5" cy="13.5" rx="4" ry="3.2" fill="${c2}"/></g>`;
+      return `${wing}<g transform="translate(22 0) scale(-1 1)">${wing}</g><ellipse cx="11" cy="10" rx="1.3" ry="5.5" fill="#14162B" stroke="none"/><path d="M11 5q-2-3-3-3.5M11 5q2-3 3-3.5" fill="none"/>`; } }
+  };
+  /* ===== Tema per unit: tiap unit punya set dekorasi sendiri (berulang tiap 6 unit) ===== */
+  const rockG = (a, b, c) => shadow(22, 27, 19, 2.6) + `<path d="M4 26L10 12L22 6L36 10L41 26z" fill="${a}"/><path d="M10 12L22 6L26 14L14 18z" fill="${b}" stroke="none"/><path d="M26 14L36 10L41 26L28 26z" fill="${c}" stroke="none"/>`;
+  const pineG = (g, caps) => shadow(28, 80, 17, 3.6) + '<rect x="25" y="62" width="6" height="18" rx="1" fill="#8B5A2B"/>'
+    + `<path d="M28 34L50 64H6z" fill="${g[0]}"/><path d="M28 20L47 46H9z" fill="${g[1]}"/><path d="M28 4L44 28H12z" fill="${g[1]}"/>`
+    + (caps ? '<path d="M28 4L21 15q7 3 14 0zM28 20L19 32q9 4 18 0zM28 34L16 49q12 5 24 0z" fill="#fff" stroke="none"/>' : '');
+  Object.assign(DECO, {
+    palm: { w: 64, h: 84, s: [56, 80], sw: 1, draw: r => { const g = pk(r, GR);
+      return shadow(32, 80, 20, 3.5) + '<path d="M30 80C30 60 34 40 38 24l5 1C40 42 38 62 38 80z" fill="#B98250"/><path d="M31 66h8M32 54h7M34 42h6M36 32h5" stroke="#8A5A2E" stroke-width="1.2" fill="none"/>'
+        + `<path d="M40 24C30 14 16 16 8 26C20 20 30 22 40 24z" fill="${g[0]}"/><path d="M40 24C52 16 62 20 62 32C54 24 46 24 40 24z" fill="${g[0]}"/><path d="M40 24C28 8 14 8 6 14C18 12 30 16 40 24z" fill="${g[1]}"/><path d="M40 24C44 8 56 4 62 10C52 10 46 16 40 24z" fill="${g[1]}"/>`
+        + '<circle cx="38" cy="27" r="3" fill="#7A4F2A"/><circle cx="43.5" cy="28" r="3" fill="#7A4F2A"/>'; } },
+    umbrella: { w: 52, h: 56, s: [44, 60], draw: r => { const c = pk(r, ['#FF6B5E', '#4C84FF', '#FFD23F', '#A07CFA']);
+      return shadow(26, 54, 16, 2.4) + '<rect x="24.5" y="18" width="3" height="36" rx="1" fill="#8B5A2B"/>' + `<path d="M4 22a22 22 0 0 1 44 0z" fill="${c}"/>`
+        + '<path d="M26 22L7 11A22 22 0 0 1 15 2.9zM26 22V0A22 22 0 0 1 37 2.9zM26 22L45 11A22 22 0 0 1 48 22z" fill="#fff" stroke="none"/>'; } },
+    sandcastle: { w: 44, h: 38, s: [38, 52], draw: () => shadow(22, 35, 19, 2.4)
+      + '<rect x="3" y="18" width="38" height="16" fill="#F2D28B"/><rect x="2" y="12" width="10" height="22" fill="#F2D28B"/><rect x="32" y="12" width="10" height="22" fill="#F2D28B"/><rect x="15" y="8" width="14" height="26" fill="#EBC671"/>'
+      + '<path d="M18 34v-7a4 4 0 0 1 8 0v7z" fill="#C9A35E"/><path d="M22 8V1" fill="none"/><path d="M22 1l7 2.5-7 2.5z" fill="#FF6B5E"/>' },
+    boat: { w: 64, h: 40, s: [52, 72], draw: () => '<path d="M32 24V4" fill="none"/><path d="M32 5L52 22H32z" fill="#fff"/><path d="M30 8L14 22h16z" fill="#FFD23F"/><path d="M6 24h52l-8 12H14z" fill="#E4572E"/><path d="M2 38q6-4 12 0t12 0t12 0t12 0t12 0" fill="none" stroke="#5BC8FF" stroke-width="2.4"/>' },
+    shell: { w: 22, h: 20, s: [18, 26], draw: () => '<path d="M11 18L2 8a10 10 0 0 1 18 0z" fill="#FFB4C8"/><path d="M11 18L6 4M11 18V2M11 18l5-14" stroke="#E0809F" stroke-width="1" fill="none"/>' },
+    star: { w: 24, h: 24, s: [18, 26], draw: () => '<path d="M12 2l2.8 6.6 7.2.6-5.5 4.7 1.7 7-6.2-3.8-6.2 3.8 1.7-7L2 9.2l7.2-.6z" fill="#FF9F43"/><circle cx="12" cy="11" r="1.2" fill="#FFE0B0" stroke="none"/>' },
+    snowpine: { w: 56, h: 84, s: [44, 62], sw: 1, draw: () => pineG(['#2E6F6A', '#3F8F86'], true) },
+    snowman: { w: 40, h: 64, s: [34, 46], sw: 1, draw: () => shadow(20, 62, 14, 2.4)
+      + '<path d="M8 38L1 30M32 38l7-8" stroke="#6A4120" stroke-width="2" fill="none"/><circle cx="20" cy="50" r="13" fill="#fff"/><circle cx="20" cy="34" r="10" fill="#fff"/><circle cx="20" cy="19" r="8" fill="#fff"/>'
+      + '<rect x="11" y="9" width="18" height="3" rx="1" fill="#2B2F55"/><rect x="14" y="1" width="12" height="9" rx="1" fill="#2B2F55"/><path d="M20 19l8 2-8 2z" fill="#FF8A3D"/><circle cx="17" cy="16.5" r="1.1" fill="#14162B" stroke="none"/><circle cx="23" cy="16.5" r="1.1" fill="#14162B" stroke="none"/>'
+      + '<rect x="11" y="27" width="18" height="4.5" rx="2" fill="#FF6B5E"/><circle cx="20" cy="38" r="1.3" fill="#14162B" stroke="none"/><circle cx="20" cy="44" r="1.3" fill="#14162B" stroke="none"/>' },
+    igloo: { w: 64, h: 44, s: [60, 82], draw: () => shadow(32, 41, 28, 2.6) + '<path d="M6 40a26 26 0 0 1 52 0z" fill="#F4FAFF"/><path d="M8 30h48M13 22h38M32 14v8M21 30v10M43 30v10M32 22v8" stroke="#BFD3EE" stroke-width="1.2" fill="none"/><path d="M24 40v-8a8 8 0 0 1 16 0v8z" fill="#3C4A7A"/>' },
+    snowmound: { w: 48, h: 24, s: [38, 56], draw: () => '<path d="M2 22C6 8 18 4 26 6C36 4 44 12 46 22z" fill="#fff"/><path d="M30 22C34 14 40 12 46 22z" fill="#D3E3F8" stroke="none"/>' },
+    icerock: { w: 44, h: 30, s: [30, 46], draw: () => rockG('#BFE3FF', '#F2FAFF', '#8FBCE6') },
+    flake: { w: 22, h: 22, s: [16, 24], ns: 1, draw: () => '<g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M11 2v18M3.2 6.5l15.6 9M3.2 15.5l15.6-9"/><path d="M8 4l3 2.5L14 4M8 18l3-2.5L14 18"/></g>' },
+    building: { w: 48, h: 80, s: [44, 64], draw: r => { const c = pk(r, ['#FF8FB1', '#7CA8FF', '#FFD23F', '#A07CFA', '#FFFFFF', '#FF9F43']), h = 44 + (r() * 30 | 0), top = 78 - h; let w = '';
+      for (let y = top + 6; y < 62; y += 12) for (let x of [8, 20, 32]) w += `<rect x="${x}" y="${y}" width="8" height="7" rx="1" fill="${r() < .5 ? '#FFE27A' : '#BFE6FF'}"/>`;
+      return shadow(24, 78, 22, 2.2) + `<rect x="4" y="${top}" width="40" height="${h}" fill="${c}"/><rect x="2" y="${top - 4}" width="44" height="5" rx="1" fill="#14162B" fill-opacity=".35"/>` + w + '<rect x="19" y="66" width="10" height="12" fill="#3C4A7A"/>'; } },
+    car: { w: 56, h: 30, s: [48, 64], draw: r => { const c = pk(r, ['#FF6B5E', '#4C84FF', '#FFD23F', '#2ED3A0', '#A07CFA']);
+      return shadow(28, 28, 24, 2) + `<path d="M14 13l6-8h16l7 8z" fill="${c}"/><rect x="3" y="12" width="50" height="11" rx="4" fill="${c}"/><path d="M18 12l4.5-6h6v6zM31 12V6h4.5l5 6z" fill="#BFE6FF"/><circle cx="15" cy="24" r="4.6" fill="#2B2F55"/><circle cx="41" cy="24" r="4.6" fill="#2B2F55"/><circle cx="15" cy="24" r="1.6" fill="#CCD3E8" stroke="none"/><circle cx="41" cy="24" r="1.6" fill="#CCD3E8" stroke="none"/>`; } },
+    tlight: { w: 20, h: 56, s: [20, 26], draw: r => { const on = r() * 3 | 0, col = ['#FF4D4D', '#FFD23F', '#2ED3A0'];
+      return shadow(10, 54, 7, 1.6) + '<rect x="8.5" y="24" width="3" height="30" fill="#4A4F78"/><rect x="3" y="2" width="14" height="24" rx="3" fill="#3C4A7A"/>' + [0, 1, 2].map(i => `<circle cx="10" cy="${8 + i * 6}" r="2.4" fill="${i === on ? col[i] : '#59618F'}" stroke="none"/>`).join(''); } },
+    cone: { w: 18, h: 22, s: [16, 22], draw: () => '<path d="M9 2l6 16H3z" fill="#FF8A3D"/><path d="M6.5 11h5M5 15h8" stroke="#fff" stroke-width="2" fill="none"/><rect x="1" y="18" width="16" height="3" rx="1" fill="#FF8A3D"/>' },
+    barn: { w: 72, h: 64, s: [64, 86], draw: () => shadow(36, 62, 31, 2.6) + '<path d="M8 62V24L36 6l28 18v38z" fill="#D64545"/><path d="M4 26L36 4l32 22" stroke="#8B2E2E" stroke-width="3" fill="none"/><rect x="24" y="34" width="24" height="28" fill="#B83232"/><path d="M24 34L48 62M48 34L24 62" stroke="#fff" stroke-width="2.2" fill="none"/><rect x="24" y="34" width="24" height="28" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="30" y="15" width="12" height="10" fill="#FFF3DC"/><path d="M36 15v10M30 20h12" stroke-width="1" fill="none"/>' },
+    haystack: { w: 44, h: 36, s: [38, 54], draw: () => shadow(22, 34, 19, 2.2) + '<path d="M3 32C3 14 12 5 22 5s19 9 19 27z" fill="#E9C15A"/><path d="M8 26q14-6 28 0M10 18q12-5 24 0" stroke="#C9A03A" stroke-width="1.4" fill="none"/>' },
+    windmill: { w: 56, h: 84, s: [50, 70], draw: () => shadow(28, 81, 17, 2.8) + '<path d="M18 80L24 34h8l6 46z" fill="#F4E4C9"/><path d="M21 36L28 24l7 12z" fill="#B5543A"/><rect x="25" y="68" width="6" height="12" rx="3" fill="#8B5A2B"/><rect x="25" y="46" width="6" height="8" fill="#BFE6FF"/>'
+      + '<g class="bl">' + [0, 90, 180, 270].map(a => `<g transform="rotate(${a} 28 30)"><rect x="26.8" y="6" width="2.4" height="24" fill="#8B5A2B"/><rect x="29.2" y="8" width="7" height="12" fill="#fff" fill-opacity=".92"/></g>`).join('') + '</g><circle cx="28" cy="30" r="2.6" fill="#8B5A2B"/>' },
+    sunflower: { w: 26, h: 44, s: [20, 28], sw: 1, draw: () => '<path d="M13 43V18" stroke="#2E8B4F" stroke-width="2.6" fill="none"/><path d="M13 36q-8-1-9-8 7 0 9 8zM13 32q8-1 9-8-7 0-9 8z" fill="#44B861"/>'
+      + Array.from({ length: 12 }, (_, i) => `<ellipse cx="13" cy="5" rx="2.8" ry="5" transform="rotate(${i * 30} 13 12)" fill="#FFD23F"/>`).join('') + '<circle cx="13" cy="12" r="5" fill="#7A4F2A"/>' },
+    bigmush: { w: 44, h: 44, s: [38, 52], draw: r => { const c = pk(r, ['#E8503F', '#FF9F43', '#A07CFA']);
+      return shadow(22, 42, 14, 2.2) + '<path d="M16 42V26h12v16z" fill="#FFF1D6"/>' + `<path d="M2 28a20 18 0 0 1 40 0z" fill="${c}"/><circle cx="11" cy="22" r="3" fill="#fff" stroke="none"/><circle cx="22" cy="14" r="3.4" fill="#fff" stroke="none"/><circle cx="33" cy="22" r="2.6" fill="#fff" stroke="none"/>`; } },
+    fern: { w: 36, h: 28, s: [30, 44], sw: 1, draw: r => { const g = pk(r, GR);
+      return `<path d="M18 27C12 18 6 14 2 6c8 2 14 8 16 21z" fill="${g[0]}"/><path d="M18 27C24 18 30 14 34 6c-8 2-14 8-16 21z" fill="${g[0]}"/><path d="M18 27C10 22 6 22 1 18c7-1 12 1 17 9z" fill="${g[1]}"/><path d="M18 27C26 22 30 22 35 18c-7-1-12 1-17 9z" fill="${g[1]}"/><path d="M18 27C14 16 14 8 18 1c4 7 4 15 0 26z" fill="${g[2]}"/>`; } },
+    log: { w: 52, h: 24, s: [44, 60], draw: () => shadow(26, 22, 23, 2) + '<rect x="2" y="6" width="40" height="14" rx="3" fill="#9B6A3C"/><path d="M8 10h22M12 16h24" stroke="#7A4F2A" stroke-width="1.2" fill="none"/><path d="M6 6q6-4 12 0" fill="#44B861"/><ellipse cx="42" cy="13" rx="6" ry="7" fill="#D9A86C"/><ellipse cx="42" cy="13" rx="3.3" ry="4.2" fill="none" stroke="#9B6A3C" stroke-width="1"/>' },
+    stump: { w: 28, h: 26, s: [24, 34], draw: () => shadow(14, 24, 12, 2) + '<path d="M4 22V10h20v12z" fill="#9B6A3C"/><ellipse cx="14" cy="10" rx="10" ry="4" fill="#D9A86C"/><ellipse cx="14" cy="10" rx="5" ry="2" fill="none" stroke="#9B6A3C" stroke-width="1"/>' }
+  });
+  /* ===== Tema tambahan: Gurun, Angkasa, Laut, Gunung, Taman Bermain, Festival, Kastil, Sakura, Halloween, Permen, Sekolah, Musim Gugur ===== */
+  const AU = [['#D9531E', '#F08A2B', '#FFD166'], ['#B5361E', '#E4572E', '#F4A261'], ['#C98A1B', '#E9B72E', '#FFE08A']];
+  const PK = ['#FFB7D1', '#FF9CC0', '#FFE3EE'];
+  const PLN = [['#FF8FB1', '#FFD23F'], ['#7CA8FF', '#A07CFA'], ['#2ED3A0', '#FFFFFF'], ['#FF9F43', '#FF6B5E']];
+  const CANDY = ['#FF8FB1', '#FFD23F', '#7CA8FF', '#A07CFA', '#2ED3A0', '#FF6B5E'];
+  const treeG = (g, dots) => shadow(32, 76, 21, 4) + '<path d="M28 77l1.6-27h5L36.4 77z" fill="#8B5A2B"/><path d="M33 77l1.6-27h2L37 77z" fill="#6A4120" stroke="none"/>'
+    + `<circle cx="19" cy="42" r="14" fill="${g[0]}"/><circle cx="45" cy="42" r="14" fill="${g[0]}"/><circle cx="32" cy="27" r="19" fill="${g[1]}"/><circle cx="36" cy="40" r="11" fill="${g[1]}" stroke="none"/><circle cx="24" cy="22" r="8" fill="${g[2]}" fill-opacity=".65" stroke="none"/>`
+    + (dots || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="${g[2]}" stroke="none"/>`).join('');
+  Object.assign(DECO, {
+    /* Gurun */
+    cactus: { w: 40, h: 64, s: [38, 54], sw: 1, draw: () => shadow(20, 61, 13, 2.4)
+      + '<rect x="3" y="20" width="7" height="18" rx="3.5" fill="#3FA55B"/><rect x="3" y="31" width="14" height="7" rx="3.5" fill="#3FA55B"/><rect x="30" y="14" width="7" height="18" rx="3.5" fill="#3FA55B"/><rect x="23" y="25" width="14" height="7" rx="3.5" fill="#3FA55B"/>'
+      + '<rect x="14" y="8" width="13" height="52" rx="6.5" fill="#3FA55B"/><path d="M20.5 12v44" stroke="#2B7F43" stroke-width="1.2" fill="none"/><circle cx="20.5" cy="8" r="3.4" fill="#FF8FB1"/>' },
+    mcactus: { w: 22, h: 28, s: [18, 26], sw: 1, draw: () => '<rect x="6" y="5" width="10" height="17" rx="5" fill="#3FA55B"/><path d="M11 8v12" stroke="#2B7F43" stroke-width="1" fill="none"/><path d="M5 20h12l-2 7H7z" fill="#D9774A"/><circle cx="11" cy="5" r="2.4" fill="#FFD23F"/>' },
+    pyramid: { w: 72, h: 48, s: [64, 90], draw: () => shadow(36, 45, 32, 2.4) + '<path d="M4 44L36 4l32 40z" fill="#E8C26F"/><path d="M36 4l32 40H36z" fill="#C99A45" stroke="none"/><path d="M12 34h48M20 24h32M28 14h16" stroke="#B98A3A" stroke-width="1" fill="none"/>' },
+    dune: { w: 64, h: 24, s: [56, 84], draw: () => '<path d="M2 22C10 8 22 6 32 12c10-8 24-4 30 10z" fill="#F2D28B"/><path d="M10 19q8-4 16 0M36 18q8-4 16 0" stroke="#D9B25F" stroke-width="1.2" fill="none"/>' },
+    sandrock: { w: 44, h: 30, s: [30, 48], draw: () => rockG('#D9A25F', '#F0C98F', '#B67E42') },
+    /* Angkasa */
+    planet: { w: 48, h: 48, s: [40, 64], draw: r => { const p = pk(r, PLN);
+      return `<circle cx="24" cy="24" r="15" fill="${p[0]}"/><path d="M10 19q14 6 28 0M9 27q15 6 30 0" stroke="${p[1]}" stroke-width="3" fill="none" stroke-opacity=".8"/><ellipse cx="24" cy="24" rx="23" ry="6.5" transform="rotate(-20 24 24)" fill="none" stroke="${p[1]}" stroke-width="3.4"/>`; } },
+    rocket: { w: 28, h: 64, s: [26, 38], bf: 1, draw: () => '<path d="M14 52q-5 6 0 12 5-6 0-12z" fill="#FFB020"/><path d="M6 38L-1 54l7-3zM22 38l7 16-7-3z" fill="#E4363B"/><path d="M14 2C22 10 24 26 22 50H6C4 26 6 10 14 2z" fill="#fff"/><path d="M14 2C18 6 20 10 21 14H7c1-4 3-8 7-12z" fill="#E4363B"/><circle cx="14" cy="26" r="5" fill="#7ACBFF"/>' },
+    ufo: { w: 56, h: 36, s: [48, 70], bf: 1, draw: () => '<path d="M20 28L12 36h32l-8-8z" fill="#FFE27A" fill-opacity=".3" stroke="none"/><path d="M18 17a10 10 0 0 1 20 0z" fill="#9FE3FF"/><ellipse cx="28" cy="20" rx="26" ry="8" fill="#AEB6D6"/>' + [10, 19, 28, 37, 46].map(x => `<circle cx="${x}" cy="22" r="1.8" fill="#FFD23F" stroke="none"/>`).join('') },
+    moon: { w: 40, h: 40, s: [36, 56], draw: () => '<circle cx="20" cy="20" r="17" fill="#FFF1B8"/><ellipse cx="13" cy="15" rx="4" ry="3.2" fill="#E7D58E" stroke="none"/><ellipse cx="26" cy="23" rx="5" ry="4" fill="#E7D58E" stroke="none"/><ellipse cx="15" cy="28" rx="2.6" ry="2" fill="#E7D58E" stroke="none"/>' },
+    star4: { w: 20, h: 20, s: [14, 24], ns: 1, tw: 1, draw: () => '<path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" fill="#FFF3A6"/>' },
+    satellite: { w: 56, h: 40, s: [48, 66], bf: 1, draw: () => '<rect x="2" y="15" width="18" height="10" fill="#4C84FF"/><rect x="36" y="15" width="18" height="10" fill="#4C84FF"/><path d="M8 15v10M14 15v10M42 15v10M48 15v10" stroke="#BFD3FF" stroke-width=".9" fill="none"/><rect x="22" y="12" width="12" height="16" rx="2" fill="#D9DEF2"/><path d="M28 12V7" fill="none"/><path d="M22 5a6 6 0 0 0 12 0z" fill="#FFD23F"/>' },
+    asteroid: { w: 44, h: 30, s: [28, 46], draw: () => rockG('#9C8F86', '#C9BFB6', '#7A6F67') },
+    crater: { w: 44, h: 14, s: [36, 56], ns: 1, draw: () => '<ellipse cx="22" cy="8" rx="20" ry="5.5" fill="#14162B" fill-opacity=".25"/><ellipse cx="22" cy="7" rx="20" ry="5.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>' },
+    /* Laut */
+    coral: { w: 40, h: 44, s: [36, 54], sw: 1, draw: r => { const c = pk(r, ['#FF7A8A', '#FF9F43', '#A07CFA']);
+      return `<path d="M20 44V22M20 34L8 22V10M20 30l12-12V6M20 40L6 34" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>` + [[8, 10], [32, 6], [20, 22], [6, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`).join(''); } },
+    seaweed: { w: 22, h: 56, s: [18, 28], sw: 1, draw: r => { const g = pk(r, GR);
+      return `<path d="M5 56C-1 44 11 40 5 28S9 8 5 2" stroke="${g[0]}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M12 56C6 46 18 40 12 30S16 14 12 8" stroke="${g[1]}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M18 56c-5-8 4-12 0-20" stroke="${g[0]}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`; } },
+    fish: { w: 36, h: 22, s: [28, 42], bf: 1, draw: r => { const c = pk(r, ['#FF9F43', '#FF6B5E', '#FFD23F', '#7CA8FF']);
+      return `<path d="M24 11l11-8v16z" fill="${c}"/><ellipse cx="14" cy="11" rx="12" ry="8" fill="${c}"/><path d="M14 4q3 7 0 14" stroke="#fff" stroke-width="2" stroke-opacity=".7" fill="none"/><circle cx="7" cy="9.5" r="1.5" fill="#14162B" stroke="none"/>`; } },
+    jelly: { w: 28, h: 40, s: [24, 36], sw: 1, draw: () => '<path d="M7 16q-3 8 0 14M12 16q3 8 0 16M17 16q-3 8 0 14M21 16q3 8 0 12" stroke="#FF9CC0" stroke-width="1.8" fill="none"/><path d="M3 16a11 11 0 0 1 22 0z" fill="#FFB7D1" fill-opacity=".92"/><circle cx="10" cy="9" r="2" fill="#fff" fill-opacity=".7" stroke="none"/>' },
+    chest: { w: 44, h: 34, s: [38, 56], draw: () => shadow(22, 32, 19, 2) + '<rect x="4" y="14" width="36" height="18" fill="#A9702E"/><path d="M4 14a18 10 0 0 1 36 0z" fill="#C98B4B"/><rect x="19" y="5" width="6" height="27" fill="#FFD23F"/><rect x="20" y="18" width="4" height="6" fill="#8A5A1E"/><circle cx="12" cy="6" r="2.4" fill="#FFD23F"/><circle cx="31" cy="5" r="2.4" fill="#FFD23F"/>' },
+    bubble: { w: 14, h: 14, s: [10, 20], ns: 1, bf: 1, draw: () => '<circle cx="7" cy="7" r="6" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1.2"/><circle cx="5" cy="5" r="1.4" fill="#fff"/>' },
+    /* Gunung */
+    mountain: { w: 96, h: 64, s: [78, 112], draw: () => '<path d="M0 62L34 10L68 62z" fill="#8793B8"/><path d="M42 62L68 22L96 62z" fill="#A0AACB"/><path d="M34 10L68 62H34z" fill="#14162B" fill-opacity=".15" stroke="none"/><path d="M34 10L24.8 24l4.6-3 4.6 4 4-4 5.2 3z" fill="#fff"/><path d="M68 22L60.2 34l4.4-2.4 3.4 3.4 4-3.4 4.4 2.4z" fill="#fff"/>' },
+    tent: { w: 56, h: 44, s: [48, 66], draw: r => { const c = pk(r, ['#FF8A3D', '#4C84FF', '#E4363B', '#2ED3A0']);
+      return shadow(28, 42, 26, 2.2) + `<path d="M28 4L54 42H2z" fill="${c}"/><path d="M28 4L2 42h14z" fill="#fff" fill-opacity=".2" stroke="none"/><path d="M28 14L38 42H18z" fill="#2B2F55"/><path d="M28 4v-3" fill="none"/>`; } },
+    campfire: { w: 30, h: 32, s: [26, 40], draw: () => '<circle cx="15" cy="18" r="13" fill="#FFB020" fill-opacity=".22" stroke="none"/><g class="fk"><path d="M15 4C20 12 24 14 22 22a8 8 0 0 1-14 0C6 16 12 12 15 4z" fill="#FF8A3D"/><path d="M15 12c3 4 5 6 3 10a4 4 0 0 1-7 0c-1-3 2-6 4-10z" fill="#FFE27A" stroke="none"/></g><rect x="3" y="25" width="24" height="5" rx="2.4" fill="#8B5A2B" transform="rotate(-10 15 27)"/><rect x="3" y="25" width="24" height="5" rx="2.4" fill="#6A4120" transform="rotate(10 15 27)"/>' },
+    flag: { w: 24, h: 56, s: [20, 30], sw: 1, draw: () => shadow(12, 54, 9, 1.8) + '<rect x="4" y="4" width="2.6" height="50" rx="1" fill="#8B5A2B"/><path d="M6.6 5h16l-4 5.5 4 5.5h-16z" fill="#E4363B"/>' },
+    /* Taman bermain */
+    swing: { w: 60, h: 56, s: [52, 74], draw: () => shadow(30, 54, 26, 2) + '<path d="M6 54L18 4M54 54L42 4" stroke="#8B5A2B" stroke-width="3.6" fill="none"/><rect x="14" y="2" width="32" height="4" rx="2" fill="#E4572E"/><g class="pd"><path d="M24 6v34M36 6v34" stroke="#6A4120" stroke-width="1.2" fill="none"/><rect x="20" y="40" width="10" height="3.4" rx="1.6" fill="#4C84FF"/><rect x="31" y="40" width="10" height="3.4" rx="1.6" fill="#FFD23F"/></g>' },
+    slide: { w: 56, h: 56, s: [48, 70], draw: () => shadow(28, 54, 24, 2) + '<path d="M20 12L52 52h-7L14 16z" fill="#4C84FF"/><path d="M8 54V12M18 54V12" stroke="#E4572E" stroke-width="3" fill="none"/><path d="M8 24h10M8 34h10M8 44h10" stroke="#E4572E" stroke-width="2" fill="none"/><rect x="4" y="10" width="18" height="4" rx="1.5" fill="#FFD23F"/>' },
+    seesaw: { w: 60, h: 30, s: [52, 72], draw: () => shadow(30, 28, 22, 1.8) + '<path d="M26 28L30 14l4 14z" fill="#8B5A2B"/><path d="M4 8L56 18l-1 4L3 12z" fill="#FFD23F"/><circle cx="8" cy="7" r="3" fill="#E4572E"/><circle cx="52" cy="19" r="3" fill="#E4572E"/>' },
+    balloon: { w: 24, h: 54, s: [20, 30], sw: 1, draw: r => { const c = pk(r, CANDY);
+      return `<path d="M12 28q-4 10 0 20q4 8 0 6" stroke="#6A4120" stroke-width="1" fill="none"/><ellipse cx="12" cy="13" rx="10" ry="12" fill="${c}"/><path d="M12 25l-2.4 3.4h4.8z" fill="${c}"/><ellipse cx="8" cy="8" rx="2.2" ry="3.6" fill="#fff" fill-opacity=".55" stroke="none"/>`; } },
+    ball: { w: 20, h: 20, s: [16, 24], draw: r => { const c = pk(r, CANDY);
+      return `<circle cx="10" cy="10" r="8.5" fill="${c}"/><path d="M2 8q8 4 16 0M2 13q8 4 16 0" stroke="#fff" stroke-width="1.6" stroke-opacity=".85" fill="none"/><circle cx="7" cy="6.4" r="1.6" fill="#fff" fill-opacity=".7" stroke="none"/>`; } },
+    /* Festival */
+    ferris: { w: 80, h: 88, s: [62, 88], draw: r => { let g = '';
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = 40 + Math.cos(a) * 30, y = 38 + Math.sin(a) * 30; g += `<path d="M40 38L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#FF6B5E" stroke-width="1.4" fill="none"/><circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="4.2" fill="${CANDY[i % CANDY.length]}"/>`; }
+      return shadow(40, 86, 28, 2.4) + '<path d="M40 46L22 86M40 46L58 86" stroke="#8B5A2B" stroke-width="3.4" fill="none"/><rect x="14" y="84" width="52" height="3" rx="1.4" fill="#6A4120"/>'
+        + '<g class="bl sl"><circle cx="40" cy="38" r="30" fill="none" stroke="#FF6B5E" stroke-width="3"/><circle cx="40" cy="38" r="20" fill="none" stroke="#FF6B5E" stroke-width="1.6"/>' + g + '</g><circle cx="40" cy="38" r="4.4" fill="#FFD23F"/>'; } },
+    circus: { w: 64, h: 56, s: [58, 80], draw: () => shadow(32, 54, 28, 2.2) + '<rect x="8" y="26" width="48" height="28" fill="#fff"/><path d="M8 26h8v28H8zM24 26h8v28h-8zM40 26h8v28h-8z" fill="#E4363B" stroke="none"/><path d="M4 28L32 6L60 28z" fill="#E4363B"/><path d="M32 6L22 28h10zM32 6l10 22H32z" fill="#fff" stroke="none"/><path d="M32 6V0" fill="none"/><path d="M32 0l8 3-8 3z" fill="#FFD23F"/><path d="M26 54V42a6 6 0 0 1 12 0v12z" fill="#2B2F55"/>' },
+    stall: { w: 56, h: 52, s: [48, 70], draw: r => { const c = pk(r, ['#E4363B', '#4C84FF', '#2ED3A0', '#A07CFA']);
+      return shadow(28, 50, 24, 2) + '<rect x="6" y="12" width="3" height="38" fill="#8B5A2B"/><rect x="47" y="12" width="3" height="38" fill="#8B5A2B"/><rect x="6" y="32" width="44" height="18" fill="#C98B4B"/>'
+        + `<path d="M2 12h52l-4 14H6z" fill="${c}"/><path d="M2 12h7l-1.2 14H6zM16 12h7l-.4 14h-7zM30 12h7l.4 14h-7zM44 12h7l-1 14h-7z" fill="#fff" stroke="none"/>` + [[16, 29, '#FFD23F'], [26, 29, '#FF8FB1'], [36, 29, '#7CA8FF']].map(([x, y, f]) => `<circle cx="${x}" cy="${y + 0}" r="3" fill="${f}"/>`).join(''); } },
+    lantern: { w: 20, h: 44, s: [18, 28], sw: 1, draw: () => '<path d="M10 0v6" fill="none"/><ellipse cx="10" cy="18" rx="9" ry="11" fill="#E4363B"/><path d="M10 7v22" stroke="#FFB020" stroke-width="1.2" fill="none"/><rect x="6" y="5" width="8" height="3" fill="#FFD23F"/><rect x="6" y="28" width="8" height="3" fill="#FFD23F"/><path d="M10 31v10" stroke="#FFD23F" stroke-width="1.6" fill="none"/>' },
+    bunting: { w: 64, h: 22, s: [60, 90], draw: r => '<path d="M2 4Q32 16 62 4" stroke="#6A4120" stroke-width="1.2" fill="none"/>' + [.12, .3, .5, .7, .88].map((t, i) => { const x = 2 + 60 * t, y = 4 + 24 * t * (1 - t); return `<path d="M${(x - 4).toFixed(1)} ${y.toFixed(1)}L${(x + 4).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y + 9).toFixed(1)}z" fill="${CANDY[(i + (r() * 3 | 0)) % CANDY.length]}"/>`; }).join('') },
+    /* Kastil */
+    castle: { w: 84, h: 84, s: [64, 90], draw: () => shadow(42, 80, 38, 2.6) + '<g transform="translate(0 12)"><rect x="6" y="34" width="72" height="34" fill="#D5D9EA"/><rect x="2" y="16" width="16" height="52" fill="#C3C9E0"/><rect x="66" y="16" width="16" height="52" fill="#C3C9E0"/><rect x="30" y="10" width="24" height="58" fill="#D5D9EA"/>'
+      + '<path d="M0 18L10 0l10 18zM64 18L74 0l10 18zM28 12L42 -6l14 18z" fill="#E4363B"/><path d="M10 0v-8l7 2.5-7 2.5zM74 0v-8l7 2.5-7 2.5zM42-6v-8l7 2.5-7 2.5z" fill="#FFD23F" stroke="none"/>'
+      + '<path d="M34 68V56a8 8 0 0 1 16 0v12z" fill="#6A4120"/><rect x="40" y="22" width="4" height="9" rx="2" fill="#3C4A7A"/><rect x="8" y="28" width="4" height="8" rx="2" fill="#3C4A7A"/><rect x="72" y="28" width="4" height="8" rx="2" fill="#3C4A7A"/><path d="M6 34h4v-3h4v3h4v-3h4v3H6zM60 34h18v-3h-4v3h-4v-3h-4v3h-4v-3h-2z" fill="#C3C9E0" stroke="none"/></g>' },
+    fountain: { w: 44, h: 44, s: [38, 56], draw: () => '<ellipse cx="22" cy="38" rx="20" ry="6" fill="#C9CFE6"/><ellipse cx="22" cy="36" rx="16" ry="4" fill="#5BC8FF" stroke="none"/><rect x="19" y="16" width="6" height="22" fill="#D5D9EA"/><path d="M10 16h24l-4 6H14z" fill="#C9CFE6"/><path d="M22 14q-8-10-12-2M22 14q8-10 12-2M22 14V4" stroke="#5BC8FF" stroke-width="2" fill="none"/>' },
+    banner: { w: 22, h: 48, s: [18, 28], sw: 1, draw: r => { const c = pk(r, ['#E4363B', '#4C84FF', '#A07CFA']);
+      return shadow(11, 46, 7, 1.6) + '<rect x="10" y="0" width="2" height="46" fill="#6A4120"/>' + `<path d="M4 4h14v22l-7 6-7-6z" fill="${c}"/><path d="M11 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#FFD23F" stroke="none"/>`; } },
+    /* Sakura */
+    sakura: { w: 64, h: 80, s: [58, 82], sw: 1, draw: () => treeG(PK, [[18, 40], [44, 38], [30, 20], [38, 32], [24, 30]]) },
+    torii: { w: 64, h: 56, s: [58, 80], draw: () => shadow(32, 54, 26, 2.2) + '<rect x="10" y="14" width="6" height="42" fill="#E4363B"/><rect x="48" y="14" width="6" height="42" fill="#E4363B"/><rect x="8" y="22" width="48" height="5" fill="#E4363B"/><path d="M0 6q32 8 64 0v7q-32 8-64 0z" fill="#E4363B"/><path d="M0 6q32 8 64 0" stroke="#2B2F55" stroke-width="2.4" fill="none"/>' },
+    pagoda: { w: 48, h: 84, s: [44, 64], draw: () => { let g = shadow(24, 82, 20, 2.4);
+      for (let t = 0; t < 3; t++) { const y = 60 - t * 20; g += `<rect x="${10 + t * 4}" y="${y + 4}" width="${28 - t * 8}" height="16" fill="#FFF3DC"/><path d="M${2 + t * 5} ${y + 5}L24 ${y - 6}L${46 - t * 5} ${y + 5}z" fill="#E4363B"/>`; }
+      return g + '<path d="M24 14V4" stroke-width="2" fill="none"/><circle cx="24" cy="4" r="2.2" fill="#FFD23F"/>'; } },
+    bamboo: { w: 28, h: 72, s: [24, 36], sw: 1, draw: r => { const g = pk(r, GR);
+      return shadow(14, 70, 11, 1.8) + [[5, 14], [13, 4], [21, 20]].map(([x, t]) => `<rect x="${x}" y="${t}" width="5" height="${70 - t}" rx="2" fill="${g[1]}"/><path d="M${x} ${t + 14}h5M${x} ${t + 30}h5M${x} ${t + 46}h5" stroke="${g[0]}" stroke-width="1.6" fill="none"/>`).join('') + `<path d="M13 8q-8-2-10 3 6 2 10-3zM18 6q8-3 10 2-6 3-10-2z" fill="${g[2]}"/>`; } },
+    stonelantern: { w: 24, h: 40, s: [22, 32], draw: () => shadow(12, 38, 9, 1.6) + '<rect x="6" y="32" width="12" height="6" fill="#B7BDCF"/><rect x="9" y="18" width="6" height="14" fill="#C7CCDA"/><rect x="5" y="10" width="14" height="9" fill="#C7CCDA"/><rect x="8" y="12" width="8" height="5" fill="#FFE27A"/><path d="M2 10L12 2l10 8z" fill="#9AA3B8"/>' },
+    petal: { w: 14, h: 14, s: [10, 16], bf: 1, draw: () => '<path d="M7 1C11 3 13 8 7 13 1 8 3 3 7 1z" fill="#FFB7D1"/>' },
+    /* Halloween */
+    baretree: { w: 64, h: 80, s: [56, 80], sw: 1, draw: () => shadow(32, 78, 18, 3) + '<path d="M32 78V40M32 56L16 38M32 50l16-14M16 38l-8-10M16 38l4-12M48 36l8-10M48 36l-3-12M32 40L28 22M32 40l6-14" stroke="#4A3A52" stroke-width="4" stroke-linecap="round" fill="none"/>' },
+    pumpkin: { w: 36, h: 30, s: [32, 54], draw: () => shadow(18, 28, 15, 2) + '<ellipse cx="18" cy="17" rx="16" ry="12" fill="#FF8A1F"/><ellipse cx="11" cy="17" rx="8" ry="12" fill="#F07A10" stroke="none"/><ellipse cx="25" cy="17" rx="8" ry="12" fill="#F07A10" stroke="none"/><rect x="16" y="2" width="4" height="7" fill="#4E8B3A"/><path d="M9 14l3-4 3 4zM21 14l3-4 3 4z" fill="#2B2F55" stroke="none"/><path d="M9 20l4 4 3-2 3 2 4-4-2-2-2 2-3-2-3 2-2-2z" fill="#2B2F55" stroke="none"/>' },
+    ghost: { w: 30, h: 40, s: [26, 40], bf: 1, draw: () => '<path d="M3 36V15a12 12 0 0 1 24 0v21l-4-4-4 4-4-4-4 4-4-4z" fill="#fff"/><ellipse cx="11" cy="15" rx="2" ry="3" fill="#2B2F55" stroke="none"/><ellipse cx="19" cy="15" rx="2" ry="3" fill="#2B2F55" stroke="none"/><ellipse cx="15" cy="23" rx="2.4" ry="3" fill="#2B2F55" stroke="none"/>' },
+    tomb: { w: 30, h: 40, s: [26, 40], draw: () => '<ellipse cx="15" cy="38" rx="14" ry="3" fill="#5A6B52"/><path d="M4 38V16a11 11 0 0 1 22 0v22z" fill="#B7BDCF"/><path d="M15 14v14M10 19h10" stroke="#7B849C" stroke-width="2" fill="none"/>' },
+    bat: { w: 30, h: 16, s: [26, 36], bf: 1, draw: () => { const w = '<g class="wg"><path d="M13 8Q6 0 0 3Q3 6 2 12Q7 8 10 12Q11 10 13 8z" fill="#3C2F5A"/></g>';
+      return w + `<g transform="translate(30 0) scale(-1 1)">${w}</g><ellipse cx="15" cy="9" rx="3" ry="4.4" fill="#3C2F5A"/><path d="M13 5l1-3 1 2 1-2 1 3z" fill="#3C2F5A" stroke="none"/><circle cx="14" cy="8" r=".8" fill="#FF6B5E" stroke="none"/><circle cx="16" cy="8" r=".8" fill="#FF6B5E" stroke="none"/>`; } },
+    cauldron: { w: 40, h: 36, s: [36, 52], draw: () => shadow(20, 34, 16, 2) + '<path d="M9 30l-2 5M31 30l2 5" stroke="#2B2F55" stroke-width="2.4" fill="none"/><path d="M4 12C2 30 10 34 20 34s18-4 16-22z" fill="#2B2F55"/><ellipse cx="20" cy="12" rx="17" ry="5" fill="#4A4F78"/><ellipse cx="20" cy="12" rx="14" ry="3.5" fill="#7CE05A" stroke="none"/><circle cx="14" cy="8" r="2" fill="#B6F28F"/><circle cx="25" cy="6" r="2.6" fill="#B6F28F"/><circle cx="20" cy="2" r="1.6" fill="#B6F28F"/>' },
+    /* Permen */
+    lollipop: { w: 26, h: 56, s: [34, 54], sw: 1, draw: r => { const a = pk(r, CANDY), b = pk(r, ['#fff', '#FFF3A6']);
+      return shadow(13, 54, 6, 1.6) + '<rect x="11.5" y="24" width="3" height="31" rx="1.4" fill="#fff"/>' + `<circle cx="13" cy="14" r="12" fill="${a}"/><path d="M13 14a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0a8 8 0 0 1-16 0" stroke="${b}" stroke-width="2.4" fill="none"/>`; } },
+    candycane: { w: 22, h: 56, s: [24, 40], sw: 1, draw: () => '<path d="M6 54V14a8 8 0 0 1 16 0v2" stroke="#14162B" stroke-opacity=".55" stroke-width="9.4" stroke-linecap="round" fill="none"/><path d="M6 54V14a8 8 0 0 1 16 0v2" stroke="#fff" stroke-width="6.6" stroke-linecap="round" fill="none"/><path d="M6 54V14a8 8 0 0 1 16 0v2" stroke="#E4363B" stroke-width="6.6" stroke-dasharray="5 6" fill="none"/>' },
+    cupcake: { w: 28, h: 32, s: [34, 56], draw: r => { const f = pk(r, ['#FF8FB1', '#fff', '#B6E3FF', '#FFE27A']), w = pk(r, ['#A07CFA', '#4C84FF', '#2ED3A0']);
+      return shadow(14, 30, 11, 1.6) + `<path d="M4 16h20l-3 14H7z" fill="${w}"/><path d="M10 16l1 14M14 16v14M18 16l-1 14" stroke="#14162B" stroke-opacity=".3" stroke-width="1" fill="none"/><ellipse cx="14" cy="15" rx="12" ry="5" fill="${f}"/><circle cx="14" cy="10" r="8" fill="${f}"/><circle cx="14" cy="5" r="5" fill="${f}"/><circle cx="14" cy="1.4" r="2.4" fill="#E4363B"/>`; } },
+    icecream: { w: 24, h: 44, s: [30, 48], draw: r => { const a = pk(r, ['#FF8FB1', '#FFE27A', '#B6E3FF']), b = pk(r, ['#fff', '#A9E8C9', '#FFB7D1']);
+      return shadow(12, 42, 6, 1.4) + '<path d="M4 18L12 42 20 18z" fill="#E9B665"/><path d="M6 22l9 14M10 20l8 14M18 22l-9 14M14 20l-8 14" stroke="#C8923F" stroke-width="1" fill="none"/>' + `<circle cx="12" cy="15" r="9" fill="${a}"/><circle cx="12" cy="8" r="7" fill="${b}"/><circle cx="12" cy="2.6" r="2.2" fill="#E4363B"/>`; } },
+    donut: { w: 34, h: 30, s: [30, 50], draw: r => { const c = pk(r, ['#FF8FB1', '#B6E3FF', '#FFE27A', '#C9A3FF']);
+      return shadow(17, 27, 14, 1.8) + `<ellipse cx="17" cy="14" rx="16" ry="12" fill="#E9B665"/><ellipse cx="17" cy="13" rx="15" ry="10" fill="${c}"/><ellipse cx="17" cy="13" rx="5.4" ry="3.4" fill="#14162B" fill-opacity=".3" stroke="none"/>`
+        + [[8, 9, '#fff', 30], [24, 8, '#4C84FF', -30], [26, 17, '#FFD23F', 60], [10, 18, '#2ED3A0', -50], [17, 5, '#E4363B', 10]].map(([x, y, f, a]) => `<rect x="${x - 2}" y="${y - .7}" width="4" height="1.5" rx=".7" fill="${f}" stroke="none" transform="rotate(${a} ${x} ${y})"/>`).join(''); } },
+    candy: { w: 30, h: 16, s: [24, 36], draw: r => { const c = pk(r, CANDY);
+      return `<path d="M7 8L1 3v10zM23 8l6-5v10z" fill="${c}"/><ellipse cx="15" cy="8" rx="8" ry="6" fill="${c}"/><path d="M11 3.5l4 9" stroke="#fff" stroke-width="2" stroke-opacity=".7" fill="none"/>`; } },
+    /* Sekolah */
+    school: { w: 88, h: 80, s: [76, 100], draw: () => shadow(44, 76, 40, 2.6) + '<g transform="translate(0 8)"><rect x="6" y="26" width="76" height="42" fill="#F2A27A"/><rect x="2" y="24" width="84" height="5" fill="#8B4A3A"/><rect x="32" y="10" width="24" height="58" fill="#F7B993"/><path d="M30 12L44 0l14 12z" fill="#E4363B"/><circle cx="44" cy="20" r="5" fill="#fff"/><path d="M44 17v3.4l2.4 1.4" stroke="#2B2F55" stroke-width="1" fill="none"/><rect x="38" y="48" width="12" height="20" fill="#3C4A7A"/>'
+      + [10, 20, 60, 70].map(x => `<rect x="${x}" y="34" width="8" height="9" fill="#BFE6FF"/><rect x="${x}" y="50" width="8" height="9" fill="#BFE6FF"/>`).join('') + '<path d="M44 0v-8l7 2.5-7 2.5z" fill="#FFD23F" stroke="none"/></g>' },
+    schoolbus: { w: 72, h: 40, s: [64, 90], draw: () => shadow(36, 38, 32, 2) + '<rect x="2" y="8" width="68" height="24" rx="5" fill="#FFC72C"/>' + [7, 18, 29, 40].map(x => `<rect x="${x}" y="12" width="9" height="9" rx="1.2" fill="#BFE6FF"/>`).join('') + '<rect x="53" y="12" width="12" height="13" rx="1.4" fill="#BFE6FF"/><rect x="2" y="24" width="68" height="3" fill="#2B2F55" stroke="none"/><circle cx="18" cy="33" r="5.4" fill="#2B2F55"/><circle cx="54" cy="33" r="5.4" fill="#2B2F55"/><circle cx="18" cy="33" r="1.8" fill="#CCD3E8" stroke="none"/><circle cx="54" cy="33" r="1.8" fill="#CCD3E8" stroke="none"/>' },
+    globe: { w: 32, h: 42, s: [28, 42], draw: () => shadow(16, 40, 10, 1.6) + '<rect x="14" y="29" width="4" height="9" fill="#8B5A2B"/><rect x="9" y="37" width="14" height="3.4" rx="1.4" fill="#8B5A2B"/><circle cx="16" cy="16" r="13" fill="#5BC8FF"/><path d="M8 10q4-4 8-1t2 6-6 3-5-2zM17 21q4-1 5 3t-4 4z" fill="#44B861" stroke="none"/><path d="M5 25L27 5" stroke="#8B5A2B" stroke-width="1.4" fill="none"/>' },
+    books: { w: 36, h: 26, s: [30, 46], draw: r => shadow(18, 25, 16, 1.6) + [['#E4363B', 17, 2, 32, 7], ['#4C84FF', 9, 5, 28, 7], ['#2ED3A0', 2, 3, 30, 6.5]].map(([c, y, x, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${c}"/><rect x="${x + w - 3}" y="${y + 1}" width="2" height="${h - 2}" fill="#fff" fill-opacity=".7" stroke="none"/>`).join('') },
+    pencil: { w: 14, h: 56, s: [12, 18], draw: () => shadow(7, 54, 5, 1.2) + '<rect x="2" y="8" width="10" height="40" fill="#FFD23F"/><path d="M7 8v40" stroke="#E0A800" stroke-width="1.2" fill="none"/><path d="M2 48l5 7 5-7z" fill="#F2D2A0"/><path d="M5.4 53.6L7 55.6l1.6-2z" fill="#2B2F55" stroke="none"/><rect x="2" y="8" width="10" height="3" fill="#CCD3E8"/><rect x="2" y="2" width="10" height="6" rx="1.6" fill="#FF8FB1"/>' },
+    apple: { w: 22, h: 24, s: [18, 28], draw: () => '<path d="M11 7C6 3 1 7 2 14c1 6 5 9 9 8 4 1 8-2 9-8 1-7-4-11-9-7z" fill="#E4363B"/><path d="M11 6q2-5 7-4-1 5-7 4z" fill="#44B861"/><ellipse cx="7" cy="12" rx="1.6" ry="3" fill="#fff" fill-opacity=".5" stroke="none"/>' },
+    /* Musim gugur */
+    autumntree: { w: 64, h: 80, s: [56, 80], sw: 1, draw: r => treeG(pk(r, AU), [[18, 40], [44, 38], [30, 20], [24, 50], [40, 48]]) },
+    leafpile: { w: 48, h: 24, s: [38, 58], draw: r => '<path d="M2 22C4 10 16 4 24 4s20 6 22 18z" fill="#E4572E"/>' + [[12, 16, 0], [22, 10, 1], [32, 15, 2], [18, 19, 1], [38, 19, 0], [27, 20, 2]].map(([x, y, k]) => `<circle cx="${x}" cy="${y}" r="3" fill="${AU[k][1]}" stroke="none"/>`).join('') },
+    acorn: { w: 16, h: 20, s: [14, 20], draw: () => '<path d="M3 8h10c0 7-3 10-5 11-2-1-5-4-5-11z" fill="#D9A45E"/><path d="M2 8a6 6 0 0 1 12 0z" fill="#8B5A2B"/><path d="M8 2V0" fill="none"/>' },
+    mleaf: { w: 18, h: 18, s: [14, 22], bf: 1, draw: r => `<path d="M9 1l2 4 3-1-1 4 4 1-3 3 1 2-4-1v4H8v-4l-4 1 1-2-3-3 4-1-1-4 3 1z" fill="${pk(r, AU)[1]}"/>` }
+  });
+  const THEMES = [
+    { n: 'Desa', c: 'purple', big: ['tree', 'tree', 'pine', 'house', 'pine', 'tree', 'pond'], mid: ['bush', 'bush', 'bench', 'fence', 'sign', 'lamp', 'rock', 'cloud', 'bush', 'lamp', 'fence'], small: ['flower', 'patch', 'mush', 'rock', 'flower', 'bfly', 'patch', 'flower'] },
+    { n: 'Pantai', c: 'blue', big: ['palm', 'palm', 'umbrella', 'palm', 'pond'], mid: ['sandcastle', 'boat', 'rock', 'cloud', 'umbrella', 'bench', 'lamp', 'sandcastle'], small: ['shell', 'star', 'shell', 'flower', 'bfly', 'rock', 'star'] },
+    { n: 'Salju', c: 'coral', big: ['snowpine', 'snowpine', 'igloo', 'snowpine', 'snowman'], mid: ['snowman', 'icerock', 'snowmound', 'cloud', 'lamp', 'bench', 'snowmound'], small: ['flake', 'flake', 'snowmound', 'flake', 'icerock', 'flake'] },
+    { n: 'Kota', c: 'mint', big: ['building', 'building', 'building', 'house', 'tree'], mid: ['car', 'tlight', 'lamp', 'tree', 'bench', 'sign', 'car', 'cloud'], small: ['cone', 'flower', 'cone', 'bfly', 'rock'] },
+    { n: 'Kebun', c: 'blue', big: ['barn', 'windmill', 'tree', 'haystack', 'tree'], mid: ['haystack', 'fence', 'sunflower', 'fence', 'bush', 'sign', 'cloud', 'sunflower'], small: ['sunflower', 'flower', 'patch', 'bfly', 'flower', 'mush'] },
+    { n: 'Hutan', c: 'purple', big: ['pine', 'tree', 'pine', 'tree', 'bigmush'], mid: ['log', 'stump', 'fern', 'bush', 'fern', 'rock', 'bigmush'], small: ['mush', 'fern', 'flower', 'mush', 'bfly', 'rock', 'patch'] },
+    { n: 'Gurun', c: 'coral', big: ['cactus', 'pyramid', 'cactus', 'palm', 'pond'], mid: ['dune', 'sandrock', 'cactus', 'dune', 'cloud', 'mcactus'], small: ['mcactus', 'sandrock', 'flower', 'mcactus', 'bfly'] },
+    { n: 'Angkasa', c: 'blue', big: ['planet', 'rocket', 'planet', 'moon', 'ufo'], mid: ['satellite', 'asteroid', 'crater', 'ufo', 'star4', 'planet', 'asteroid'], small: ['star4', 'star4', 'asteroid', 'star4', 'crater', 'star4'] },
+    { n: 'Laut', c: 'mint', big: ['coral', 'seaweed', 'chest', 'coral', 'jelly'], mid: ['fish', 'shell', 'coral', 'seaweed', 'fish', 'star', 'jelly', 'rock'], small: ['bubble', 'bubble', 'shell', 'star', 'fish', 'bubble', 'rock'] },
+    { n: 'Gunung', c: 'purple', big: ['mountain', 'mountain', 'snowpine', 'tent', 'pine'], mid: ['tent', 'campfire', 'rock', 'flag', 'pine', 'cloud', 'snowpine'], small: ['rock', 'flower', 'campfire', 'bfly', 'mush'] },
+    { n: 'Taman Bermain', c: 'coral', big: ['swing', 'slide', 'tree', 'seesaw', 'swing'], mid: ['seesaw', 'balloon', 'bench', 'balloon', 'bush', 'tree', 'cloud', 'ball'], small: ['ball', 'balloon', 'flower', 'patch', 'bfly', 'ball'] },
+    { n: 'Festival', c: 'blue', big: ['ferris', 'circus', 'stall', 'ferris'], mid: ['stall', 'lantern', 'balloon', 'bunting', 'lantern', 'balloon', 'lamp'], small: ['lantern', 'balloon', 'star4', 'ball', 'candy'] },
+    { n: 'Kastil', c: 'mint', big: ['castle', 'castle', 'tree', 'fountain', 'tree'], mid: ['banner', 'fountain', 'tree', 'bush', 'banner', 'bench', 'cloud', 'fence'], small: ['patch', 'flower', 'flower', 'bfly', 'rock'] },
+    { n: 'Sakura', c: 'purple', big: ['sakura', 'sakura', 'torii', 'pagoda', 'sakura'], mid: ['bamboo', 'stonelantern', 'pond', 'bamboo', 'bush', 'cloud', 'stonelantern'], small: ['petal', 'petal', 'petal', 'flower', 'bfly', 'petal', 'rock'] },
+    { n: 'Halloween', c: 'purple', big: ['baretree', 'baretree', 'cauldron', 'pumpkin', 'baretree'], mid: ['tomb', 'pumpkin', 'ghost', 'tomb', 'cauldron', 'bat', 'pumpkin'], small: ['pumpkin', 'bat', 'ghost', 'mush', 'bat', 'rock'] },
+    { n: 'Sekolah', c: 'coral', big: ['school', 'schoolbus', 'tree', 'school', 'globe'], mid: ['globe', 'books', 'pencil', 'apple', 'bench', 'tree', 'books', 'flag', 'schoolbus'], small: ['books', 'pencil', 'apple', 'flower', 'apple', 'bfly'] },
+    { n: 'Permen', c: 'blue', big: ['lollipop', 'cupcake', 'icecream', 'lollipop', 'candycane'], mid: ['candycane', 'donut', 'candycane', 'lollipop', 'cupcake', 'donut', 'icecream', 'cloud'], small: ['candy', 'candy', 'donut', 'candy', 'bfly', 'star4'] },
+    { n: 'Musim Gugur', c: 'mint', big: ['autumntree', 'autumntree', 'autumntree', 'pumpkin', 'leafpile'], mid: ['leafpile', 'bench', 'fence', 'log', 'autumntree', 'pumpkin', 'stump', 'fern'], small: ['acorn', 'mleaf', 'mleaf', 'mush', 'acorn', 'mleaf', 'bfly'] }
+  ];
+  function decorate(t, pts, W, H, nw, u) {
+    const TH = THEMES[u % THEMES.length], rnd = mulb(u * 7919 + 101), m = Math.max(.8, Math.min(1.3, W / 380)), clear = nw * .51 + 5;
+    /* titik-titik sepanjang jalan (kurva sama dengan garis jalur) untuk menghindari tabrakan */
+    const road = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const [px, py] = pts[i - 1], [x, y] = pts[i], my = (py + y) / 2;
+      for (let s = 1; s <= 10; s++) {
+        const q = s / 10, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, c = 3 * (1 - q) * q * q, d = q ** 3;
+        road.push([px * (a + b) + x * (c + d), py * a + my * (b + c) + y * d]);
+      }
+    }
+    const hitRoad = (x0, y0, x1, y1) => road.some(([x, y]) => x > x0 - clear && x < x1 + clear && y > y0 - clear && y < y1 + clear);
+    const placed = [], out = [];
+    const hitDec = (x0, y0, x1, y1) => placed.some(q => x0 < q[2] && x1 > q[0] && y0 < q[3] && y1 > q[1]);
+    const put = (kinds, tries, target) => {
+      for (let i = 0, n = 0; i < tries && n < target; i++) {
+        const k = pk(rnd, kinds), d = DECO[k];
+        const w = Math.round((d.s[0] + rnd() * (d.s[1] - d.s[0])) * m), h = Math.round(w * d.h / d.w);
+        const x = Math.round(rnd() * (W - w - 4) + 2), y = Math.round(rnd() * (H - h - 4) + 2);
+        if (hitRoad(x, y, x + w, y + h) || hitDec(x - 3, y - 3, x + w + 3, y + h + 3)) continue;
+        placed.push([x, y, x + w, y + h]); n++;
+        const inner = skin(d.draw(rnd), TH.c), body = d.ns ? inner : `<g class="ol">${inner}</g>`;
+        const cls = 'dc' + (d.sw ? ' sw' : '') + (d.bf ? ' bf' : '') + (d.tw ? ' tw' : '');
+        out.push([y + h, `<span class="${cls}" aria-hidden="true" data-y="${y + (h >> 1)}" style="--sw:${Math.max(1.2, Math.min(2.2, w / 30)).toFixed(1)}px;left:${x}px;top:${y}px;width:${w}px;height:${h}px;--dl:-${(rnd() * 4).toFixed(2)}s;--sd:${(3 + rnd() * 2.5).toFixed(2)}s"><svg viewBox="0 0 ${d.w} ${d.h}">${body}</svg></span>`]);
+      }
+    };
+    put(TH.big, 300, Math.ceil(H / 105));
+    put(TH.mid, 600, Math.ceil(H / 42));
+    put(TH.small, 1200, Math.ceil(H / 13));
+    out.sort((a, b) => a[0] - b[0]);
+    t.querySelectorAll('.dc').forEach(e => e.remove());
+    t.querySelector('svg.road').insertAdjacentHTML('afterend', out.map(o => o[1]).join(''));
+  }
+  /* 12 tenses: 1 tense di awal tiap unit (Unit 1 = tense 1, dst.) */
+  const TENSES = ['Simple Present', 'Present Continuous', 'Present Perfect', 'Present Perfect Continuous',
+    'Simple Past', 'Past Continuous', 'Past Perfect', 'Past Perfect Continuous',
+    'Simple Future', 'Future Continuous', 'Future Perfect', 'Future Perfect Continuous'];
+  const tensePrompt = (name, i) => 'Kamu adalah guru bahasa Inggris yang sabar. Ini tense ke-' + (i + 1) + ' dari 12 tenses yang saya pelajari: ' + name + '. '
+    + 'Ajari saya dalam bahasa Indonesia, mulai dari nol, dengan urutan: (1) kapan tense ini dipakai, (2) rumus kalimat positif, negatif, dan tanya, '
+    + '(3) 5 contoh kalimat beserta artinya, (4) kata keterangan waktu yang biasa menyertainya, (5) kesalahan yang sering terjadi. '
+    + 'Setelah itu beri saya 5 soal latihan satu per satu, tunggu jawaban saya, lalu koreksi dan jelaskan.';
+  /* Unit 13 dst.: tense berulang dari awal (Unit 13 = tense 1, dst.), tapi isinya membuat kalimat, bukan belajar teori */
+  const makePrompt = (name, u) => 'Kamu adalah guru bahasa Inggris yang sabar. Hari ini saya latihan membuat kalimat dengan tense: ' + name + '. '
+    + 'Beri saya satu situasi atau topik sederhana, lalu minta saya membuat 1-2 kalimat bahasa Inggris dengan tense tersebut. '
+    + 'Setelah saya jawab, koreksi grammar dan pilihan kata, jelaskan kesalahannya dalam bahasa Indonesia, tunjukkan versi yang lebih natural, lalu beri topik berikutnya yang sedikit lebih sulit. '
+    + 'Lakukan 10 putaran, lalu ringkas kesalahan yang paling sering saya buat.';
+  const chatUrl = p => 'https://chatgpt.com/?q=' + encodeURIComponent(p);
+  /* AI yang dipakai bergantian. url(p) = tautan dengan prompt terisi; Gemini tidak mendukung prompt lewat URL,
+     jadi prompt otomatis disalin lalu tinggal ditempel. */
+  const AIS = [
+    { name: 'Claude', url: p => 'https://claude.ai/new?q=' + encodeURIComponent(p) },
+    { name: 'Gemini', url: () => 'https://gemini.google.com/app', copy: true },
+    { name: 'ChatGPT', url: p => 'https://chatgpt.com/?q=' + encodeURIComponent(p) },
+    { name: 'Grok', url: p => 'https://grok.com/?q=' + encodeURIComponent(p) }
+  ];
+  /* 50 tempat untuk Conversation AI (Unit 1 = tempat 1, dst.; setelah 50 kembali ke awal) */
+  const PLACES = ['Coffee Shop', 'Restaurant', 'Park', 'Shopping Mall', 'Airport', 'Hotel', 'Library', 'University', 'Train Station', 'Bus',
+    'Beach', 'Gym', 'Supermarket', 'Traditional Market', 'Cinema', 'Museum', 'Zoo', 'Amusement Park', 'Hospital', 'Pharmacy',
+    'Hair Salon', 'Barbershop', 'Bookstore', 'Bakery', 'Ice Cream Shop', 'Night Market', 'Wedding Party', 'Birthday Party', 'Art Gallery', 'Swimming Pool',
+    'Hiking Trail', 'Camping Site', 'Place of Worship', 'Community Center', 'Language Exchange Meetup', 'Concert Venue', 'Stadium', 'Pet Shop', 'Veterinary Clinic', 'Laundromat',
+    'Apartment Lobby', 'Neighborhood', 'Classroom', 'Airplane', 'Ferry', 'Tourist Information Center', 'Cooking Class', 'Dance Studio', 'Photography Workshop', 'Botanical Garden'];
+  const AI_NODES = {
+    c: { ic: '💬', t: 'Conversation AI', d: ai => 'Ngobrol spontan dengan ' + ai + ' (bisa pakai Voice).',
+      prompt: (u, place) => 'Kita akan latihan percakapan bahasa Inggris dengan roleplay di lokasi: ' + place + '. '
+        + 'Kamu menjadi lawan bicara saya (misalnya staf atau orang yang ada di tempat itu). Mulai dengan menyapa dan ajukan SATU pertanyaan saja. '
+        + 'Saya akan menjawab spontan dalam bahasa Inggris. Setelah setiap jawaban saya, lakukan urutan ini: '
+        + '(1) koreksi grammar saya dan tunjukkan kalimat yang benar, (2) koreksi atau saran vocabulary dan ungkapan yang lebih natural, '
+        + '(3) lanjutkan percakapan dengan pertanyaan berikutnya yang menyesuaikan jawaban saya. '
+        + 'Gunakan bahasa Inggris sederhana untuk percakapan, dan bahasa Indonesia hanya untuk penjelasan koreksi. '
+        + 'Saya mungkin menjawab memakai mode Voice untuk melatih pronunciation; jika jawaban saya hasil transkrip suara, beri juga catatan pelafalan bila ada yang janggal. '
+        + 'Setelah 8 giliran, beri ringkasan kesalahan utama saya dan 5 kosakata baru dari percakapan ini.' }
+  };
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('Penyimpanan browser tidak tersedia'); } }
+  };
+  const day = d => d.toLocaleDateString('sv');
+  const isAudio = l => !!l.audio;
+  const isRead = l => l.type === 'read' || l.type === 'reading';
+  const href = l => (isRead(l) ? CFG.readViewer : isAudio(l) ? CFG.audioViewer : CFG.viewer) + '?q=' + encodeURIComponent(l.slug) + '&from=path';
+
+  const UNIT_STEP = 2;   // jumlah unit yang dimuat tiap tahap
+  let L = [], S = load(), first = true, shownUnits = 0;
+  function load() {
+    const s = store.get(CFG.key);
+    const done = (s && typeof s.done === 'object' && s.done) || {};
+    const steps = (s && typeof s.steps === 'object' && s.steps) || {};
+    // Progres lama (sebelum ada langkah): pelajaran yang sudah selesai dianggap lengkap semua langkahnya.
+    const legacy = s && s.v === 2 ? (Array.isArray(s.legacy) ? s.legacy : []) : Object.keys(done);
+    const gates = (s && typeof s.gates === 'object' && s.gates) || {};
+    return { done, steps, gates, legacy, v: 2 };
+  }
+  const STEPS = {
+    learn: { t: 'Pelajaran', d: l => isRead(l) ? 'Baca teksnya.' : isAudio(l) ? 'Dengarkan audionya.' : 'Tonton videonya.' },
+    practice: { t: 'Latihan', d: l => isRead(l) ? 'Latihan bergilir tiap pelajaran: susun paragraf, pilihan ganda, isi kosong (dropdown), lalu isi kosong (seret kata), dan seterusnya berulang. Tuntaskan satu latihan; bila belum pas, tombol Selesai latihan ada di ringkasan.' : isAudio(l) ? 'Latihan di pemutar audio bergilir tiap pelajaran: isi bagian kosong, sorot kata salah, pilih kata (grammar), susun kata, lalu pilih kalimat, dan seterusnya berulang. Tombol Selesai muncul setelah satu latihan dituntaskan.' : 'Pakai Practice (Shadowing atau Dictation); tombol Selesai muncul setelah 5 dictation atau 5 shadowing.' },
+  };
+  /* Review kosakata & Kuis bukan lagi langkah per pelajaran, tapi node tersendiri di jalur (lihat GATES) */
+  const GATES = {
+    deck: { t: 'Review kosakata', ic: '🔁', d: 'Ulas kartu deck kosakatamu (hafalan berjarak) sampai selesai.', where: n => 'Setelah pelajaran ' + n },
+    quiz: { t: 'Kuis', ic: '🏆', d: 'Cocokkan kata dari semua pelajaran di unit ini dengan terjemahannya.', where: n => 'Setelah pelajaran ' + n }
+  };
+  /* ikon kamus untuk node & dialog belajar tense (mengikuti warna teks lewat currentColor) */
+  const TENSE_IC = '<svg class="bk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v15H7.5A2.5 2.5 0 0 0 5 19.5z"/><path d="M5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5"/><path d="M9.5 7h6M9.5 11h4"/></svg>';
+  const stepsOf = l => ['learn', 'practice'];
+  const stepDone = (l, k) => k === 'learn' ? !!S.done[l.slug] : !!(S.steps[l.slug] && S.steps[l.slug][k]);
+  let legSrc = null, legSet = new Set();
+  const legacyHas = slug => { if (legSrc !== S.legacy) { legSrc = S.legacy; legSet = new Set(S.legacy); } return legSet.has(slug); };
+  const complete = l => legacyHas(l.slug) || stepsOf(l).every(k => stepDone(l, k));
+  const stepHref = (l, k) => k === 'learn' ? href(l)
+    : k === 'practice' ? href(l) + '&step=practice'
+    : href(l);
+  const gateHref = g => 'kosakata?from=path&auto=' + g.g + '&q=' + g.slugs.map(encodeURIComponent).join(',');   // ?from=path, sama seperti player
+  const gateRec = g => S.gates[g.key] || {};
+  const save = () => store.set(CFG.key, S);
+
+  function toast(t) {
+    const e = $('#toast'); e.textContent = t; e.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2400);
+  }
+  // streak harian: hari berturut-turut yang punya minimal 1 latihan selesai
+  function streak() {
+    const ts = [...Object.values(S.done).map(v => v.at || 0)];
+    Object.values(S.steps).forEach(o => Object.values(o).forEach(v => ts.push(+v || 0)));
+    Object.values(S.gates).forEach(g => g && g.done && ts.push(+g.done || 0));
+    const d = new Set(ts.map(t => day(new Date(t))));
+    let c = new Date(), n = 0;
+    if (!d.has(day(c))) c = new Date(Date.now() - 864e5);   // hari ini belum latihan: streak kemarin masih berlaku
+    while (d.has(day(c))) { n++; c = new Date(c - 864e5); }
+    return n;
+  }
+
+  /* Susunan jalur per unit: P1 P2 P3 [Review] P4 P5 [Kuis] P6 P7 [Conversation AI]. */
+  let SEQ = [];
+  function buildSeq() {
+    const per = CFG.perUnit, units = [];
+    /* pisahkan per tipe (urutan asli index.json tetap dalam tiap tipe), lalu campur sesuai pola */
+    const Q = { v: [], r: [], a: [] };
+    L.forEach(l => Q[isRead(l) ? 'r' : isAudio(l) ? 'a' : 'v'].push(l));
+    const ptr = { v: 0, r: 0, a: 0 };
+    const take = t => {
+      const order = [t, 'r', 'v', 'a'];
+      for (const k of order) if (ptr[k] < Q[k].length) return Q[k][ptr[k]++];
+      return null;
+    };
+    for (let u = 0; u * per < L.length; u++) {
+      const items = [], seq = [];
+      for (let k = 0; k < per; k++) {
+        const t = k === CFG.audioSlot && ptr.a < Q.a.length ? 'a' : CFG.pattern[k % CFG.pattern.length];
+        const l = take(t); if (l) items.push(l);
+      }
+      seq.push({ k: 't', u, name: TENSES[u % TENSES.length], make: u >= TENSES.length, key: 'tense:' + u });
+      items.forEach((l, k) => {
+        seq.push({ k: 'l', l, i: u * per + k });
+        const n = k + 1;
+        if (n === CFG.reviewAfter && items.length >= n) seq.push({ k: 'g', g: 'deck', n, key: 'deck:' + items[0].slug, slugs: [items[0].slug] });
+        if (n === CFG.quizAfter && items.length >= n) seq.push({ k: 'g', g: 'quiz', n, key: 'quiz:' + items[0].slug, slugs: items.slice(0, n).map(x => x.slug) });
+      });
+      /* akhir unit: Conversation AI (roleplay di 1 tempat), 1 model AI per unit, bergantian tiap unit */
+      seq.push({ k: 'a', t: 'c', u, ai: AIS[u % AIS.length], place: PLACES[u % PLACES.length], key: 'ai:c:' + u });
+      units.push({ items, seq });
+    }
+    SEQ = units.flatMap(u => u.seq);
+    return units;
+  }
+  /* node Review/Kuis dianggap lewat bila ditandai selesai, atau bila ada pelajaran sesudahnya yang sudah selesai (progres lama) */
+  let LD = -1;   // indeks pelajaran terakhir yang selesai (dihitung sekali, bukan tiap node)
+  function calcLD() { LD = -1; for (let j = SEQ.length - 1; j >= 0; j--) if (SEQ[j].k === 'l' && complete(SEQ[j].l)) { LD = j; break; } }
+  function seqDone(j) {
+    const x = SEQ[j];
+    if (x.k === 'l') return complete(x.l);
+    return !!gateRec(x).done || j < LD;
+  }
+
+  function render() {
+    $('#streak').textContent = '🔥 ' + streak();
+    const el = $('#path');
+    if (!L.length) { el.innerHTML = '<p class="msg">Belum ada latihan untuk ' + esc(window.LFL ? LFL.name : 'bahasa ini') + '. Ganti bahasa yang dipelajari lewat Beranda.</p>'; return; }
+    const units = buildSeq(); calcLD();
+    const cur = SEQ.findIndex((x, j) => !seqDone(j));
+    /* unit dimuat bertahap: sampai unit yang sedang dikerjakan + 1, sisanya saat digulir */
+    let curU = 0, cnt = 0;
+    units.forEach((un, u) => { if (cur >= cnt && cur < cnt + un.seq.length) curU = u; cnt += un.seq.length; });
+    if (!shownUnits) shownUnits = Math.max(UNIT_STEP, curU + 2);
+    shownUnits = Math.min(shownUnits, units.length);
+    let h = '', j = 0;
+    units.forEach((un, u) => {
+      if (u >= shownUnits) { j += un.seq.length; return; }
+      const n = un.items.filter(complete).length;
+      h += `<div class="map c-${THEMES[u % THEMES.length].c}"><section class="unit"><b>Unit ${u + 1}<span style="font-size:.62em;font-weight:600;opacity:.9"> · ${THEMES[u % THEMES.length].n}</span></b>${'Tenses: ' + esc(TENSES[u % TENSES.length]) + ' · '}${n} dari ${un.items.length} latihan selesai</section><div class="trail" data-u="${u}"><svg class="road" aria-hidden="true"></svg>`;
+      un.seq.forEach(x => {
+        const done = seqDone(j), st = done ? 'done' : j === cur ? 'cur' : 'lock', tip = '';
+        if (x.k === 'l') h += `<div class="nw"><button class="node ${st}" data-n="${j}" aria-label="Latihan ${x.i + 1}">${x.i + 1}${tip}</button></div>`;
+        else if (x.k === 'a') h += `<div class="nw"><button class="node gate ${st}" data-n="${j}" aria-label="${esc(AI_NODES[x.t].t)} dengan ${esc(x.ai.name)}${x.t === 'c' ? ', ' + esc(x.place) : ''}, unit ${u + 1}">${AI_NODES[x.t].ic}${tip}</button></div>`;
+        else if (x.k === 't') h += `<div class="nw"><button class="node gate ${st}" data-n="${j}" aria-label="${x.make ? 'Buat kalimat dengan tenses' : 'Belajar tenses'} ${esc(x.name)} dengan ChatGPT, unit ${u + 1}">${TENSE_IC}${tip}</button></div>`;
+        else h += `<div class="nw"><button class="node gate ${st}" data-n="${j}" aria-label="${GATES[x.g].t}, unit ${u + 1}">${GATES[x.g].ic}${tip}</button></div>`;
+        j++;
+      });
+      h += '</div></div>';
+    });
+    if (shownUnits < units.length) h += '<div id="moreU" class="msg">Memuat unit berikutnya…</div>';
+    el.innerHTML = h;
+    layout();
+    ride(cur);
+    watchMore();
+    const c = $('.node.cur');
+    if (c && first) { first = false; c.scrollIntoView({ block: 'center' }); }
+  }
+
+  let io = null;
+  function watchMore() {
+    if (io) { io.disconnect(); io = null; }
+    const m = $('#moreU'); if (!m) return;
+    const go = () => { shownUnits += UNIT_STEP; render(); };
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); io = null; go(); } }, { rootMargin: '600px 0px' });
+      io.observe(m);
+    } else { m.style.cursor = 'pointer'; m.textContent = 'Muat unit berikutnya'; m.onclick = go; }
+  }
+
+  /* posisi node mengikuti lebar jalur & ukuran node (responsif) */
+  function layout() {
+    document.querySelectorAll('.trail').forEach(t => {
+      const W = t.clientWidth, nodes = [...t.querySelectorAll('.nw')];
+      if (!nodes.length) return;
+      const nw = nodes[0].offsetWidth || 88, nh = nodes[0].offsetHeight || 76;
+      const row = nh + 64, y0 = nh / 2 + 78;
+      const amp = Math.max(0, Math.min(W * 0.3, W / 2 - nw / 2 - 18, 170));
+      const pts = nodes.map((n, k) => {
+        const x = Math.round(W / 2 + (k % 2 ? -amp : amp)), y = Math.round(k * row + y0);
+        n.style.left = x + 'px'; n.style.top = y + 'px'; return [x, y];
+      });
+      const H = pts[pts.length - 1][1] + nh / 2 + 48, u = +t.dataset.u || 0;
+      t.style.height = H + 'px'; t.dataset.h = H;
+      nodes.forEach((n, k) => { n.dataset.y = pts[k][1] - nh / 2; });
+      let d = '';
+      pts.forEach(([x, y], k) => {
+        if (!k) { d += `M${x} ${y}`; return; }
+        const [px, py] = pts[k - 1], my = (py + y) / 2;
+        d += `C${px} ${my} ${x} ${my} ${x} ${y}`;
+      });
+      const road = `<path class="rd" stroke-width="${Math.round(nw * 1.02)}" d="${d}"/><path class="dl" d="${d}"/>`;
+      t.querySelector('svg.road').innerHTML = RM ? road
+        : `<defs><mask id="rm${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect class="mk" x="0" y="0" width="${W}" height="0" fill="#fff"/></mask></defs><g mask="url(#rm${u})">${road}</g>`;
+      decorate(t, pts, W, H, nw, u);
+      if (RM) { t.classList.remove('rv'); return; }
+      /* jalur + dekorasi + node muncul bertahap dari atas ke bawah */
+      t.classList.add('rv');
+      t._els = [...t.querySelectorAll('.nw,.dc')].map(e => [+e.dataset.y, e]).sort((a, b) => a[0] - b[0]);
+      t._i = 0;
+      const f = RV[u];
+      if (f !== undefined) { while (t._i < t._els.length && t._els[t._i][0] <= f) t._els[t._i++][1].classList.add('on'); setFront(t, f); }
+    });
+    reveal();
+    if (RS && !RS.anim && RS.el.isConnected) placeRest();
+  }
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const RV = {};            /* u -> batas (px) jalur yang sudah muncul; bertahan antar render */
+  let raf = 0, lt = 0;
+  function setFront(t, f) {
+    const mk = t.querySelector('.mk'); if (mk) mk.setAttribute('height', f);
+    if (f >= +t.dataset.h) { const g = t.querySelector('svg.road g'); if (g) g.removeAttribute('mask'); }
+  }
+  function reveal() { if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(ts) {
+    raf = 0; const dt = Math.min(50, ts - lt || 16); lt = ts; let busy = false;
+    document.querySelectorAll('.trail.rv').forEach(t => {
+      const u = +t.dataset.u || 0, H = +t.dataset.h, els = t._els; if (!els) return;
+      const r = t.getBoundingClientRect(); let f = RV[u];
+      if (f === undefined) {
+        if (r.top > innerHeight + 300) return;                       /* masih jauh di bawah */
+        f = r.bottom < -80 ? H : Math.max(0, -r.top - 50);           /* sudah lewat: langsung tampil */
+        while (t._i < els.length && els[t._i][0] < f) els[t._i++][1].classList.add('on');
+      }
+      if (f < H) {
+        const target = Math.min(H, innerHeight - r.top + 40);
+        if (f < target) { f = Math.min(target, f + Math.max(650, (target - f) * 3) * dt / 1000); busy = true; }
+      }
+      while (t._i < els.length && els[t._i][0] <= f) els[t._i++][1].classList.add('in');
+      RV[u] = f; setFront(t, f);
+    });
+    if (busy) reveal();
+  }
+  addEventListener('scroll', reveal, { passive: true });
+
+  /* ===== Suara (disintesis WebAudio, tanpa file) ===== */
+  const SND = { on: store.get('lf:sound') !== false, ac: null, pend: null };
+  const actx = () => { if (!SND.ac) { try { SND.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return SND.ac; };
+  function sfx(fn, keep) {
+    if (!SND.on) return; const ac = actx(); if (!ac) return;
+    const go = () => { if (ac.state === 'running') fn(ac); else if (keep) SND.pend = { fn, at: Date.now() }; };
+    if (ac.state === 'suspended') ac.resume().then(go, go); else go();
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => {
+    const ac = SND.ac; if (!ac || ac.state !== 'suspended') return;
+    ac.resume().then(() => { const p = SND.pend; SND.pend = null; if (p && Date.now() - p.at < 10000 && SND.on) p.fn(ac); });
+  }, { passive: true }));
+  function tone(ac, f, t0, d, type, vol) {
+    const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .05);
+  }
+  const horn = () => sfx(ac => { tone(ac, 440, 0, .1, 'square', .06); tone(ac, 440, .17, .16, 'square', .06); });
+  const cheer = () => sfx(ac => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ac, f, i * .1, .28, 'triangle', .16));
+    [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(ac, f, .42, .8, 'triangle', .08));
+    tone(ac, 2093, .46, .18, 'sine', .06); tone(ac, 2637, .58, .22, 'sine', .05);
+  }, true);
+  function engine(T) {     /* dengung mesin selama jalan; mengembalikan fungsi stop */
+    let stop = () => {};
+    sfx(ac => {
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lf = ac.createOscillator(), lg = ac.createGain(), t = ac.currentTime;
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.linearRampToValueAtTime(85, t + T / 2000); o.frequency.linearRampToValueAtTime(55, t + T / 1000);
+      f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = .05;
+      lf.frequency.value = 13; lg.gain.value = .025; lf.connect(lg).connect(g.gain);
+      o.connect(f).connect(g).connect(ac.destination); o.start(t); lf.start(t);
+      const end = t + T / 1000 + .05; o.stop(end); lf.stop(end);
+      stop = () => { try { g.gain.setTargetAtTime(0, ac.currentTime, .03); o.stop(ac.currentTime + .2); lf.stop(ac.currentTime + .2); } catch (e) {} };
+    });
+    return () => stop();
+  }
+  {
+    const sb = $('#sndBtn');
+    const paint = () => { sb.textContent = SND.on ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', SND.on); sb.setAttribute('aria-label', SND.on ? 'Matikan suara' : 'Nyalakan suara'); };
+    paint();
+    sb.onclick = () => { SND.on = !SND.on; store.set('lf:sound', SND.on); paint(); if (SND.on) sfx(ac => tone(ac, 660, 0, .14, 'triangle', .14)); };
+  }
+
+  /* ===== Traktor: jalan bertahap ke latihan berikutnya, lalu perayaan ===== */
+  /* traktor tampak atas (menghadap kanan): bisa berputar penuh mengikuti arah jalan */
+  const TRACTOR = '<svg viewBox="0 0 64 40" aria-hidden="true" style="overflow:visible">'
+    + '<defs><linearGradient id="hlg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></linearGradient></defs>'
+    + '<g class="lc"><path d="M59 12L98 0V24z" fill="url(#hlg)"/><path d="M59 28L98 16V40z" fill="url(#hlg)"/></g>'
+    + '<g style="stroke:var(--line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round">'
+    + '<rect x="9" y="0.5" width="17" height="9.5" rx="3.5" fill="#14162B"/><path class="tr" d="M11 5.2h13" stroke="#7C83B8" stroke-width="6" stroke-dasharray="2 3" stroke-linecap="butt"/>'
+    + '<rect x="9" y="30" width="17" height="9.5" rx="3.5" fill="#14162B"/><path class="tr" d="M11 34.8h13" stroke="#7C83B8" stroke-width="6" stroke-dasharray="2 3" stroke-linecap="butt"/>'
+    + '<g class="fw"><rect x="42" y="2" width="12" height="7.5" rx="3" fill="#14162B"/><path class="tr" d="M44 5.8h8" stroke="#7C83B8" stroke-width="4.6" stroke-dasharray="2 3" stroke-linecap="butt"/></g>'
+    + '<g class="fw"><rect x="42" y="30.5" width="12" height="7.5" rx="3" fill="#14162B"/><path class="tr" d="M44 34.3h8" stroke="#7C83B8" stroke-width="4.6" stroke-dasharray="2 3" stroke-linecap="butt"/></g>'
+    + '<rect x="34" y="10.5" width="27" height="19" rx="6" fill="#FF6B5E"/><path d="M39 20h17" stroke="#D9483E" stroke-width="2.4"/><circle cx="47" cy="14.6" r="2.2" fill="#4A4F78" stroke-width="1.4"/>'
+    + '<rect x="12" y="7" width="25" height="26" rx="6" fill="#D9483E"/><rect x="15" y="10" width="19" height="20" rx="4" fill="#FFD23F"/>'
+    + '<circle cx="24.5" cy="20" r="5.2" fill="#fff"/><path d="M27 15.5l5-2.5-2 6zM27 24.5l5 2.5-2-6z" fill="#fff"/><circle cx="27" cy="18" r=".9" fill="#14162B" stroke="none"/><circle cx="27" cy="22" r=".9" fill="#14162B" stroke="none"/>'
+    + '<circle cx="60" cy="12" r="2.6" fill="#FFF3B0" stroke-width="1.4"/><circle cx="60" cy="28" r="2.6" fill="#FFF3B0" stroke-width="1.4"/>'
+    + '<rect class="tl" x="10.5" y="11" width="3.5" height="5" rx="1.2" fill="#B3261E" stroke-width="1.2"/><rect class="tl" x="10.5" y="24" width="3.5" height="5" rx="1.2" fill="#B3261E" stroke-width="1.2"/>'
+    + '</g></svg>';
+  const RIDE_KEY = 'lf:ride';
+  let RS = null;
+  const nodeXY = (nodes, i) => [parseFloat(nodes[i].style.left), parseFloat(nodes[i].style.top)];
+  const SAMP = 40;
+  /* garis tengah jalan lewat semua node (kurva sama dengan garis jalur) + jarak kumulatif */
+  function roadOf(nodes) {
+    const pts = [], cum = [0];
+    if (nodes.length === 1) pts.push(nodeXY(nodes, 0));
+    for (let i = 1; i < nodes.length; i++) {
+      const [px, py] = nodeXY(nodes, i - 1), [x, y] = nodeXY(nodes, i), my = (py + y) / 2;
+      for (let s = (i === 1 ? 0 : 1); s <= SAMP; s++) {
+        const q = s / SAMP, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, c = 3 * (1 - q) * q * q, d = q ** 3;
+        pts.push([px * (a + b) + x * (c + d), py * a + my * (b + c) + y * d]);
+      }
+    }
+    for (let j = 1; j < pts.length; j++) cum[j] = cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+    return { pts, cum };
+  }
+  function at(road, s) {   /* titik di jalan pada jarak s + arah jalan */
+    const { pts, cum } = road, n = cum.length - 1; s = Math.max(0, Math.min(cum[n], s));
+    let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+    const A = pts[lo], B = pts[hi] || A, q = cum[hi] > cum[lo] ? (s - cum[lo]) / (cum[hi] - cum[lo]) : 0;
+    return [A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q, B[0] - A[0], B[1] - A[1]];
+  }
+  /* diam di jalan, sedikit sebelum node (k=0: sedikit sesudahnya), supaya tidak menutupi tombol node */
+  /* diam di jalan, sedikit sebelum node (k=0: sedikit sesudahnya), supaya tidak menutupi tombol node */
+  const restS = (rs, k) => rs.road.cum[k * SAMP] + (k > 0 ? -rs.D : rs.D);
+  const sgn = v => v >= 0 ? 1 : -1;
+  const wrap = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  /* pusatkan traktor di garis tengah jalan, putar sesuai arah jalan (h = sudut), bayangan bergeser tetap ke kanan-bawah */
+  function putRider(x, y, h) {
+    RS.el.style.left = x + 'px'; RS.el.style.top = y + 'px';
+    RS.rf.style.transform = `rotate(${h}rad)`; RS.sh.style.transform = `translate(3px,6px) rotate(${h}rad)`;
+  }
+  function putAt(s) { const [x, y, dx, dy] = at(RS.road, s); RS.h = Math.atan2(dy, dx); putRider(x, y, RS.h); return [x, y, dx, dy]; }
+  function placeRest() {
+    RS.road = roadOf(RS.nodes); RS.D = RS.nodes[0].offsetWidth * 1.05;
+    putAt(restS(RS, RS.k));
+  }
+  function confetti(t, x, y, n) {
+    const C = ['#FFD23F', '#FF6B5E', '#4C84FF', '#2ED3A0', '#A07CFA', '#FFFFFF'], parts = [];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110, c = document.createElement('span');
+      c.className = 'cf' + (i % 3 === 0 ? ' rd' : '');
+      c.style.cssText = `left:${x}px;top:${y}px;background:${C[i % C.length]};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d * .8 + 50).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg`;
+      parts.push(c);
+    }
+    const r = document.createElement('span'); r.className = 'rip'; r.style.cssText = `left:${x}px;top:${y}px`; parts.push(r);
+    parts.forEach(e => t.appendChild(e)); setTimeout(() => parts.forEach(e => e.remove()), 1400);
+  }
+  const MSG = ['Hebat! Satu latihan selesai 🎉', 'Mantap! Lanjut ke berikutnya 🚜', 'Keren, kamu makin jauh! ⭐'];
+  function celebrate(rs, unitDone) {
+    const [x, y] = nodeXY(rs.nodes, rs.k), b = rs.nodes[rs.k].querySelector('.node');
+    if (!RM) { confetti(rs.trail, x, y, unitDone ? 46 : 28); b.classList.add('boing'); setTimeout(() => b.classList.remove('boing'), 800); }
+    cheer();
+    try { navigator.vibrate && navigator.vibrate([30, 50, 30]); } catch (e) {}
+    toast(unitDone ? 'Unit selesai! Selamat 🎉' : MSG[(+b.dataset.n || 0) % MSG.length]);
+  }
+  function ride(cur) {
+    if (RS) { cancelAnimationFrame(RS.raf); clearTimeout(RS.to); RS.stopEng && RS.stopEng(); RS = null; }
+    if (cur < 0) cur = SEQ.length - 1;
+    const prev = store.get(RIDE_KEY); store.set(RIDE_KEY, cur);
+    const btn = $(`.node[data-n="${cur}"]`); if (!btn) return;
+    const trail = btn.closest('.trail'), nodes = [...trail.querySelectorAll('.nw')], k = nodes.indexOf(btn.parentNode);
+    const el = document.createElement('div'); el.className = 'rider rest'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="sh"></div><div class="rb"><div class="rf">' + TRACTOR + '</div></div>';
+    trail.appendChild(el);
+    const rs = RS = { el, rf: el.querySelector('.rf'), sh: el.querySelector('.sh'), trail, nodes, k, raf: 0, anim: false };
+    const trs = [...el.querySelectorAll('.tr')], fws = [...el.querySelectorAll('.fw')];
+    placeRest();
+    const moved = typeof prev === 'number' && prev < cur;
+    if (!moved) return;
+    const prevBtn = trail.querySelector(`.node[data-n="${prev}"]`);
+    if (!prevBtn || cur - prev > 3) {        /* beda unit / lompatan jauh: muncul langsung di tujuan */
+      el.classList.add('drop'); rs.to = setTimeout(() => celebrate(rs, !prevBtn), 900); return;
+    }
+    if (RM) { rs.to = setTimeout(() => celebrate(rs, false), 300); return; }
+    const kp = nodes.indexOf(prevBtn.parentNode), sA = restS(rs, kp), sB = restS(rs, k);
+    const T = Math.max(1100, Math.min(3000, 900 * (k - kp) + 300));
+    putAt(sA);                                 /* mulai dari tempat parkir di jalan sebelum node lama */
+    rs.to = setTimeout(() => {
+      if (RS !== rs) return;
+      rs.anim = true; el.classList.remove('rest'); el.classList.add('go');
+      prevBtn.classList.add('boing'); setTimeout(() => prevBtn.classList.remove('boing'), 800);
+      horn(); rs.stopEng = engine(T);
+      const sc = el.offsetWidth / 64, t0 = performance.now();
+      let lastPuff = 0, lastS = sA, dist = 0, steer = 0;
+      const step = now => {
+        const t = Math.min(1, (now - t0) / T), p = t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, s = sA + (sB - sA) * p;
+        const [x, y, dx, dy] = at(rs.road, s), target = Math.atan2(dy, dx), old = rs.h;
+        rs.h = old + wrap(target - old) * .3;                         /* menghadap searah jalan, belokan dihaluskan */
+        putRider(x, y, rs.h);
+        steer = steer * .75 + Math.max(-.5, Math.min(.5, wrap(rs.h - old) * 16)) * .25;
+        fws.forEach(w => w.style.transform = `rotate(${steer}rad)`);   /* roda depan ikut membelok */
+        dist += Math.abs(s - lastS); lastS = s;
+        const off = (dist / sc) % 5; trs.forEach(w => w.setAttribute('stroke-dashoffset', off));   /* roda menggelinding sesuai jarak */
+        el.classList.toggle('brake', t > .82 && t < 1);                /* lampu rem menyala saat melambat */
+        if (now - lastPuff > 110 && t < .97) {                         /* asap dari knalpot */
+          lastPuff = now; const c = Math.cos(rs.h), sn = Math.sin(rs.h), lx = (47 - 32) * sc, ly = (14.6 - 20) * sc, pf = document.createElement('span');
+          pf.className = 'puff'; pf.style.cssText = `left:${x + lx * c - ly * sn}px;top:${y + lx * sn + ly * c}px;width:9px;height:9px`; trail.appendChild(pf); setTimeout(() => pf.remove(), 750);
+        }
+        if (t < 1) { rs.raf = requestAnimationFrame(step); return; }
+        rs.anim = false; el.classList.remove('go'); el.classList.add('rest', 'brake'); fws.forEach(w => w.style.transform = '');
+        setTimeout(() => el.classList.remove('brake'), 700);
+        placeRest(); celebrate(rs, false);
+      };
+      rs.raf = requestAnimationFrame(step);
+    }, 750);
+  }
+  let rt;
+  const relayout = () => { clearTimeout(rt); rt = setTimeout(layout, 100); };
+  addEventListener('resize', relayout);
+  addEventListener('orientationchange', () => setTimeout(layout, 300));
+
+  /* ---- sheet ---- */
+  const sheet = h => { const d = $('#sheet'); d.innerHTML = h; if (!d.open) d.showModal(); };
+  function openLesson(l, n) {
+    const ks = stepsOf(l), all = complete(l), nxt = ks.find(k => !stepDone(l, k));
+    const rows = ks.map((k, i) => {
+      const dn = stepDone(l, k) || legacyHas(l.slug), main = k === nxt;
+      return `<div class="st${dn ? ' ok' : ''}"><b>${i + 1}. ${STEPS[k].t}${dn ? ' ✓' : ''}</b><span>${esc(STEPS[k].d(l))}</span>
+        <a class="btn${main ? ' pri' : ''}" data-a="go" href="${esc(stepHref(l, k))}">${dn ? 'Ulangi' : 'Mulai'}</a></div>`;
+    }).join('');
+    sheet(`<h2>Latihan ${n}</h2><p class="meta">${isRead(l) ? 'Baca' : isAudio(l) ? 'Audio' : 'Video'} · ${l.lines || 0} ${isRead(l) ? 'paragraf' : 'baris'}${all ? ' · Selesai ✓' : ''}</p>${rows}
+      <button class="btn" data-a="close">Tutup</button>`);
+  }
+  /* Review kosakata / Kuis: tidak bisa dilewati. Tombol "Selesai" baru muncul di halaman terakhir
+     (kosakata.html) setelah Mulai ditekan dan sesinya dituntaskan; baru itu menandai node selesai. */
+  function openGate(g) {
+    calcLD(); const G = GATES[g.g], r = gateRec(g), dn = seqDone(SEQ.indexOf(g));
+    const note = dn ? 'Selesai ✓' : r.started ? 'Sudah dimulai. Tuntaskan sampai akhir; tombol Selesai muncul di halaman terakhir.' : 'Tekan Mulai, lalu tuntaskan sampai akhir.';
+    sheet(`<h2>${G.ic} ${G.t}</h2><p class="meta">${G.where(g.n)}${dn ? ' · Selesai ✓' : ''}</p>
+      <div class="st${dn ? ' ok' : ''}"><b>${G.t}${dn ? ' ✓' : ''}</b><span>${esc(G.d)}</span><span>${esc(note)}</span>
+        <a class="btn${dn ? '' : ' pri'}" data-a="gstart" data-k="${esc(g.key)}" href="${esc(gateHref(g))}">${dn ? 'Ulangi' : r.started ? 'Mulai lagi' : 'Mulai'}</a></div>
+      <button class="btn" data-a="close">Tutup</button>`);
+  }
+  /* Belajar tense dengan ChatGPT: buka ChatGPT (prompt terisi otomatis), lalu tandai selesai */
+  function openTense(t) {
+    calcLD(); const r = gateRec(t), dn = seqDone(SEQ.indexOf(t)), pr = t.make ? makePrompt(t.name, t.u) : tensePrompt(t.name, t.u);
+    sheet(`<h2><span style="display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin-right:6px">${TENSE_IC}</span>${t.make ? 'Buat kalimat · ' + (t.u % TENSES.length + 1) + ' dari 12' : 'Tenses ' + (t.u + 1) + ' dari 12'}</h2><p class="meta">${esc(t.name)} · sebelum Latihan ${t.u * CFG.perUnit + 1}${dn ? ' · Selesai ✓' : ''}</p>
+      <div class="st${dn ? ' ok' : ''}"><b>${t.make ? 'Buat kalimat dengan ' + esc(t.name) : 'Belajar ' + esc(t.name)} dengan ChatGPT${dn ? ' ✓' : ''}</b>
+        <span>${t.make ? 'Buka ChatGPT, buat kalimat dengan tense ini sesuai topik dari AI, lalu minta koreksinya.' : 'Buka ChatGPT, baca penjelasannya, lalu kerjakan 5 soal latihan sampai paham.'}</span>
+        <a class="btn${dn ? '' : ' pri'}" data-a="tgo" data-k="${esc(t.key)}" href="${esc(chatUrl(pr))}" target="_blank" rel="noopener">Buka ChatGPT</a>
+        <button class="btn" data-a="tcopy" data-k="${esc(t.key)}" data-p="${esc(pr)}" type="button">Salin prompt</button>
+        <button class="btn pri" data-a="tdone" data-k="${esc(t.key)}" type="button"${dn || r.started ? '' : ' hidden'}>${t.make ? 'Saya sudah selesai' : 'Saya sudah selesai belajar'}</button>
+      </div>
+      <button class="btn" data-a="close">Tutup</button>`);
+  }
+  /* Pelajaran AI (Latihan tense, Latihan menulis, Conversation AI): buka AI yang ditentukan, lalu tandai selesai */
+  function openAi(x) {
+    calcLD(); const N = AI_NODES[x.t], r = gateRec(x), dn = seqDone(SEQ.indexOf(x)), pr = N.prompt(x.u, x.place), ai = x.ai;
+    const title = x.t === 'c' ? 'Conversation AI · ' + x.place : N.t;
+    const extra = x.t === 'c' ? '<span>Jawab spontan. Setelah tiap jawaban, AI mengoreksi grammar dan vocabulary, lalu bertanya lagi. Untuk latihan pronunciation, aktifkan mode Voice di aplikasi ' + esc(ai.name) + '.</span>' : '';
+    sheet(`<h2>${N.ic} ${esc(title)}</h2><p class="meta">Unit ${x.u + 1} · bersama ${esc(ai.name)}${dn ? ' · Selesai ✓' : ''}</p>
+      <div class="st${dn ? ' ok' : ''}"><b>${esc(N.d(ai.name))}${dn ? ' ✓' : ''}</b>${extra}
+        ${ai.copy ? '<span>' + esc(ai.name) + ' belum bisa menerima prompt lewat tautan, jadi prompt disalin otomatis. Tinggal tempel di sana.</span>' : ''}
+        <a class="btn${dn ? '' : ' pri'}" data-a="tgo" data-k="${esc(x.key)}"${ai.copy ? ' data-p="' + esc(pr) + '"' : ''} href="${esc(ai.url(pr))}" target="_blank" rel="noopener">Buka ${esc(ai.name)}</a>
+        <button class="btn" data-a="tcopy" data-k="${esc(x.key)}" data-p="${esc(pr)}" type="button">Salin prompt</button>
+        <button class="btn pri" data-a="tdone" data-k="${esc(x.key)}" type="button"${dn || r.started ? '' : ' hidden'}>Saya sudah selesai</button>
+      </div>
+      <button class="btn" data-a="close">Tutup</button>`);
+  }
+  const tenseStarted = k => { S = load(); S.gates[k] = Object.assign({}, S.gates[k], { started: Date.now() }); save(); const d = $('#sheet [data-a="tdone"]'); if (d) d.hidden = false; };
+  $('#path').addEventListener('click', e => {
+    const b = e.target.closest('.node'); if (!b) return;
+    if (b.classList.contains('lock')) return toast('Selesaikan latihan sebelumnya dulu');
+    const x = SEQ[+b.dataset.n]; if (!x) return;
+    x.k === 'g' ? openGate(x) : x.k === 't' ? openTense(x) : x.k === 'a' ? openAi(x) : openLesson(x.l, x.i + 1);
+  });
+  $('#sheet').addEventListener('click', e => {
+    if (e.target.id === 'sheet') return e.target.close();
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'close') $('#sheet').close();
+    if (b.dataset.a === 'tgo') {   // tautan tetap terbuka di tab baru
+      tenseStarted(b.dataset.k);
+      if (b.dataset.p && navigator.clipboard) navigator.clipboard.writeText(b.dataset.p).then(() => toast('Prompt disalin. Tempel di ' + (b.textContent.replace('Buka ', '') || 'AI')), () => {});
+    }
+    if (b.dataset.a === 'tcopy') {
+      tenseStarted(b.dataset.k);
+      (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.p) : Promise.reject()).then(() => toast('Prompt disalin. Tempel di ChatGPT'), () => toast('Gagal menyalin prompt'));
+    }
+    if (b.dataset.a === 'tdone') {
+      S = load(); S.gates[b.dataset.k] = Object.assign({}, S.gates[b.dataset.k], { done: Date.now() }); save();
+      $('#sheet').close(); render(); toast(b.dataset.k.startsWith('ai:') ? 'Pelajaran selesai ✓' : 'Tenses selesai ✓');
+    }
+    if (b.dataset.a === 'gstart') {   // catat bahwa sesi dimulai; navigasi tetap lewat tautan
+      const k = b.dataset.k; S = load();
+      S.gates[k] = Object.assign({}, S.gates[k], { started: Date.now(), fin: 0 });
+      save();
+    }
+  });
+
+  /* ---- menu: reset progres (ekspor/impor sekarang ada di halaman Akun) ---- */
+  const menu = $('#menu');
+  $('#menuBtn').onclick = () => menu.showModal();
+  menu.addEventListener('click', e => {
+    if (e.target === menu) return menu.close();
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'close') menu.close();
+    if (a === 'rst' && confirm('Hapus semua progres di perangkat ini?')) {
+      S.done = {}; S.steps = {}; S.gates = {}; S.legacy = []; save(); render(); menu.close(); toast('Progres direset');
+    }
+  });
+
+  /* ---- mulai ---- */
+  async function init() {
+    try {
+      const r = await fetch(CFG.index); if (!r.ok) throw 0;
+      const j = await r.json();
+      L = (Array.isArray(j) ? j : j.lessons || []).filter(l => l && l.slug && (!window.LFL || LFL.match(l)));
+      save();   // simpan penanda versi + daftar progres lama
+      render();
+    } catch {
+      $('#path').innerHTML = `<p class="msg">Tidak bisa memuat ${esc(CFG.index)}.<br>Buka lewat server (bukan file langsung).</p>`;
+    }
+  }
+  addEventListener('pageshow', e => { if (e.persisted && L.length) { S = load(); render(); } });
+  init();
+})();
+</script>
+<script>
+/* Bilah tab bawah Learning Fun (jangan dipasang di player video/audio).
+   Ubah TABS untuk menambah/mengganti menu,  */
+(() => {
+  const TABS = [
+    { id: 'beranda',  label: 'Beranda',   href: './',            match: ['', 'index'],
+      icon: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V19a1 1 0 0 0 1 1H9.5v-5.5h5V20h3a1 1 0 0 0 1-1V9.8"/>' },
+    { id: 'cari',     label: 'Cari',      href: 'playphrase', match: ['playphrase', 'phrase'],
+      icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>' },
+    { id: 'path',     label: 'Path',      href: 'path',     match: ['path'],
+      icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h5.5"/>' },
+    { id: 'kosakata', label: 'Kosa Kata', href: 'kosakata', match: ['kosakata'],
+      icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>' },
+    { id: 'akun',     label: 'Akun',      href: 'akun',     match: ['akun'],
+      icon: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>' }
+  ];
+  const file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  const css = document.createElement('style');
+  css.textContent = `
+#lfnav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:20;width:100%;max-width:560px;display:flex;gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface,var(--bar,#fff));border:2.5px solid var(--lfline,var(--line,#14162B));border-bottom:0;border-radius:20px 20px 0 0;font-family:var(--font-display,'Fredoka',system-ui,sans-serif)}
+#lfnav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:0;border-radius:14px;color:var(--muted,#4F5575);text-decoration:none;font-weight:600;font-size:.8rem;line-height:1.1}
+#lfnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lfnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lfnav a[aria-current=page]{color:#F2B705}
+#lfnav a:focus-visible{outline:3px solid var(--blue,#4C84FF);outline-offset:2px}
+@media(max-width:360px){#lfnav a{font-size:.72rem}#lfnav svg{width:22px;height:22px}}
+@media(orientation:landscape) and (max-height:560px){
+  #lfnav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+  #lfnav a{flex-direction:row;justify-content:center;gap:6px;padding:4px}
+  #lfnav svg{width:20px;height:20px}
+}`;
+    css.textContent += `
+@media(min-width:900px){
+  #lfnav{top:0;bottom:auto;left:0;right:0;transform:none;width:100%;max-width:none;justify-content:center;gap:6px;padding:8px 24px;border:0;border-bottom:2.5px solid var(--lfline,var(--line,#14162B));border-radius:0}
+  #lfnav a{flex:0 0 auto;flex-direction:row;gap:8px;padding:8px 18px;border-radius:999px;font-size:.95rem}
+  #lfnav a:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+  #lfnav a[aria-current=page]{background:var(--yellow,#FFD23F);color:var(--on,#14162B)}
+  #lfnav svg{width:20px;height:20px}
+}`;
+  document.head.appendChild(css);
+  const nav = document.createElement('nav');
+  nav.id = 'lfnav'; nav.setAttribute('aria-label', 'Menu utama');
+  nav.innerHTML = TABS.map(t =>
+    `<a href="${t.href}"${t.match.some(m => m === file || (m && file.includes(m))) ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${t.label}</span></a>`).join('');
+  const mount = () => {
+    document.body.appendChild(nav);
+    const desk = matchMedia('(min-width:900px)');   // desktop: bilah pindah ke atas
+    const fit = () => {
+      const h = nav.offsetHeight, top = desk.matches, d = document.documentElement;
+      d.style.setProperty('--lfh', h + 'px');
+      d.style.setProperty('--lfb', top ? '0px' : h + 'px');            // jarak dari bawah layar untuk elemen yang menempel di bawah
+      d.style.paddingTop = top ? h + 'px' : '';
+      document.body.style.paddingBottom = top ? '' : (h + 16) + 'px';  // supaya isi tidak tertutup bilah
+    };
+    fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
+    if (desk.addEventListener) desk.addEventListener('change', fit);
+  };
+  document.body ? mount() : addEventListener('DOMContentLoaded', mount);
+})();
+</script>
+<script>
+/* Pengingat cadangan (dapat ditutup). Muncul hanya jika:
+   - sudah ada latihan selesai, dan
+   - belum pernah dicadangkan (min. 3 latihan selesai), atau cadangan terakhir >= 7 hari lalu dan ada latihan baru sejak itu.
+   Setelah ditutup, tidak muncul lagi selama 3 hari. Tidak memengaruhi tampilan lain. */
+(() => {
+  try {
+    const g = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const p = g('lf:path'), done = p && p.done && typeof p.done === 'object' ? Object.keys(p.done).length : 0;
+    if (done < 1) return;
+    const D = 864e5, now = Date.now(), b = g('lf:backup'), r = +localStorage.getItem('lf:remind') || 0;
+    if (now - r < 3 * D) return;
+    let msg;
+    if (!b || !b.at) { if (done < 3) return; msg = 'Progresmu belum pernah dicadangkan.'; }
+    else {
+      const d = Math.floor((now - b.at) / D);
+      if (d < 7 || done <= (b.done || 0)) return;
+      msg = 'Terakhir dicadangkan ' + d + ' hari lalu.';
+    }
+    const m = document.querySelector('main'); if (!m || document.getElementById('lfRemind')) return;
+    const st = document.createElement('style');
+    st.textContent = '#lfRemind{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:min(100% - 28px,40rem);margin:12px auto 0;padding:10px 14px;background:var(--surface,#fff);color:var(--ink,#14162B);border:2.5px solid var(--line,#14162B);border-radius:18px;box-shadow:3px 3px 0 var(--shadow,#14162B);font-size:.95rem}#lfRemind span{flex:1;min-width:10rem}#lfRemind a{padding:6px 14px;border:2.5px solid var(--line,#14162B);border-radius:999px;background:var(--yellow,#FFD23F);color:var(--on,#14162B);font-weight:700;text-decoration:none}#lfRemind button{width:34px;height:34px;border:2.5px solid var(--line,#14162B);border-radius:50%;background:transparent;color:inherit;font:inherit;cursor:pointer}';
+    document.head.appendChild(st);
+    const el = document.createElement('div'); el.id = 'lfRemind'; el.setAttribute('role', 'status');
+    const t = document.createElement('span'); t.textContent = msg + ' Cadangkan agar tidak hilang saat cache dibersihkan.';
+    const a = document.createElement('a'); a.href = 'akun'; a.textContent = 'Cadangkan';
+    const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Tutup pengingat'); x.textContent = '✕';
+    x.onclick = () => { try { localStorage.setItem('lf:remind', String(Date.now())); } catch (e) {} el.remove(); };
+    el.append(t, a, x);
+    m.insertBefore(el, m.firstChild);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
