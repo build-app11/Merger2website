@@ -8,13 +8,14 @@
 <link rel="expect" href="#lfnav" blocking="render">
 <script src="theme.js"></script>
 <title>Jalur belajar · Learning Fun</title>
-<meta name="theme-color" content="#EEF2FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101226" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1EFFB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1020" media="(prefers-color-scheme: dark)">
 <script src="i18n.js"></script>
 <script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#EEF2FF;--surface:#FFFFFF;--ink:#14162B;--on:#14162B;--muted:#4F5575;--line:#14162B;--shadow:#14162B;--rule:#D3D9F2;--yellow:#FFD23F;--coral:#FF6B5E;--blue:#4C84FF;--mint:#2ED3A0;--purple:#A07CFA;--font:'Albert Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Fredoka','Albert Sans',system-ui,sans-serif;
   --gut:clamp(14px,4vw,40px);--mw:36rem;--nw:clamp(68px,22vw,92px);--nh:calc(var(--nw)*.86);color-scheme:light}
@@ -195,6 +196,73 @@ dialog h2{font:700 1.5rem/1.2 var(--font-display);margin:0 0 6px}
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<style id="lf-edu">
+/* ===== lf-edu: tampilan sama seperti Kosa Kata & Akun (ungu lembut, Poppins, kartu bersudut bulat, bayangan halus) =====
+   Warna ikut tema aktif (theme.js) lewat --accent / --on; sidebar (navbar.js) memakai variabel yang sama. */
+:root{--bg:#F1EFFB;--surface:#FFFFFF;--ink:#1E1B3A;--on:#1E1B3A;--muted:#6B6890;--line:#E6E2F6;--shadow:transparent;--rule:#E9E6F8;--ipa:#5B2FD9;--on-bg:#EDE7FF;--paper:#FFFFFF;
+  --yellow:#FFC93C;--coral:#FF6B6B;--blue:#4C84FF;--mint:#19C37D;--purple:#9B6DFF;
+  --accent:#6C3BF5;--lf-pri:var(--accent);--lf-pri2:#4A22C8;--lf-onp:#fff;--lf-shadow:rgba(76,45,190,.14);
+  --lf-grad:linear-gradient(135deg,var(--lf-pri),var(--lf-pri2));
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Poppins',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--ink:#F2F3FF;--muted:#A9AED6;--line:#2C3160;--rule:#2A2F55;--ipa:#B9A2FF;--on-bg:#2A2250;--paper:#1A1C35;--accent:#8E66FF;--lf-shadow:rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--ink:#F2F3FF;--muted:#A9AED6;--line:#2C3160;--rule:#2A2F55;--ipa:#B9A2FF;--on-bg:#2A2250;--paper:#1A1C35;--accent:#8E66FF;--lf-shadow:rgba(0,0,0,.4);color-scheme:dark}
+/* tema aktif (theme.js): garis tepi tipis, tanpa bayangan keras, tombol utama mengikuti warna tema */
+html:root[data-skin]{--lf-pri2:color-mix(in srgb,var(--lf-pri) 80%,#fff);--lf-onp:var(--on);--shadow:transparent!important;--line:color-mix(in srgb,var(--ink) 13%,var(--surface))!important;--lf-shadow:color-mix(in srgb,var(--ink) 12%,transparent)}
+body{font-family:var(--font)}
+:focus-visible{outline-color:var(--lf-pri)}
+body::before,body::after,.blob{display:none!important}
+@keyframes lfin{from{opacity:0;transform:translateY(12px)}}
+/* tombol & elemen utama: gradasi warna tema */
+.btn-primary,.btn.pri,.chip.fire,.onb-opt:has(input:checked),.sel.on select,.skip,.play,.pill.new,#toTop,
+.logo,.lf-logo,.shield .big,.ctrl button.main,#app.rd #next,.box button.go,.rd-empty .ic,.rd-tools .wb-kind button[aria-pressed="true"],.seg .thumb{
+  background:var(--lf-grad);color:var(--lf-onp);--on:var(--lf-onp);border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb,var(--lf-pri) 32%,transparent)}
+.logo,.lf-logo{box-shadow:none;border:0;border-radius:12px}
+.logo svg path,.lf-logo svg path{stroke:none}
+.sug li:hover,.sug li[aria-selected="true"]{background:color-mix(in srgb,var(--lf-pri) 14%,var(--surface));color:var(--ink)}
+.sug li:hover .sc,.sug li[aria-selected="true"] .sc{color:var(--muted)}
+/* tombol kembali & ikon: kotak bulat putih, bayangan halus */
+.lf-back,.icon-btn{border:0;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 4px 14px var(--lf-shadow);font:600 1.2rem/1 var(--font)}
+.lf-back:active,.icon-btn:active{transform:scale(.96);box-shadow:0 2px 8px var(--lf-shadow)}
+.lf-brand,.brand{font-family:var(--font);font-weight:700}
+/* tombol */
+.btn{border:0;border-radius:12px;font-family:var(--font);font-weight:600;box-shadow:0 4px 14px var(--lf-shadow)}
+.btn:hover{transform:none}
+.btn:active{transform:scale(.97);box-shadow:0 2px 8px var(--lf-shadow)}
+/* kartu */
+.map,dialog,#onb,#goalDlg,#plDlg,.step,.card,.demo,.dcard,.list,.player{border:0;box-shadow:0 8px 28px var(--lf-shadow)}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 32px var(--lf-shadow)}
+.card:active{transform:scale(.99)}
+.media,.card.read .rtop,.card.audio .atop{border-bottom-color:transparent}
+.sel select,.search input,.box,.pbar,.tagchip,.pill,.tag,.status,.rd-src{border-width:1.5px}
+.search input,.box{box-shadow:none}
+.sel select,.search input,.box,.pbar{background:var(--surface)}
+dialog::backdrop,#onb::backdrop,#goalDlg::backdrop,#plDlg::backdrop{background:rgba(30,27,58,.5)}
+main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- Path ---- */
+.chip{border:0;border-radius:12px;font-family:var(--font);font-weight:600;color:var(--lf-pri);box-shadow:0 4px 14px var(--lf-shadow)}
+.chip:active{transform:scale(.97);box-shadow:0 2px 8px var(--lf-shadow)}
+.hero{position:relative;overflow:hidden;gap:8px;color:var(--lf-onp);border-radius:26px;background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--lf-onp) 22%,transparent),transparent 45%),var(--lf-grad);box-shadow:0 12px 30px color-mix(in srgb,var(--lf-pri) 30%,transparent)}
+.hero::after{content:"";position:absolute;right:-30px;bottom:-50px;width:150px;height:150px;border-radius:50%;border:22px solid color-mix(in srgb,var(--lf-onp) 14%,transparent);pointer-events:none}
+.hero h1,.hero .lead{position:relative;z-index:1}
+.hero .lead{color:color-mix(in srgb,var(--lf-onp) 88%,transparent)}
+.hero-row{position:relative;z-index:1}
+.hero .chip,.hero .chip.fire{background:var(--surface);color:var(--lf-pri);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.btn.pri{box-shadow:0 6px 16px color-mix(in srgb,var(--lf-pri) 35%,transparent)}
+.map{border-radius:24px;box-shadow:0 8px 28px var(--lf-shadow)}
+.unit{border-bottom:0}
+.dc .ol{stroke:rgba(30,27,58,.5)}
+.node{border:0;box-shadow:0 7px 0 rgba(30,27,58,.26)}
+.node:active{box-shadow:0 2px 0 rgba(30,27,58,.26)}
+.node.cur{--top:var(--lf-grad);color:var(--lf-onp);text-shadow:0 2px 0 rgba(0,0,0,.22);box-shadow:0 7px 0 rgba(30,27,58,.26),0 0 0 7px rgba(255,255,255,.3),0 0 26px 8px color-mix(in srgb,var(--lf-pri) 55%,transparent)}
+.node.gate.cur svg.bk{color:var(--lf-onp)}
+.node.lock::after,.node.done::after{border:2px solid #fff}
+.rip{border-color:var(--lf-pri)}
+.tip{border:0;box-shadow:0 4px 12px rgba(30,27,58,.2)}
+dialog{border-radius:24px}
+#toast{border:0;border-radius:14px;box-shadow:0 8px 24px var(--lf-shadow)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke daftar latihan">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>Learning Fun</a></header>
