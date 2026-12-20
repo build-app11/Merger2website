@@ -65,9 +65,9 @@ if(!window.gsap){
   #lfnav a.act svg{transform:scale(1.08);fill:none}
   #lfnav .lfc,#lfnav .lfd{display:none}
   #lfnav .lfi{left:12px;right:0;top:0;width:auto;height:64px;margin:-32px 0 0;border-radius:28px 0 0 28px;background:var(--bg,#F1EFFB);box-shadow:none;transform:translateY(var(--iy))}
-  #lfnav .lfi::before,#lfnav .lfi::after{content:"";position:absolute;right:0;width:28px;height:28px;background:transparent}
-  #lfnav .lfi::before{top:-28px;border-bottom-right-radius:28px;box-shadow:14px 14px 0 14px var(--bg,#F1EFFB)}
-  #lfnav .lfi::after{bottom:-28px;border-top-right-radius:28px;box-shadow:14px -14px 0 14px var(--bg,#F1EFFB)}
+  #lfnav .lfi::before,#lfnav .lfi::after{content:"";position:absolute;right:0;width:28px;height:28px}
+  #lfnav .lfi::before{top:-28px;background:radial-gradient(circle at 0 0,transparent 27.5px,var(--bg,#F1EFFB) 28px)}
+  #lfnav .lfi::after{bottom:-28px;background:radial-gradient(circle at 0 100%,transparent 27.5px,var(--bg,#F1EFFB) 28px)}
 }
 @media(min-width:900px){body:not(.srs){padding-left:calc(88px + 32px)}}
 @media(prefers-reduced-motion:reduce){#lfnav .lfi,#lfnav svg{transition:none}}
@@ -85,14 +85,16 @@ if(!window.gsap){
   document.head.appendChild(css);
 
   // ===== GSAP: isi halaman naik dari bawah satu per satu (stagger) =====
-  // Hanya untuk halaman menu (kecuali Beranda yang punya animasi sendiri). Matikan per halaman: <html data-lf-nogsap>
+  // Isi = anak langsung <main>, atau #app bila halaman tak punya <main> (mis. playphrase). Hanya untuk halaman menu (kecuali Beranda yang punya animasi sendiri). Matikan per halaman: <html data-lf-nogsap>
   (() => {
     const root = document.documentElement;
     if (!window.gsap || cur < 0 || TABS[cur].id === 'beranda' || root.hasAttribute('data-lf-nogsap')) return;
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     const run = () => {
       try {
-        const els = [...document.querySelectorAll('main>*')].filter(el => !el.hidden && el.getClientRects().length).slice(0, 14);
+        const host = document.querySelector('main') || document.getElementById('app');
+        if (!host) return;
+        const els = [...host.children].filter(el => !el.hidden && el.getClientRects().length).slice(0, 14);
         if (els.length) gsap.fromTo(els, { opacity: 0, y: 26 },
           { opacity: 1, y: 0, duration: .7, ease: 'power3.out', stagger: .08, delay: .04, clearProps: 'opacity,transform' });
       } catch (e) {}
