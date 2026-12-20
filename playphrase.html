@@ -367,6 +367,20 @@ body::before,body::after{content:"";position:fixed;z-index:-1;border:2.5px solid
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<style id="lf-nav-fit">
+/* ruang untuk menu navbar.js: halaman tidak boleh tertutup menu */
+#app{height:calc(var(--vh,1vh)*100);--H:calc(var(--vh,1vh)*100)}
+.bar{padding:10px var(--gut,16px) 8px}
+.chips{padding-bottom:10px}
+@media(max-width:899px){
+  body{padding-bottom:0!important}
+  #app{height:calc(var(--vh,1vh)*100 - var(--lfb,75px) - 28px);--H:calc(var(--vh,1vh)*100 - var(--lfb,75px) - 28px)}
+}
+@media(orientation:landscape) and (max-width:899px){
+  #lfnav{display:none!important}
+  #app{height:calc(var(--vh,1vh)*100);--H:calc(var(--vh,1vh)*100)}
+}
+</style>
 </head>
 <body>
 <div id="app">
