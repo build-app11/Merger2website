@@ -954,6 +954,11 @@ body::before,body::after{display:none}
 .go:disabled{background:var(--line);color:var(--muted);box-shadow:none}
 .bar i{background:var(--accent)}
 input[type=checkbox],input[type=radio],.ls input{accent-color:var(--accent)}
+/* SRS: tombol "Tampilkan jawaban" dan Again/Hard/Good/Easy selalu di BAWAH layar. Ditaruh sebagai baris terakhir di kolom #quiz (bukan fixed),
+   dan main dipastikan tanpa transform/animasi supaya #quiz tidak bergeser dari layar */
+body.srs main{transform:none!important;animation:none!important;filter:none!important;will-change:auto!important}
+body.srs #quiz .foot{position:static;order:99;flex:none;z-index:auto;width:100%;margin:0;padding:12px clamp(12px,4vw,24px) calc(12px + env(safe-area-inset-bottom,0px));border-top:2.5px solid var(--ink);border-bottom:0}
+body.srs .qzb{padding-bottom:24px}
 /* animasi masuk halaman kini ditangani navbar.js (GSAP). Jangan beri animasi transform+fill pada <main>: itu membuat elemen position:fixed (kartu SRS, tombol rating) ikut main, bukan layar */
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
