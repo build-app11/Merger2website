@@ -954,8 +954,7 @@ body::before,body::after{display:none}
 .go:disabled{background:var(--line);color:var(--muted);box-shadow:none}
 .bar i{background:var(--accent)}
 input[type=checkbox],input[type=radio],.ls input{accent-color:var(--accent)}
-main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
-@keyframes lfin{from{opacity:0;transform:translateY(12px)}}
+/* animasi masuk halaman kini ditangani navbar.js (GSAP). Jangan beri animasi transform+fill pada <main>: itu membuat elemen position:fixed (kartu SRS, tombol rating) ikut main, bukan layar */
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
