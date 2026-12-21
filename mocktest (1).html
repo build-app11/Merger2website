@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock Tests · Learning Fun</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2FF;--card:#fff;--fg:#14162B;--muted:#4F5575;--line:#D3D9F2;--accent:#FFD23F;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101226;--card:#1A1D38;--fg:#EEF0FF;--muted:#A9AFD3;--line:#343963;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:12px 16px 90px;background:var(--bg);color:var(--fg);font:16px/1.55 "Albert Sans",system-ui,sans-serif}
+h1,h2,b{font-family:Fredoka,"Albert Sans",sans-serif}
+h1{font-size:21px;text-align:center;margin:0;flex:1}h2{font-size:18px;margin:22px 0 10px}
+header{display:flex;align-items:center;min-height:48px}header button{width:44px}
+button,select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px}
+button{cursor:pointer}:focus-visible{outline:3px solid #1F5FB8}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;margin-bottom:12px}
+.row i{width:52px;height:52px;border-radius:10px;display:grid;place-items:center;font:600 18px Fredoka;font-style:normal;color:#14162B;flex:none}
+.row span{flex:1}.row b{display:block;font-size:17px}.row small{color:var(--muted)}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.on{background:var(--accent);color:#14162B;border-color:var(--accent)}
+.w{border:0;background:none;padding:2px 3px;border-radius:4px}.w.on{background:var(--accent)}
+textarea,input{width:100%}select{padding:2px 6px}audio{width:100%}
+.main{background:var(--accent);color:#14162B;border-color:var(--accent);font-weight:600;width:100%;margin-top:12px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+progress{width:100%;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Kembali">‹</button><h1 id="title"></h1><span style="width:44px"></span></header>
+<main id="app"></main>
+<script>
+// kode, bagian, nama latihan, mesin soal, jumlah di Full Mock (total 75)
+const TYPES=[['DICT','L','Dictation','dict',10],['LFIB','L','Isi bagian kosong','fill',10],['HIW','L','Sorot kata salah','words',8],['ORD','L','Susun kalimat','order',8],['PICK','L','Pilih kalimat','single',7],
+['SHAD','S','Shadowing / Repeat','speak',12],['RO','R','Susun paragraf','order',5],['DD','R','Isi kosong: dropdown','fill',10],['WR','R','Menulis rangkuman','write',5]
+].map(([id,sec,name,kind,n])=>({id,sec,name,kind,n}));
+const SEC={L:'Listening',S:'Speaking',R:'Reading & Writing'};
+const $=s=>document.querySelector(s),app=$('#app'),au=new Audio();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mix=a=>{a=[...a];for(let n=a.length-1;n>0;n--){const r=Math.random()*(n+1)|0;[a[n],a[r]]=[a[r],a[n]]}return a};
+const words=s=>s.trim().split(/\s+/),core=w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+const norm=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean);
+
+/* ---------- ambil kalimat dan paragraf dari pelajaran Anda ---------- */
+const SENT=[],PARA=[],seen=new Set();
+function addLesson(j,slug){
+ if(!j||seen.has(slug))return;seen.add(slug);
+ const title=j.title||slug,w=j.transcript||j.words;let list=[];
+ if(j.audio&&Array.isArray(w)){let a=0;w.forEach((x,n)=>{const nx=w[n+1];if(!nx||nx[3]!==x[3]||/[.!?。！？]["'”’)]*$/.test(x[0])){const g=w.slice(a,n+1).filter(y=>!y[4]);a=n+1;if(g.length)list.push({text:g.map(y=>y[0]).join(' '),s:g[0][1],e:g[g.length-1][2],audio:j.audio})}})}
+ else if(Array.isArray(j.lines))list=j.lines.map((l,n)=>({text:l.text||'',s:l.start,e:j.lines[n+1]?.start??l.start+6,yt:j.videoId}));
+ else{const ps=Array.isArray(j.paragraphs)?j.paragraphs.filter(p=>!p.heading).map(p=>p.text||''):String(j.text||'').split(/\n\s*\n/);
+  ps.forEach(p=>{const s=(p.match(/[^.!?]+[.!?]+["'”’)]*/g)||[]).map(t=>t.trim());if(words(p).length>15)PARA.push({text:p.trim(),sent:s,title})});return}
+ list.forEach((x,n)=>{x.text=x.text.trim();x.title=title;x.next=list[n+1]?.text;const c=words(x.text).length;if(c>=4&&c<=25)SENT.push(x)});
+ for(let n=0;n+4<=list.length;n+=4){const s=list.slice(n,n+4).map(x=>x.text);PARA.push({text:s.join(' '),sent:s,title})}
+}
+const key=w=>core(w).length>3;
+function blanks(text,max,drop){
+ const w=words(text),at=mix(w.map((_,n)=>n).filter(n=>key(w[n]))).slice(0,max).sort((a,b)=>a-b);if(!at.length)return;
+ const pool=[...new Set(SENT.flatMap(s=>words(s.text)).concat(w).map(core).filter(v=>v.length>3))];
+ const a=at.map(n=>core(w[n]));at.forEach(n=>w[n]=w[n].replace(core(w[n]),'___'));
+ return{t:w.join(' '),a,o:drop?a.map(v=>mix([v,...mix(pool.filter(p=>p!==v)).slice(0,3)])):null};
+}
+function order(list,q){if(list.length<3)return;const o=mix(list);return{q,o,a:list.map(v=>o.indexOf(v))}}
+function make(id){
+ const listen=(q,x,more)=>more&&{q,play:x,src:x.title,...more};
+ if(id==='RO'||id==='DD'||id==='WR')return mix(PARA).map(p=>{
+  const m=id==='RO'?order(p.sent.slice(0,5),'Susun sesuai urutan aslinya.'):id==='DD'?blanks(p.text,5,true):{t:p.text};
+  return m&&{q:id==='DD'?'Lengkapi teks.':id==='WR'?'Rangkum dengan kata-kata sendiri.':'',...m,src:p.title}}).filter(Boolean);
+ return mix(SENT).map(x=>{
+  if(id==='DICT')return listen('Ketik kalimat yang Anda dengar.',x,{say:x.text});
+  if(id==='SHAD')return listen('Dengarkan, lalu rekam dan tirukan.',x,{t:x.text});
+  if(id==='LFIB')return listen('Dengarkan lalu lengkapi.',x,blanks(x.text,2));
+  if(id==='ORD')return listen('Dengarkan lalu susun kata-katanya.',x,order(words(x.text).length<=14?words(x.text):[],''));
+  if(id==='PICK'){if(!x.next)return;const o=mix([x.next,...mix(SENT.filter(s=>s.text!==x.next&&s.text!==x.text)).slice(0,3).map(s=>s.text)]);return listen('Kalimat mana yang muncul setelah ini?',x,{o,a:[o.indexOf(x.next)]})}
+  const w=words(x.text),n=mix(w.map((_,n)=>n).filter(n=>key(w[n])))[0],r=mix(SENT).flatMap(s=>words(s.text)).map(core).find(v=>v.length>3&&v.toLowerCase()!==core(w[n]||'').toLowerCase());
+  if(n===undefined||!r)return;w[n]=w[n].replace(core(w[n]),r);
+  return listen('Ketuk kata yang berbeda dari audio.',x,{t:w.join(' '),a:[n]});
+ }).filter(Boolean);
+}
+function playClip(x){
+ if(x.audio){au.src=x.audio;au.onloadedmetadata=()=>{au.currentTime=Math.max(0,x.s-.05);au.play()};au.ontimeupdate=()=>{if(au.currentTime>=x.e)au.pause()};au.load()}
+ else if(x.yt)$('#yt').innerHTML=`<iframe width="100%" height="120" style="border:0" allow="autoplay" src="https://www.youtube.com/embed/${encodeURIComponent(x.yt)}?autoplay=1&start=${Math.floor(x.s)}&end=${Math.ceil(x.e)}"></iframe>`;
+ else{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.text);u.lang='en-GB';speechSynthesis.speak(u)}
+}
+const hist=()=>{try{return JSON.parse(localStorage.getItem('lf:mock'))||[]}catch{return[]}};
+let back=null,test,i,ans,start,rec;
+$('#back').onclick=()=>back?back():history.back();
+function screen(title,html,prev){rec?.state==='recording'&&rec.stop();speechSynthesis?.cancel();au.pause();$('#title').textContent=title;app.innerHTML=html;back=prev;scrollTo(0,0)}
+const row=(icon,c,t,s)=>`<button class="row"><i style="background:${c}">${icon}</i><span><b>${t}</b><small>${s}</small></span>›</button>`;
+const bind=fs=>app.querySelectorAll('.row').forEach((b,n)=>b.onclick=fs[n]);
+
+function home(){
+ screen('Mock Tests','<h2>My Tests</h2>'+row('🕘','#9BD8FF','My Tests','Riwayat dan skor latihan')+'<h2>Mock Tests</h2>'+row('75','#9DB4FF','Full Tests','Simulasi lengkap 75 soal')+row('S','#6FE0CF','Section Tests','Latihan per skill')+row('Q','#FFB0A0','Question Tests','Latihan per tipe soal'),null);
+ bind([mine,()=>begin('Full Mock',TYPES,t=>t.n),sections,questions]);
+}
+function sections(){
+ const ks=Object.keys(SEC),of=k=>TYPES.filter(t=>t.sec===k);
+ screen('Section Tests',ks.map(k=>row(k,'#6FE0CF',SEC[k],of(k).reduce((s,t)=>s+t.n,0)+' soal')).join(''),home);
+ bind(ks.map(k=>()=>begin(SEC[k],of(k),t=>t.n)));
+}
+function questions(){
+ screen('Question Tests',Object.keys(SEC).map(k=>`<h2>${SEC[k]}</h2>`+TYPES.filter(t=>t.sec===k).map(t=>row('Q','#FFB0A0',t.name,t.id+' · '+make(t.id).length+' soal tersedia')).join('')).join(''),home);
+ bind(TYPES.map(t=>()=>begin(t.name,[t],()=>10)));
+}
+function mine(){screen('My Tests',hist().map(h=>`<div class="box"><b>${h.name}</b><br>${h.score} · ${h.min} menit<br><small>${h.date}</small></div>`).join('')||'<p>Belum ada riwayat. Kerjakan satu tes dulu.</p>',home)}
+
+function begin(name,types,count){
+ test={name,list:types.flatMap(t=>{return make(t.id).slice(0,count(t)).map(q=>({...q,type:t}))})};
+ if(!test.list.length){$('#title').textContent='Belum ada soal';return}
+ i=0;ans=[];start=Date.now();show();
+}
+const quit=()=>{if(app.dataset.q!=='1'){app.dataset.q='1';$('#title').textContent='Tekan ‹ lagi untuk keluar';return}home()};
+
+function show(){
+ const x=test.list[i],k=x.type.kind;app.dataset.q='';
+ let h=`<div class="meta"><span>Soal ${i+1} dari ${test.list.length}</span><span id="time"></span></div><progress max="${test.list.length}" value="${i+1}"></progress><div class="box"><b>${x.type.name}</b><p>${x.q}</p><small>${esc(x.src)}</small>`;
+ if(x.play)h+='<p><button id="play">▶ Putar audio</button></p><div id="yt"></div>';
+ if(x.t&&k!=='fill'&&k!=='words')h+=`<p>${esc(x.t)}</p>`;
+ if(k==='speak')h+='<p><button id="mic">● Rekam</button></p><audio id="out" controls hidden></audio>';
+ if(k==='write')h+='<textarea id="in" rows="8"></textarea><small id="wc">0 kata</small>';
+ if(k==='dict')h+='<p><input id="in" autocomplete="off" autocapitalize="off"></p>';
+ if(k==='fill'){let n=0;h+='<p>'+esc(x.t).replace(/___/g,()=>x.o?`<select data-n="${n}"><option></option>${x.o[n++].map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-n="${n++}" style="width:9em" autocapitalize="off">`)+'</p>'}
+ if(k==='words')h+='<p>'+x.t.split(' ').map((w,n)=>`<button class="w" data-n="${n}">${esc(w)}</button>`).join(' ')+'</p>';
+ if(k==='single'||k==='multi')h+=x.o.map((o,n)=>`<button class="opt" data-n="${n}">${esc(o)}</button>`).join('');
+ if(k==='order')h+='<p><small>Ketuk sesuai urutan. Ketuk lagi untuk membatalkan.</small></p>'+x.o.map((o,n)=>`<button class="opt" data-n="${n}">${esc(o)}</button>`).join('');
+ screen(test.name,h+`</div><button class="main" id="next">${i+1<test.list.length?'Lanjut':'Selesai'}</button>`,quit);
+ let a=k==='fill'?[]:k==='dict'||k==='write'?'':[];
+ const opts=[...app.querySelectorAll('.opt,.w')];
+ opts.forEach(b=>b.onclick=()=>{const n=+b.dataset.n;
+  if(k==='single')a=[n];else a=a.includes(n)?a.filter(v=>v!==n):[...a,n];
+  opts.forEach(e=>{const m=+e.dataset.n,p=a.indexOf(m);e.classList.toggle('on',p>=0);if(k==='order')e.textContent=(p>=0?p+1+'. ':'')+x.o[m]})});
+ app.querySelectorAll('[data-n]:is(select,input)').forEach(s=>s.oninput=()=>a[s.dataset.n]=s.value);
+ const input=$('#in');if(input)input.oninput=()=>{a=input.value;if($('#wc'))$('#wc').textContent=(a.trim()?a.trim().split(/\s+/).length:0)+' kata'};
+ if(x.play)$('#play').onclick=()=>playClip(x.play);
+ if($('#mic'))$('#mic').onclick=async e=>{const b=e.target;
+  if(rec?.state==='recording'){rec.stop();return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[],out=$('#out');
+   rec=new MediaRecorder(s);rec.ondataavailable=d=>chunks.push(d.data);
+   rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());out.src=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));out.hidden=false;b.textContent='● Rekam ulang'};
+   rec.start();b.textContent='■ Berhenti'}catch{b.textContent='Mikrofon tidak diizinkan'}};
+ $('#next').onclick=()=>{ans[i]=a;++i<test.list.length?show():finish()};
+}
+// mengembalikan [benar, maksimal]; null = tidak dinilai otomatis
+function grade(x,a=[]){
+ const k=x.type.kind;
+ if(k==='speak'||k==='write')return null;
+ if(k==='dict'){const w=norm(a+''),key=norm(x.say);return[key.filter(t=>{const p=w.indexOf(t);return p>=0&&w.splice(p,1)}).length,key.length]}
+ if(k==='fill'||k==='order')return[x.a.filter((v,n)=>k==='order'?x.o[a[n]]===x.o[v]:norm(a[n]||'')+''===norm(v)+'').length,x.a.length];
+ const good=a.filter(v=>x.a.includes(v)).length;
+ return[Math.max(0,good-(a.length-good)),x.a.length];
+}
+function finish(){
+ let g=0,m=0,skip=0;test.list.forEach((x,n)=>{const r=grade(x,ans[n]||undefined);r?(g+=r[0],m+=r[1]):skip++});
+ const score=m?`Skor otomatis ${g}/${m}`:'Tidak ada soal bernilai otomatis',min=Math.max(1,Math.round((Date.now()-start)/60000));
+ try{localStorage.setItem('lf:mock',JSON.stringify([{name:test.name,score,min,date:new Date().toLocaleString('id-ID')},...hist()].slice(0,50)))}catch{}
+ screen('Hasil',`<div class="box"><b>${score}</b><p>Waktu ${min} menit. ${skip} soal speaking/writing tidak dinilai otomatis.</p></div><button class="main" id="ok">Kembali ke Mock Tests</button>`,home);
+ $('#ok').onclick=home;
+}
+setInterval(()=>{const e=$('#time');if(e){const s=(Date.now()-start)/1000|0;e.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')}},1000);
+/* ---------- muat pelajaran: data/index.json, atau pilih file JSON manual ---------- */
+(async()=>{
+ app.innerHTML='<p>Memuat pelajaran…</p>';
+ try{const j=await(await fetch('data/index.json',{cache:'no-cache'})).json(),L=Array.isArray(j)?j:j.lessons;
+  await Promise.all(L.map(l=>fetch('data/'+l.slug+'.json').then(r=>r.json()).then(d=>addLesson(d,l.slug)).catch(()=>{})))}catch{}
+ if(SENT.length||PARA.length)return home();
+ screen('Mock Tests','<p>Pelajaran tidak ditemukan di data/index.json. Pilih file JSON pelajaran dari perangkat.</p><input type="file" id="f" accept=".json" multiple>',null);
+ $('#f').onchange=async e=>{for(const f of e.target.files){try{addLesson(JSON.parse(await f.text()),f.name)}catch{}}if(SENT.length||PARA.length)home()};
+})();
+</script>
+</body>
+</html>
