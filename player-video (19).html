@@ -3685,12 +3685,14 @@ loadYouTube();
 <style>
 #list.cs .w i.csi{color:var(--sh-echo);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--sh-echo) 45%,transparent)}
 .csx{display:none;margin:6px 0 0;font-size:.85rem;color:var(--muted)}
-#list.cs .line:is(:focus,:hover,.active,.on,.cur) .csx{display:block}
+.csx.open{display:block}
 .vpop #bCsAcc[hidden],.vpop #bCsView[hidden],.vpop #bCs[hidden]{display:none}
 .csr{margin:6px 0 0}
 .csr .csm{font:600 .95rem/1.4 var(--font-ipa);color:var(--sh-echo);overflow-wrap:anywhere}
 .csd{display:none;margin:5px 0 0;padding:6px 10px;border-left:3px solid var(--sh-echo);font-size:.82rem;line-height:1.5;color:var(--muted)}
-#list.cs .line:is(:focus,:hover,.active,.on,.cur) .csd{display:block}
+.csr.open .csd{display:block}
+.csmore{display:none;margin:4px 0 0;padding:2px 12px;min-height:28px;border:1px solid currentColor;border-radius:999px;background:none;color:var(--muted);font:600 .75rem var(--font-ui,system-ui);cursor:pointer}
+#list.cs .line:is(:focus,:focus-within,:hover,.active,.on,.cur) .csmore,.csmore[aria-expanded="true"]{display:inline-block}
 .csd .csh{font-weight:600}
 .csd ul{margin:4px 0;padding-left:1.1em}
 .csd li small{display:block}
@@ -4018,6 +4020,18 @@ loadYouTube();
   }
   var CONF = { h: ['tinggi', 'cf-h'], m: ['sedang', 'cf-m'], a: ['cek audio', 'cf-a'] };
   var CONFTIP = 'Tinggi = konteks kuat. Sedang = tergantung kecepatan, tekanan, dan gaya bicara. Cek audio = tidak bisa dipastikan dari teks.';
+  /* tombol More/Less: keterangan disembunyikan sampai diminta */
+  function moreBtn(target) {
+    var b = document.createElement('button'), open = target.classList.contains('open');
+    b.type = 'button'; b.className = 'csmore'; b.textContent = open ? 'Less' : 'More'; b.setAttribute('aria-expanded', String(open));
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();   /* jangan ikut memutar baris */
+      var o = target.classList.toggle('open');
+      b.firstChild.data = o ? 'Less' : 'More'; b.setAttribute('aria-expanded', String(o));
+    });
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+    return b;
+  }
   function renderCsr(box, P, has, notes) {
     var real = [], i, main = document.createElement('div'), d = document.createElement('div'), h = document.createElement('div'),
         ul = document.createElement('ul'), f = document.createElement('div');
@@ -4033,7 +4047,7 @@ loadYouTube();
     });
     f.className = 'csf'; f.textContent = 'Verifikasi audio: belum. Ini salah satu kemungkinan realisasi kasual, bukan satu-satunya pengucapan yang benar.';
     d.appendChild(h); d.appendChild(ul); d.appendChild(f);
-    box.textContent = ''; box.appendChild(main); box.appendChild(d);
+    box.textContent = ''; box.appendChild(main); box.appendChild(moreBtn(box)); box.appendChild(d);
   }
 
   function apply() {
@@ -4101,7 +4115,8 @@ loadYouTube();
       var body = line.querySelector('.body'), p = line.querySelector('.csx'), box = line.querySelector('.csr');
       var t = VIEW === 'inl' ? notes.map(function (o) { return o.t; }).join(' · ') : '';
       if (!p && t && body) { p = document.createElement('p'); p.className = 'csx'; body.appendChild(p); }
-      if (p) { if (t) p.textContent = t; else p.remove(); }
+      var xb = line.querySelector('.csxb'); if (xb) xb.remove();
+      if (p) { if (t) { p.textContent = t; xb = moreBtn(p); xb.classList.add('csxb'); p.parentNode.insertBefore(xb, p); } else p.remove(); }
       if (VIEW === 'sep' && notes.length && body) {
         if (!box) { box = document.createElement('div'); box.className = 'csr'; body.appendChild(box); }
         renderCsr(box, P, has, notes);
