@@ -4129,6 +4129,12 @@ loadYouTube();
         P[i] = B[i] + (/‿$/.test(P[i]) ? '‿' : / \|$/.test(P[i]) ? ' |' : ''); Ns[i] = [];
       }
       if (act && ACC === 'au') australia(P, O, W, has, chg, Ns, lv);
+      if (act) {                                                  // 5) bunyi yang tersambung ditulis menyatu (kanan ke kiri, supaya rantai ikut menyatu)
+        for (i = n - 2; i >= 0; i--) {
+          if (/‿$/.test(P[i])) { P[i] = P[i].slice(0, -1) + P[i + 1]; P[i + 1] = ''; chg[i] = true; chg[i + 1] = true; }
+        }
+        for (i = 0; i < n; i++) P[i] = P[i].replace(/‿/g, '');
+      }
       var notes = [];
       for (i = 0; i < n; i++) {
         if (has[i]) {
