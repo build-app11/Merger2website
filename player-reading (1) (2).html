@@ -652,7 +652,7 @@ body.pos .s.cur{background:rgba(127,127,127,.15)}
     <button class="tool" id="bP" type="button" aria-label="Kalimat sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg><span>Mundur</span></button>
     <button class="tool" id="bN" type="button" aria-label="Kalimat berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6zM18 6v12"/></svg><span>Maju</span></button>
     <button class="tool" id="bNN" type="button" aria-label="Bagian berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg><span>Bagian</span></button>
-    <button class="cb main" id="bPlay" type="button" aria-label="Putar">▶</button>
+    <button class="cb main" id="bPlay" type="button" aria-label="Putar"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
   </div>
   <div class="r" id="nextRow" hidden><a class="pill" id="bNext" href="#">Bab berikutnya →</a></div>
   <div id="msg" role="status"></div>
@@ -1553,7 +1553,7 @@ async function afterSentence(i,my){
 }
 function stop(){tok++;clearEst();if(synth)synth.cancel();AU.pause();pkHush();playing=false;uiPlay();setOn(SENTS[cur],null)}
 function restart(){if(playing)speak(cur)}
-function uiPlay(){const b=$('bPlay');b.textContent=playing?'⏸':'▶';b.setAttribute('aria-label',playing?'Jeda':'Putar')}
+function uiPlay(){const b=$('bPlay');b.innerHTML=playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';b.setAttribute('aria-label',playing?'Jeda':'Putar')}
 $('bPlay').onclick=()=>{if(playing)stop();else speak(cur)};
 const go=i=>{i=Math.max(0,Math.min(SENTS.length-1,i));if(playing)speak(i);else setCur(i)};
 $('bP').onclick=()=>go(cur-1);$('bN').onclick=()=>go(cur+1);
@@ -4241,6 +4241,15 @@ html .play{width:62px;height:52px;border-radius:18px;box-shadow:0 6px 16px color
 html .dpb{box-shadow:0 3px 10px var(--lf-shadow);border-width:1.5px}
 html .s.cur{background:var(--hl)}
 html .w.on{outline-color:var(--accent)}
+
+/* menu practice */
+html #setp .spc{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:none;color:var(--ink);padding:12px 14px;font-weight:600}
+html #setp .spc small{color:var(--muted);font-size:.8rem}
+html #setp .spc[aria-pressed="true"]{border:2px solid var(--accent);background:var(--tint);color:var(--ink);box-shadow:none}
+html #setp .spc[aria-pressed="true"] small{color:var(--ink)}
+html #setp #spGo{width:100%;min-height:50px;flex:none;border:0;border-radius:14px;background:var(--lf-grad);color:var(--accent-ink);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent);font-weight:700}
+/* tombol putar / jeda */
+html #ctl #bPlay{display:grid;place-items:center;padding:0;border:0;width:62px;height:52px;border-radius:18px;background:var(--lf-grad);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
 </style>
 </body>
 </html>
