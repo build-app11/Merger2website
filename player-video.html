@@ -617,7 +617,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     var out = [];
     j.lines.forEach(function (l) {
       if (!l || typeof l.text !== 'string' || !isFinite(l.start) || l.start < 0) return;
-      var ts = stamp(l.start);
+      var ts = '[' + clock(l.start) + ']'; /* pecahan detik dipertahankan */
       out.push(ts + ' ' + l.text.replace(/[\r\n]+/g, ' '), ts + ' ' + String(l.ipa == null ? '' : l.ipa).replace(/[\r\n]+/g, ' '));
       if (l.furi) out.push(ts + ' §F ' + String(l.furi).replace(/[\r\n]+/g, ' '));
       if (l.romaji) out.push(ts + ' §R ' + String(l.romaji).replace(/[\r\n]+/g, ' '));
@@ -1059,10 +1059,25 @@ let drillIdx = null;
 let loopMax = 0, loopCap = 0, loopDone = 0;
 try { const lm = +localStorage.getItem('uk-loopmax'); if (lm >= 1 && lm <= 3) loopMax = lm; } catch (e) {}
 let rate = 1, loopIdx = null, activeIdx = -1, dragging = false;
-let userScrollUntil = 0, lastLoopSeek = 0, holdUntil = 0, shownPlaying = null, lastLinkSec = -1;
+let userScrollUntil = 0, lastLoopSeek = 0, holdUntil = 0, seekTarget = null, shownPlaying = null, lastLinkSec = -1;
 let pins = new Set();
 const PINKEY = 'uk-pins:' + VIDEO_ID;
 try { pins = new Set(JSON.parse(localStorage.getItem(PINKEY) || '[]')); } catch (e) {}
+/* sekali saja: pin lama memakai waktu yang dibulatkan ke detik, pindahkan ke waktu yang baru */
+try {
+  if (!localStorage.getItem(PINKEY + ':v2')) {
+    let prev = -1;
+    const moved = new Set();
+    DATA.forEach((d) => {
+      let o = Math.floor(d.t);
+      if (o <= prev) o = Math.round((prev + 0.6) * 100) / 100;
+      prev = o;
+      if (pins.has(o)) moved.add(d.t);
+    });
+    if (pins.size) { pins = moved; localStorage.setItem(PINKEY, JSON.stringify([...pins])); }
+    localStorage.setItem(PINKEY + ':v2', '1');
+  }
+} catch (e) {}
 try { if (localStorage.getItem('uk-ipa') === '0') { app.classList.add('noipa'); $('#bIpa').setAttribute('aria-pressed', 'false'); } } catch (e) {}
 
 /* ---------- render ---------- */
@@ -1365,7 +1380,8 @@ const time = () => (ytMode() ? yt.getCurrentTime() : clock.t);
 const isPlaying = () => (ytMode() ? yt.getPlayerState() === 1 : clock.playing);
 function seek(t) {
   t = Math.min(Math.max(0, t), dur());
-  holdUntil = performance.now() + 450;
+  seekTarget = t;
+  holdUntil = performance.now() + 3000; /* batas maksimal menunggu player sampai */
   if (ytMode()) yt.seekTo(t, true); else clock.t = t;
 }
 function play() {
@@ -1479,7 +1495,11 @@ function tick() {
     }
     clock.last = nowMs;
   }
-  const t = time();
+  let t = time();
+  if (seekTarget != null) {
+    if ((t >= seekTarget - 0.5 && t < seekTarget + 1) || (nowMs > holdUntil && (!ytMode() || yt.getPlayerState() !== 3 || nowMs > holdUntil + 12000))) { seekTarget = null; holdUntil = 0; }
+    else t = seekTarget; /* player masih melaporkan waktu lama */
+  }
   const plNow = isPlaying();
   if (plNow && !prevPl && dSt) closeTip();
   prevPl = plNow;
@@ -1546,6 +1566,10 @@ seekEl.addEventListener('change', () => {
   if (loopIdx != null && (v < DATA[loopIdx].s - 0.5 || v > DATA[loopIdx].le + 0.5)) setLoop(null);
   seek(v);
 });
+
+/* jaga-jaga kalau 'change' tidak terpanggil: jangan biarkan dragging nyangkut */
+['pointerup', 'pointercancel', 'touchend', 'blur'].forEach((ev) =>
+  seekEl.addEventListener(ev, () => setTimeout(() => { if (dragging) seekEl.dispatchEvent(new Event('change')); }, 0)));
 
 $('#bPlay').addEventListener('click', () => { if (sh.on) { shPress(); return; } if (isPlaying()) pause(); else play(); });
 $('#bLoop').addEventListener('click', (e) => { e.stopPropagation(); if (loopIdx != null) { setLoop(null); return; } closeVpop(); pop.hidden = true; $('#lpop').hidden = !$('#lpop').hidden; });
