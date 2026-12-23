@@ -3716,8 +3716,8 @@ loadYouTube();
   try { var sv = localStorage.getItem('uk-cs-view'); if (VIEWNAMA.hasOwnProperty(sv)) VIEW = sv; } catch (e) {}
   var PAUSE_RE = /[.,!?;:…—]["'”’)]*$/;
   var PAUSE = { test: function (w) { return !/^(Dr|Mr|Mrs|Ms|Prof)\.$/i.test(w) && PAUSE_RE.test(w); } };
-  function ipa(s) { return String(s || '').replace(/ʧ/g, 'tʃ').replace(/ʤ/g, 'dʒ').replace(/^\s*[\/\[]+/, '').split(/[,~\/\[]/)[0].replace(/[\/\[\]ˈˌ.ː‿͡\s()]/g, ''); }   // untuk mendeteksi aturan
-  function clean(s) { return String(s || '').replace(/ʧ/g, 'tʃ').replace(/ʤ/g, 'dʒ').replace(/^\s*[\/\[]+/, '').split(/[,~\/\[]/)[0].replace(/[\/\[\]]/g, '').trim(); }      // untuk ditulis ulang
+  function ipa(s) { return String(s || '').replace(/[\u032a\u032f\u0306\u035c]/g, '').replace(/([^\s(])\.(?=[^\s)])/g, '$1').replace(/ɹ/g, 'r').replace(/ʧ/g, 'tʃ').replace(/ʤ/g, 'dʒ').replace(/^\s*[\/\[]+/, '').split(/[,~\/\[]/)[0].replace(/[\/\[\]ˈˌ.ː‿͡\s()]/g, ''); }   // untuk mendeteksi aturan
+  function clean(s) { return String(s || '').replace(/[\u032a\u032f\u0306\u035c]/g, '').replace(/([^\s(])\.(?=[^\s)])/g, '$1').replace(/ɹ/g, 'r').replace(/ʧ/g, 'tʃ').replace(/ʤ/g, 'dʒ').replace(/^\s*[\/\[]+/, '').split(/[,~\/\[]/)[0].replace(/[\/\[\]]/g, '').trim(); }      // untuk ditulis ulang
   function repLast(s, ch, to) { return s.slice(-ch.length) === ch ? s.slice(0, -ch.length) + to : s; }
 
   /* kata gabungan: [bentuk tulisan, IPA hasil ringkasan] (aksen Amerika) */
@@ -4042,6 +4042,9 @@ loadYouTube();
 
   /* 1) samakan IPA dasar ke satu aksen (am / br) sebelum aturan lain */
   function normAccent(v, word) {
+    return normAsli(v.replace(/r/g, 'ɹ').replace(/ɚɹ(?![ˈˌ]?[aeiouæɑɒɔəɛɜɪʊʌ])/g, 'ɚ'), word).replace(/ɹ/g, 'r');
+  }
+  function normAsli(v, word) {
     var k = word.toLowerCase().replace(/[^a-z]/g, ''), sp = word.toLowerCase().replace(/[^a-z]+$/, '');
     if (ACC === 'am' || ACC === 'au') v = v.replace(/\(ɹ\)/g, 'ɹ');
     if (ACC === 'am') {
@@ -4227,7 +4230,7 @@ loadYouTube();
     if (word === 'I' && c === 'ə') c = 'aɪ';
     if (ACC === 'am' && /['’]s[^A-Za-z]*$/.test(word) && !/[szʃʒ]$/.test(c)) c += /[ptkfθ]$/.test(c) ? 's' : 'z';
     var v = normAccent(c, word).replace(/\(ə\.?\)/g, '').replace(/\(ɹ\)/g, '');
-    return v === clean(raw) ? raw : v;
+    return v === raw ? raw : v;
   }
 
   var KMS = {}, DIMINTA = {}, BERKAS = { am: 'dict/cmudict-us.json', br: 'dict/ipadict-uk.json' };
@@ -4264,7 +4267,7 @@ loadYouTube();
         O[i] = orig(ws[i]); has[i] = O[i] !== null; if (!has[i]) O[i] = '';
         if (en && BERKAS[ACC]) { cmuMuat(); var c = has[i] && cmuIpa(text(ws[i], 'b')); if (c) O[i] = c; }
         P[i] = clean(O[i]); W[i] = text(ws[i], 'b'); chg[i] = false; Np[i] = []; Ns[i] = [];
-        if (act && !P[i]) { P[i] = KAMUS[kunci(W[i])] || eja(W[i], W[i - 1]) || akhiranS(W[i], KAMUS); has[i] = !!P[i]; }
+        if (act && !P[i]) { P[i] = cmuIpa(W[i]) || KAMUS[kunci(W[i])] || eja(W[i], W[i - 1]) || akhiranS(W[i], KAMUS); has[i] = !!P[i]; }
         if (act && /['’]s[^A-Za-z]*$/.test(W[i]) && P[i] && !/[szʃʒ]$/.test(P[i])) { P[i] += /[ptkfθ]$/.test(P[i]) ? 's' : 'z'; chg[i] = true; }
         if (act && W[i] === 'I' && P[i] === 'ə') { P[i] = 'aɪ'; O[i] = O[i].replace('ə', 'aɪ'); chg[i] = true; }
       }
