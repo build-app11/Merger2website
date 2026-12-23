@@ -521,17 +521,10 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .layout-pick button { flex: none; padding: 6px 16px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 700; cursor: pointer; }
 .layout-pick [aria-pressed="true"] { background: var(--yellow); color: var(--on); box-shadow: 3px 3px 0 var(--shadow); }
 .grid > .empty { grid-column: 1 / -1; }
-:root:is([data-layout="tiket"],[data-layout="rak"],[data-layout="bento"],[data-layout="gelembung"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.desc, .tags, .wave, .photo) { display: none; }
-:root:is([data-layout="tiket"],[data-layout="rak"],[data-layout="bento"],[data-layout="gelembung"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.rtop, .atop) { overflow: hidden; padding: 8px; gap: 6px; }
-:root:is([data-layout="tiket"],[data-layout="rak"],[data-layout="bento"],[data-layout="gelembung"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.badge, .meta) { font-size: .7rem; box-shadow: none; }
-:root:is([data-layout="tiket"],[data-layout="rak"],[data-layout="bento"],[data-layout="gelembung"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card .disc { width: 50px; }
-
-/* Tiket: sobekan tiket bioskop */
-[data-layout="tiket"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); grid-auto-rows: auto; gap: 18px; }
-[data-layout="tiket"] .card { position: relative; flex-direction: row; width: 100%; min-height: 128px; border-radius: 14px; background: color-mix(in srgb, var(--c) 22%, var(--surface)); }
-[data-layout="tiket"] .card > :is(.media, .rtop, .atop) { flex: 0 0 116px; width: 116px; height: auto; align-self: stretch; border: 0; border-right: 3px dashed var(--line); }
-[data-layout="tiket"] .card::before { content: ""; position: absolute; z-index: 2; left: 104px; top: -14px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--line); box-shadow: 0 130px 0 -30px var(--bg); }
-[data-layout="tiket"] .card .info { flex: 1; min-width: 0; padding: 14px; justify-content: center; }
+:root:is([data-layout="rak"],[data-layout="bento"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.desc, .tags, .wave, .photo) { display: none; }
+:root:is([data-layout="rak"],[data-layout="bento"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.rtop, .atop) { overflow: hidden; padding: 8px; gap: 6px; }
+:root:is([data-layout="rak"],[data-layout="bento"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card :is(.badge, .meta) { font-size: .7rem; box-shadow: none; }
+:root:is([data-layout="rak"],[data-layout="bento"],[data-layout="kaca"],[data-layout="daftar"],[data-layout="podcast"],[data-layout="folder"],[data-layout="jurnal"],[data-layout="retro"]) .card .disc { width: 50px; }
 
 /* Rak: punggung buku berjajar di rak */
 [data-layout="rak"] .grid { display: flex; align-items: flex-end; overflow-x: auto; gap: 6px; padding: 24px 12px 0; border-bottom: 14px solid var(--line); }
@@ -552,23 +545,14 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 [data-layout="tumpuk"] .card { width: 100%; min-height: 360px; }
 html, body { overflow-x: clip; }
 
-/* Baris mendatar: dasar Daftar, Skor, Podcast, Jurnal */
-:root:is([data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="jurnal"]) .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 12px; max-width: 720px; margin-inline: auto; }
-:root:is([data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="jurnal"]) .grid .card { flex-direction: row; width: 100%; min-height: 100px; }
-:root:is([data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="jurnal"]) .card > :is(.media, .rtop, .atop) { flex: 0 0 104px; width: 104px; height: auto; align-self: stretch; justify-content: center; align-items: center; }
-:root:is([data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="jurnal"]) .card .info { flex: 1; min-width: 0; padding: 12px; gap: 4px; justify-content: center; }
-:root:is([data-layout="daftar"],[data-layout="skor"],[data-layout="podcast"],[data-layout="jurnal"]) .card .t { font-size: 1rem; }
+/* Baris mendatar: dasar Daftar, Podcast, Jurnal */
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 12px; max-width: 720px; margin-inline: auto; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .grid .card { flex-direction: row; width: 100%; min-height: 100px; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .card > :is(.media, .rtop, .atop) { flex: 0 0 104px; width: 104px; height: auto; align-self: stretch; justify-content: center; align-items: center; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .card .info { flex: 1; min-width: 0; padding: 12px; gap: 4px; justify-content: center; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .card .t { font-size: 1rem; }
 
 [data-layout="daftar"] .card { border-radius: 16px; box-shadow: 3px 3px 0 var(--shadow); }
-
-[data-layout="skor"] .grid { counter-reset: skor; }
-[data-layout="skor"] .grid > li:not(.empty) { counter-increment: skor; align-items: center; gap: 10px; }
-[data-layout="skor"] .grid > li:not(.empty)::before { content: counter(skor); flex: 0 0 44px; height: 44px; display: grid; place-items: center; border: 2.5px solid var(--line); border-radius: 50%; background: var(--surface); font: 700 1.1rem var(--font-display); }
-[data-layout="skor"] .grid > li:nth-child(1)::before { background: var(--yellow); color: var(--on); }
-[data-layout="skor"] .grid > li:nth-child(2)::before { background: var(--rule); }
-[data-layout="skor"] .grid > li:nth-child(3)::before { background: var(--coral); color: var(--on); }
-[data-layout="skor"] .card { min-width: 0; border-radius: 999px 18px 18px 999px; }
-[data-layout="skor"] .card > :is(.media, .rtop, .atop) { border-radius: 999px 0 0 999px; }
 
 [data-layout="podcast"] .card { align-items: center; padding: 10px; border-radius: 22px; box-shadow: none; }
 [data-layout="podcast"] .card > :is(.media, .rtop, .atop) { flex-basis: 80px; width: 80px; height: 80px; align-self: center; border-radius: 18px; overflow: hidden; }
@@ -591,15 +575,6 @@ html, body { overflow-x: clip; }
 [data-layout="bento"] .card .info { padding: 12px; }
 [data-layout="bento"] .card .t { font-size: 1rem; }
 @media (min-width: 800px) { [data-layout="bento"] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
-/* Gelembung: lingkaran mengapung */
-[data-layout="gelembung"] .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-[data-layout="gelembung"] .grid > li:not(.empty) { width: 160px; height: 160px; }
-[data-layout="gelembung"] .grid > li:nth-child(3n+2) { translate: 0 18px; scale: .9; }
-[data-layout="gelembung"] .card { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--c); color: var(--on); justify-content: center; align-items: center; text-align: center; }
-[data-layout="gelembung"] .card > :is(.media, .rtop, .atop), [data-layout="gelembung"] .card .info > :not(.t) { display: none; }
-[data-layout="gelembung"] .card .info { flex: none; padding: 18px; }
-[data-layout="gelembung"] .card .t { font-size: 1rem; color: var(--on); -webkit-line-clamp: 4; }
 
 /* Kaca: panel tembus pandang di atas warna */
 [data-layout="kaca"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(46%, 240px), 1fr)); gap: 16px; padding: 16px; border-radius: 28px; background: radial-gradient(circle at 15% 10%, var(--purple), transparent 45%), radial-gradient(circle at 90% 45%, var(--blue), transparent 45%), radial-gradient(circle at 30% 90%, var(--coral), transparent 45%); }
@@ -633,6 +608,18 @@ html, body { overflow-x: clip; }
 :root .grid .card.audio .disc::after, :root .grid .card.audio .wave { display: none; }
 :root .grid .card.read .rside, :root .grid .card.audio .arow { position: relative; z-index: 1; }
 :root .grid .card.read .rside { align-self: flex-end; }
+
+/* Bingkai mengikuti bentuk gambar, di semua ukuran layar */
+:root .grid .card > .media { height: auto; aspect-ratio: 16 / 9; background: var(--c); }
+:root .grid .card > .media img { width: 100%; height: 100%; object-fit: cover; }
+:root .grid .card.read > .rtop, :root .grid .card.audio > .atop { height: auto; aspect-ratio: 1; background: var(--c); }
+:root .grid .card > .media.art img, :root .grid .card.read .photo img, :root .grid .card.audio .disc img { object-fit: contain; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .grid .card > .media { flex: 0 0 clamp(104px, 30vw, 168px); width: clamp(104px, 30vw, 168px); align-self: center; }
+:root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .grid .card.read > .rtop, :root:is([data-layout="daftar"],[data-layout="podcast"],[data-layout="jurnal"]) .grid .card.audio > .atop { flex: 0 0 clamp(88px, 26vw, 128px); width: clamp(88px, 26vw, 128px); height: auto; align-self: center; }
+@media (max-width: 359px) {
+  :root:is([data-layout="bento"],[data-layout="kaca"],[data-layout="folder"],[data-layout="retro"]) .grid { grid-template-columns: minmax(0, 1fr); }
+  :root[data-layout="bento"] .grid > li { grid-column: auto; }
+}
 </style>
 </head>
 <body>
@@ -1970,7 +1957,7 @@ html, body { overflow-x: clip; }
 <script>
 (() => {
   const pick = document.getElementById('layoutPick'), root = document.documentElement;
-  const names = { klasik: 'Klasik', tiket: 'Tiket', rak: 'Rak buku', tumpuk: 'Tumpuk', bento: 'Bento', gelembung: 'Gelembung', kaca: 'Kaca', daftar: 'Daftar', skor: 'Skor', podcast: 'Podcast', folder: 'Folder', jurnal: 'Jurnal', retro: 'Retro' };
+  const names = { klasik: 'Klasik', rak: 'Rak buku', tumpuk: 'Tumpuk', bento: 'Bento', kaca: 'Kaca', daftar: 'Daftar', podcast: 'Podcast', folder: 'Folder', jurnal: 'Jurnal', retro: 'Retro' };
   const apply = k => {
     root.dataset.layout = k;
     for (const b of pick.children) b.setAttribute('aria-pressed', b.value === k);
