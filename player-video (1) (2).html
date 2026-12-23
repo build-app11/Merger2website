@@ -620,6 +620,10 @@ html:root[data-skin]{--accent-ink:var(--on);--accent-text:color-mix(in srgb,var(
   .list,.dict{border:0;box-shadow:0 8px 28px var(--lf-shadow)}
   .ytbox,.timerbox{border:0;box-shadow:0 8px 28px var(--lf-shadow)}
 }
+/* highlight baris aktif dipertegas: latar lebih pekat + bingkai warna tema */
+.line.active:not(.sh-listen):not(.sh-echo):not(.sh-rec):not(.sh-play){background:color-mix(in srgb,var(--accent) 24%,var(--surface));box-shadow:inset 0 0 0 2.5px var(--accent)}
+.line.active.looping:not(.sh-listen):not(.sh-echo):not(.sh-rec):not(.sh-play){box-shadow:inset 0 0 0 4px var(--accent)}
+.line.active .w:not(.bad):not(.good):not(.mid) i{color:var(--ink)}
 /* layar memuat */
 html #boot a.bk{border:0;border-radius:12px;box-shadow:0 4px 14px var(--lf-shadow)}
 </style>
