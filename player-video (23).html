@@ -994,7 +994,7 @@ function parseTranskrip(raw) {
       const b = ip.split(' ').map(US);
       if (a.length === b.length) d.w = a.map((x, k) => [x, b[k]]);
     }
-    if (/^\[\s*music\s*\]/i.test(en)) d.m = 1;
+    if (/^(\[[^\]]*\]\s*)+$/.test(en)) d.m = 1;
     out.push(d);
   }
   return out;
@@ -3842,10 +3842,10 @@ loadYouTube();
     var y = { t: 'tʃ', d: 'dʒ', s: 'ʃ', z: 'ʒ' }, last = a.slice(-1), first = b[0];
     var link = function (P, i) { P[i] += '‿'; };
     if (/^(he|him|his|her)\b/i.test(bw) && b[0] === 'h' && endC.test(a))
-      return { id: 'elis.h', tag: '‿(h)', note: 'h di “' + bw + '” luluh, lalu menyambung', edit: function (P, i) { P[i] += '‿'; P[i + 1] = ACC === 'au' && /^her\b/i.test(bw) && !/^here/i.test(bw) ? 'ə' : ACC === 'am' && /^her[^a-z]*$/i.test(bw) ? 'ɚ' : P[i + 1].replace(/^([ˈˌ]?)h/, '$1'); } };
+      return { id: 'elis.h', tag: '‿(h)', note: 'h di “' + bw + '” luluh, lalu menyambung', edit: function (P, i) { P[i] += '‿'; P[i + 1] = ACC !== 'am' && /^her[^a-z]*$/i.test(bw) ? 'ə' : ACC === 'am' && /^her[^a-z]*$/i.test(bw) ? 'ɚ' : P[i + 1].replace(/^([ˈˌ]?)h/, '$1'); } };
     var low = bw.toLowerCase().replace(/[^a-z]/g, '');
     if (low === 'them' && endC.test(a))
-      return { id: 'elis.them', tag: '‿əm', note: 'th di “them” luluh, lalu menyambung', edit: function (P, i) { P[i] += '‿'; P[i + 1] = 'əm'; } };
+      return { id: 'elis.them', tag: '‿əm', note: 'th di “them” luluh, lalu menyambung', edit: function (P, i) { if ((ACC === 'am' || ACC === 'au') && new RegExp(V + 't$').test(P[i])) P[i] = P[i].slice(0, -1) + 'ɾ'; P[i] += '‿'; P[i + 1] = 'əm'; } };
     if (aw.toLowerCase() === 'of' && startC.test(b))
       return { id: 'of.schwa', tag: 'ə', note: '“of” sering diringkas jadi /ə/ sebelum konsonan', edit: function (P, i) { P[i] = 'ə'; } };
     if (last === 'n' && first === 'ð')
@@ -3862,17 +3862,17 @@ loadYouTube();
       if (endC.test(a) || (ACC === 'am' && /[ɚɝ]$/.test(a))) return { id: 'link.cv', tag: '‿', note: 'konsonan akhir menyambung ke vokal', edit: link };
       if (/(?:i|eɪ|aɪ|ɔɪ)$/.test(a)) return { id: 'glide.y', tag: '‿ʲ', note: 'disisipi bunyi y tipis', edit: function (P, i) { P[i] += 'ʲ‿'; } };
       if (/(?:u|oʊ|əʊ|aʊ)$/.test(a)) return { id: 'glide.w', tag: '‿ʷ', note: 'disisipi bunyi w tipis', edit: function (P, i) { P[i] += 'ʷ‿'; } };
-      if (/re?$/i.test(aw) && !/[rɹɚɝ]$/.test(a)) return { id: 'link.r', tag: '‿r', acc: 'br au', note: 'r muncul lagi sebelum vokal (aksen ' + ACCNAMA[ACC] + ')', edit: function (P, i) { P[i] += 'ɹ‿'; } };
+      if (/re?$/i.test(aw) && !/[rɹɚɝ]$/.test(a)) return { id: 'link.r', tag: '‿r', acc: 'br au', note: 'r muncul lagi sebelum vokal (aksen ' + ACCNAMA[ACC] + ')', edit: function (P, i) { P[i] += /[rɹ]$/.test(P[i]) ? '‿' : 'ɹ‿'; } };
       return null;
     }
     if (!startC.test(b)) return null;
-    if (/[td]$/.test(a) && endC.test(a.slice(0, -1)) && first !== 'h' && !(ACC === 'am' && /(?:[rɹɚɝ][td]|[lmn]t)$/.test(a)) && !(ACC === 'au' && /[rɹ][td]$/.test(a)))
+    if (/[td]$/.test(a) && endC.test(a.slice(0, -1)) && first !== 'h' && !(ACC === 'am' && /(?:[rɹɚɝ][td]|[lmn]t)$/.test(a)) && !(ACC !== 'am' && /[rɹ][td]$/.test(a)))
       return { tag: last + '̸', id: 'elis.td', note: last + ' di ujung gugus konsonan sering hilang', edit: function (P, i) { P[i] = repLast(P[i], last, ''); } };
     if ((last === 's' || last === 'z') && /^(?:ʃ|tʃ|dʒ|ʒ)/.test(b) && new RegExp('(?:' + V + '|[rɹ])[sz]$').test(a)) {
       var sh = last === 's' ? 'ʃ' : 'ʒ';
       return { id: 'assim.sib', tag: last + '→' + sh, lv: 3, note: last + ' terdengar seperti ' + sh + ' sebelum bunyi sh/ch/j', edit: function (P, i) { P[i] = repLast(P[i], last, sh); } };
     }
-    if ((last === 'd' || (last === 't' && ACC !== 'am')) && /^[pbmkɡg]/.test(b) && new RegExp('(?:' + V + '|[rɹ])[td]$').test(a)) {
+    if ((last === 'd' || (last === 't' && ACC !== 'am')) && /^(that|good|would|could|should)$/i.test(aw) && /^[pbmkɡg]/.test(b) && new RegExp('(?:' + V + '|[rɹ])[td]$').test(a)) {
       var pl = /^[pbm]/.test(b) ? (last === 't' ? 'p' : 'b') : (last === 't' ? 'k' : 'ɡ');
       return { id: 'assim.stop', tag: last + '→' + pl, lv: 3, note: last + ' terdengar seperti ' + pl + ' sebelum ' + first, edit: function (P, i) { P[i] = repLast(P[i], last, pl); } };
     }
@@ -3885,14 +3885,14 @@ loadYouTube();
       return { id: 'glottal', tag: 'ʔ', note: 't ditahan di tenggorokan (glottal stop)', edit: function (P, i) { P[i] = repLast(P[i], 't', 'ʔ'); } };
     if (last === first && !/(?:tʃ|dʒ)$/.test(a) && !(ACC !== 'am' && /[rɹ]/.test(last)))
       return { id: 'same', tag: '‿‿', note: 'dua bunyi ' + last + ' dibaca sekali, sedikit ditahan',
-               edit: function (P, i) { if (P[i].slice(-1) === last) { P[i] = P[i].slice(0, -1) + '‿'; P[i + 1] = P[i + 1].replace(/^([ˈˌ]?(?:tʃ|dʒ|.))/, '$1ː'); } } };
+               edit: function (P, i) { if (last === 't' && /^[ˈˌ]?tʃ/.test(P[i + 1])) { P[i] = P[i].slice(0, -1); return; } if (P[i].slice(-1) === last) { P[i] = P[i].slice(0, -1) + '‿'; P[i + 1] = P[i + 1].replace(/^([ˈˌ]?(?:tʃ|dʒ|.))/, '$1ː'); } } };
     return null;
   }
 
   /* bentuk lemah: am = Amerika, o = Inggris/Netral, lv = tingkat, ctx = hanya jika kata berikutnya cocok (supaya tidak dilemahkan membabi buta) */
   function W(am, o, lv, ctx) { return { am: am, o: o || am, lv: lv || 1, ctx: ctx || null }; }
   var PART = /^(been|had|gone|done|seen|got|never|just|already|ever|always|also|become|made|taken|given|known|said|told|come|heard|found|met|tried|lost|better)$/;
-  var WEAK = { to: W('tə'), of: W('əv'), 'for': W('fɚ', 'fə'), and: W('ən'), can: W('kən'), at: W('ət'), from: W('frəm'), a: W('ə'), an: W('ən'),
+  var WEAK = { to: W('tə'), us: W('əs'), of: W('əv'), 'for': W('fɚ', 'fə'), and: W('ən'), can: W('kən'), at: W('ət'), from: W('frəm'), a: W('ə'), an: W('ən'),
                the: W('ðə'), or: W('ɚ', 'ə'), as: W('əz'), than: W('ðən'),
                but: W('bət'),
       some: W('səm', 'səm', 1, /^(?!of$)./),
@@ -3926,8 +3926,10 @@ loadYouTube();
       var st = STRONG[k][ACC === 'am' ? 0 : 1];
       out.push({ id: 'weak', conf: 'h', lv: 1, tag: st, varian: 'tidak ada', note: '“' + k + '” di ujung frasa dibaca kuat /' + st + '/', edit: function (P, i) { P[i] = st; } });
     }
-    if ((bw || k === 'a' || k === 'an' || k === 'the') && WEAK.hasOwnProperty(k) && !(ACC === 'am' && k === 'there' && nx === 'are') && !/^we['’]re\b/i.test(aw) && !PAUSE.test(aw) && (!WEAK[k].ctx || WEAK[k].ctx.test(nx) || (/^(have|has|had)$/.test(k) && perfek(lanjut)))) {
-      var wk = WEAK[k], w = k === 'the' && /^[aeiou]/i.test(bw || '') ? 'ði' : (ACC === 'am' ? wk.am : wk.o);
+    if ((bw || k === 'a' || k === 'an' || k === 'the') && WEAK.hasOwnProperty(k) && !/^\W*U\.?S\.?\W*$/.test(aw) && !(ACC === 'am' && k === 'there' && nx === 'are') && !/^we['’]re\b/i.test(aw) && !PAUSE.test(aw) && (!WEAK[k].ctx || WEAK[k].ctx.test(nx) || (/^(have|has|had)$/.test(k) && perfek(lanjut)))) {
+      var wk = WEAK[k], w = k === 'the' && /^[aeiou]/i.test(bw || '') && !/^(one|once|uni|use|usu|eu)/i.test(bw || '') ? 'ði' : (ACC === 'am' ? wk.am : wk.o);
+      if (ACC !== 'am' && (k === 'for' || k === 'or') && /^([aeiou]|them$)/i.test(nx)) w += 'ɹ';
+      if (ACC === 'neu' && /^(there|your|are|were)$/.test(k) && /^[aeiou]/i.test(nx) && !/[rɹɚ]$/.test(w)) w += 'ɹ';
       if (ACC !== 'au' && (k === 'to' || k === 'you') && /^[aeiou]/i.test(bw || '')) w = k === 'to' ? 'tu' : 'ju';
       if (ACC === 'au' && (k === 'to' || k === 'you') && /^[aeiou]/i.test(bw || '')) w = k === 'to' ? 'tʉ' : 'jʉ';
       var rule = { id: 'weak', conf: wk.conf || 'h', tag: w, lv: wk.lv, note: '“' + k + '” biasanya dibaca lemah /' + w + '/', edit: function (P, i) { P[i] = w; } };
@@ -4002,7 +4004,7 @@ loadYouTube();
       if (lv >= 3) {                                     // l di akhir suku → mirip ʊ, kecuali sebelum vokal
         var before = out;
         out = out.replace(/l(?![ˈˌ.]?(?:[aeiouæɑɒɔəɛɜɪʊʌɐjl]))/g, function (m, at, str) {
-          return at === 0 || str[at - 1] === 'ʊ' || (link && at === str.length - 1) ? m : 'ʊ';
+          return at === 0 || str[at - 1] === 'ʊ' || /ɔː$/.test(str.slice(0, at)) || (link && at === str.length - 1) ? m : 'ʊ';
         });
         if (out !== before) notes[i].push({ t: W[i] + ': l di akhir suku terdengar mirip /ʊ/', r: meta({ id: 'l.vocal' }) });
       }
@@ -4035,7 +4037,7 @@ loadYouTube();
     var palm = PALM.test(k);
     if (BATH.test(k)) v = v.replace(/æ/, 'ɐː');
     return v.replace(/ɑː|ɑ|eɪ|aɪ|ɔɪ|aʊ|oʊ|əʊ|uː|u|ʌ|ɛː|ɛ|ɒ|ɔː|ɔ/g, function (m) {
-      if (m.charAt(0) === 'ɑ') return palm || (flag[n++] && !rr) ? 'ɐː' : 'ɔ';
+      if (m.charAt(0) === 'ɑ') return palm || (!asal && m === 'ɑː') || (flag[n++] && !rr) ? 'ɐː' : 'ɔ';
       return AUV[m];
     });
   }
@@ -4104,11 +4106,20 @@ loadYouTube();
     return num(Math.floor(n / u[0])) + ' ' + u[1] + (n % u[0] ? ' ' + num(n % u[0]) : '');
   }
   function eja(word, prev) {
-    var t = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''), k = t.toLowerCase();
+    var t = word.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''), k = t.toLowerCase(), br = ACC === 'br' || ACC === 'au', m;
+    if ((m = word.match(/^\W*\$(\d[\d,]*)\W*$/))) { var d1 = +m[1].replace(/,/g, ''); return num(d1) + (d1 === 1 ? (br ? ' ˈdɒlə' : ' ˈdɑlɚ') : (br ? ' ˈdɒləz' : ' ˈdɑlɚz')); }
+    if ((m = word.match(/^\W*(\d[\d,]*)%/))) return num(+m[1].replace(/,/g, '')) + (br ? ' pəˈsɛnt' : ' pɚˈsɛnt');
+    if (/^(WWE|WWF|IMHO|IHO)$/.test(t)) { var EJ = { W: 'ˈdʌbəlju', E: 'ˈi', I: 'ˈaɪ', M: 'ˈɛm', H: 'ˈeɪtʃ', O: br ? 'ˈəʊ' : 'ˈoʊ' }; return t.split('').map(function (c) { return EJ[c]; }).join(' '); }
+    var LAIN = { pestle: ['ˈpɛsəl'], peppercorns: ['ˈpɛpɚˌkɔɹnz', 'ˈpɛpəˌkɔːnz'], profiterole: ['pɹəˈfɪtəˌɹoʊl', 'pɹəˈfɪtəˌɹəʊl'], parasol: ['ˈpɛɹəˌsɔl', 'ˈpæɹəˌsɒl'], vocab: ['ˈvoʊkæb', 'ˈvəʊkæb'], vlog: ['vlɑɡ', 'vlɒɡ'], goblets: ['ˈɡɑbləts', 'ˈɡɒbləts'], stripey: ['ˈstɹaɪpi'], peasy: ['ˈpizi'], oo: ['ˈu', 'ˈuː'], toasty: ['ˈtoʊsti', 'ˈtəʊsti'], zesty: ['ˈzɛsti'], cheeseboard: ['ˈtʃizˌbɔɹd', 'ˈtʃiːzˌbɔːd'], extractor: ['ɪkˈstɹæktɚ', 'ɪkˈstɹæktə'], hitten: ['ˈhɪʔn̩'], geeking: ['ˈɡikɪŋ', 'ˈɡiːkɪŋ'], relatable: ['ɹɪˈleɪtəbəl'], phrasal: ['ˈfɹeɪzəl'], contaminados: ['kɑntɑmɪˈnɑdoʊs'], contamin: ['kənˈtæmɪn'], cuz: ['kəz'] };
+    if (LAIN.hasOwnProperty(k)) return LAIN[k][br && LAIN[k][1] ? 1 : 0];
+    if ((m = word.match(/^\W*(\d+)°/))) return num(+m[1]) + (br ? ' dɪˈɡriːz' : ' dɪˈɡriz');
+    if ((m = t.match(/^([2-9])0['’]?s$/))) return TENS[+m[1]].replace(/i$/, 'iz');
+    if (/^(at|around|by|until)$/i.test(prev || '') && (m = t.match(/^(1[0-2]|[1-9])([0-5]\d)$/)) && +m[2] >= 10) return num(+m[1]) + ' ' + num(+m[2]);
+    if ((m = t.match(/^([1-9]\d?)-day$/i))) return num(+m[1]) + ' ˈdeɪ';
     var TAMBAHAN = { dr: 'ˈdɑktɚ', mr: 'ˈmɪstɚ', mrs: 'ˈmɪsɪz', pregnancies: 'ˈpɹɛɡnənsiz', refers: 'ɹɪˈfɝz', families: 'ˈfæmliz', alberto: 'ælˈbɛɹtoʊ', luca: 'ˈlukə', levels: 'ˈlɛvəlz', glistening: 'ˈɡlɪsənɪŋ', sideways: 'ˈsaɪdweɪz', gabriel: 'ˈɡeɪbɹiəl', bedroom: 'ˈbɛdɹuːm', bedrooms: 'ˈbɛdɹuːmz', bathroom: 'ˈbæθɹuːm', bathrooms: 'ˈbæθɹuːmz' };   // tambah di sini kalau ada kata tanpa IPA
     if (TAMBAHAN.hasOwnProperty(k)) return TAMBAHAN[k];
     if (/^([A-Z]\d|[BCDFGHJKLMNPQRSTVWXZ]{2,4})$/.test(t)) {
-      var HURUF = { B: 'bˈi', C: 'sˈi', D: 'dˈi', F: 'ˈɛf', G: 'dʒˈi', H: 'ˈeɪtʃ', J: 'dʒˈeɪ', K: 'kˈeɪ', L: 'ˈɛl', M: 'ˈɛm', N: 'ˈɛn', P: 'pˈi', Q: 'kjˈu', R: 'ˈɑɹ', S: 'ˈɛs', T: 'tˈi', V: 'vˈi', W: 'dˈʌbəlju', X: 'ˈɛks', Z: 'zˈi', A: 'ˈeɪ', E: 'ˈi', I: 'ˈaɪ', O: 'ˈoʊ', U: 'jˈu' };
+      var HURUF = { B: 'bˈi', C: 'sˈi', D: 'dˈi', F: 'ˈɛf', G: 'dʒˈi', H: 'ˈeɪtʃ', J: 'dʒˈeɪ', K: 'kˈeɪ', L: 'ˈɛl', M: 'ˈɛm', N: 'ˈɛn', P: 'pˈi', Q: 'kjˈu', R: br ? 'ˈɑː' : 'ˈɑɹ', S: 'ˈɛs', T: 'tˈi', V: 'vˈi', W: 'dˈʌbəlju', X: 'ˈɛks', Z: 'zˈi', A: 'ˈeɪ', E: 'ˈi', I: 'ˈaɪ', O: 'ˈoʊ', U: 'jˈu' };
       var hasil = t.split('').map(function (c) { return /\d/.test(c) ? ONES[+c] : HURUF[c]; });
       if (hasil.every(Boolean)) return hasil.join(' ');
     }
@@ -4216,6 +4227,13 @@ loadYouTube();
     var ws = line.querySelectorAll('.ws > .w'); return ws.length ? text(ws[akhir ? ws.length - 1 : 0], 'b') : '';
   }
 
+  function jedaWajar(a, b, c) {   // "what if", "are so powerful", "but when" bukan jeda
+    a = kunci(a); b = kunci(b); c = kunci(c || '');
+    if (b === 'if') return !/^(what|see|ask|know|wonder|but)$/.test(a);
+    if (b === 'so') return /^(i|im|ive|you|youre|we|were|he|she|it|its|they|theyre|there|theres|this|that|thats|if|now|the)$/.test(c.replace(/['’]/g, ''));
+    if (b === 'when') return !/^(but|and|so)$/.test(a);
+    return true;
+  }
   function akhiranS(word, kamus) {   // dog's -> IPA "dog" + z / s / ɪz
     var m = kunci(word).match(/^(.+)['’]s$/), d = m && kamus[m[1]];
     if (!d) return '';
@@ -4233,7 +4251,7 @@ loadYouTube();
     return v === raw ? raw : v;
   }
 
-  var KMS = {}, DIMINTA = {}, BERKAS = { am: 'dict/cmudict-us.json', br: 'dict/ipadict-uk.json' };
+  var KMS = {}, DIMINTA = {}, BERKAS = { am: 'dict/cmudict-us.json', br: 'dict/ipadict-uk.json', au: 'dict/ipadict-uk.json' };
   function cmuMuat() {
     var a = ACC; if (!BERKAS[a] || DIMINTA[a]) return; DIMINTA[a] = true;
     fetch(BERKAS[a]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -4242,8 +4260,15 @@ loadYouTube();
   function cmuIpa(word) {
     var k = String(word || '').replace(/’/g, "'").replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '');
     var D = KMS[ACC]; if (!D || (k.length > 1 && k === k.toUpperCase())) return null;          // singkatan dibiarkan
+    if (/\d/.test(word)) return null;                                   // "40s" jangan jadi huruf "s"
     k = k.toLowerCase();
-    return Object.prototype.hasOwnProperty.call(D, k) ? D[k] : null;
+    var ada = function (x) { return Object.prototype.hasOwnProperty.call(D, x) ? D[x] : null; };
+    if (ACC === 'am' && k === 'putting') return 'ˈpʊtɪŋ';
+    if (ACC === 'am' && k === 'beyond') return 'bɪˈjɑnd';
+    if (k === 'cuz') return 'kəz';
+    if (ada(k)) return ada(k);
+    var bagian = k.split('-').map(ada);
+    return bagian.length > 1 && bagian.every(Boolean) ? bagian.join('') : null;
   }
   function apply() {
     list = document.getElementById('list'); if (!list) return;
@@ -4257,7 +4282,7 @@ loadYouTube();
     list.classList.toggle('cs', act);
     var KAMUS = Object.create(null);   // IPA kata yang sama di bagian lain pelajaran ini
     list.querySelectorAll('.line:not(.music) .ws > .w').forEach(function (w) {
-      var k = kunci(text(w, 'b')), v = clean(orig(w)); if (k && v && !KAMUS[k]) KAMUS[k] = v;
+      var k = kunci(text(w, 'b')), v = clean(orig(w)); if (k && v && !/\d/.test(text(w, 'b')) && !KAMUS[k]) KAMUS[k] = v;
     });
     list.querySelectorAll('.line:not(.music)').forEach(function (line) {
       var ws = line.querySelectorAll('.ws > .w'), n = ws.length, O = [], P = [], W = [], has = [], chg = [], Np = [], Ns = [], rp = [], absorbed = [], first = [], i;
@@ -4266,8 +4291,8 @@ loadYouTube();
         R[i] = orig(ws[i]);
         O[i] = orig(ws[i]); has[i] = O[i] !== null; if (!has[i]) O[i] = '';
         if (en && BERKAS[ACC]) { cmuMuat(); var c = has[i] && cmuIpa(text(ws[i], 'b')); if (c) O[i] = c; }
-        P[i] = clean(O[i]); W[i] = text(ws[i], 'b'); chg[i] = false; Np[i] = []; Ns[i] = [];
-        if (act && !P[i]) { P[i] = cmuIpa(W[i]) || KAMUS[kunci(W[i])] || eja(W[i], W[i - 1]) || akhiranS(W[i], KAMUS); has[i] = !!P[i]; }
+        W[i] = text(ws[i], 'b'); if (/^\W*putting\W*$/i.test(W[i])) O[i] = O[i].replace('pʌt', 'pʊt'); if (/^\W*U\.?S\.?\W*$/.test(W[i])) O[i] = ACC === 'br' || ACC === 'au' ? 'juːˈɛs' : 'juˈɛs'; P[i] = clean(O[i]); chg[i] = false; Np[i] = []; Ns[i] = [];
+        if (act && !P[i]) { P[i] = cmuIpa(W[i]) || (/\d/.test(W[i]) ? '' : KAMUS[kunci(W[i])]) || eja(W[i], W[i - 1]) || akhiranS(W[i], KAMUS); has[i] = !!P[i]; }
         if (act && /['’]s[^A-Za-z]*$/.test(W[i]) && P[i] && !/[szʃʒ]$/.test(P[i])) { P[i] += /[ptkfθ]$/.test(P[i]) ? 's' : 'z'; chg[i] = true; }
         if (act && W[i] === 'I' && P[i] === 'ə') { P[i] = 'aɪ'; O[i] = O[i].replace('ə', 'aɪ'); chg[i] = true; }
       }
@@ -4296,17 +4321,21 @@ loadYouTube();
           if (r && /^(link|glide|flap)\./.test(r.id) && ACC === 'au' && lv >= 3 && BELUM_TERVERIFIKASI && APH.hasOwnProperty(W[i + 1].toLowerCase().replace(/[^a-z]/g, ''))) r = null;
           if (r && /^(elis\.td|assim\.stop|assim\.sib|same)$/.test(r.id) && i >= 2 && /^(because|but|so|when|if|although|while|which)$/i.test(W[i + 1])) r = null;   /* ada jeda napas: t/d tidak dibuang */
           if (r && r.id === 'red.casual' && /^used$/i.test(W[i]) && /^(is|are|was|were|be|been|being)$/i.test(W[i - 1] || '') && !NOTTO.test((W[i + 2] || '').toLowerCase().replace(/[^a-z]/g, '')) && !/ing\W*$/i.test(W[i + 2] || '')) r = null;
+          if (r && r.tag === 'hasta' && /^what$/i.test(W[0])) r = null;
           rp[i] = r;
           if (r && r.merge) { absorbed[i + 1] = true; first[i] = true; }
         }
         var sebelum = kata(line.previousElementSibling, true);      // kata kedua gabungan dari baris sebelumnya
         if (sebelum && n) {
           var x = pick(pair(sebelum, 'ə', W[0], O[0], W[1] || ''), lv);
+          var pw = line.previousElementSibling && line.previousElementSibling.querySelector('.ws > .w b');
+          if (x && x.tag === 'hasta' && pw && /^what$/i.test(pw.textContent)) x = null;
           if (x && x.merge) { absorbed[0] = true; P[0] = ''; chg[0] = true; Ns[0].push({ t: sebelum + ' ' + W[0] + ': diringkas, bunyinya ada di baris sebelumnya', r: x }); }
         }
         if (n && lanjutan && has[n - 1] && !absorbed[n - 1]) {      // kata pertama gabungan di ujung baris ini
           var sesudah = nl.querySelectorAll('.ws > .w')[1];
           var z = pick(pair(W[n - 1], O[n - 1], lanjutan, 'ə', sesudah ? text(sesudah, 'b') : ''), lv);
+          if (z && z.tag === 'hasta' && /^what$/i.test(W[0])) z = null;
           if (z && z.merge) { rp[n - 1] = z; first[n - 1] = true; }
         }
         for (i = 0; i < n; i++) {                                   // 2) aturan per kata: bentuk lemah, flap, vokal hilang
@@ -4316,6 +4345,8 @@ loadYouTube();
             if (s && tryEdit(P, i, s.edit)) { chg[i] = true; Ns[i].push({ t: W[i] + ': ' + s.note, r: s }); }
           });
         }
+        for (i = 1; i < n; i++) if (has[i] && /^at$/i.test(W[i]) && /^(are|is|am|was|were)$/i.test(W[i - 1]) && /^and$/i.test(W[i + 1] || lanjutan)) { P[i] = 'æt'; chg[i] = true; }
+        if (n && has[n - 1] && !absorbed[n - 1] && /^you$/i.test(W[n - 1]) && /^(for|to|with|of|at)$/i.test(W[n - 2] || '') && (!lanjutan || /^[A-Z]/.test(lanjutan))) { P[n - 1] = ACC === 'am' || ACC === 'neu' ? 'ju' : 'juː'; chg[n - 1] = true; Ns[n - 1] = []; }
         for (i = 0; i < n; i++) {                                   // 3) aturan antar dua kata: sambung, melebur, hilang
           var q = rp[i]; if (!q) continue;
           var m = tryEdit(P, i, q.edit);
@@ -4326,7 +4357,7 @@ loadYouTube();
         for (i = 0; i < n - 1; i++) {                               // 4) jeda napas
           if (!has[i] || !P[i] || absorbed[i]) continue;
           var stop = PAUSE.test(W[i]);
-          if (stop || (i >= 2 && !/^(even|as|and|or|not)$/i.test(W[i]) && /^(because|but|so|when|if|although|while|which)$/i.test(W[i + 1]))) {
+          if (stop || (i >= 2 && !/^(even|as|and|or|not)$/i.test(W[i]) && /^(because|but|so|when|if|although|while|which)$/i.test(W[i + 1]) && jedaWajar(W[i], W[i + 1], W[i + 2]))) {
             P[i] += ' |'; chg[i] = true; Ns[i].push({ t: 'jeda sebentar setelah “' + W[i] + '”', r: meta({ id: stop ? 'pause.punct' : 'pause.conj' }) });
           }
         }
@@ -4336,6 +4367,10 @@ loadYouTube();
         if (!has[i] || absorbed[i] || first[i] || WEAK.hasOwnProperty(w0) || !rusak(B[i], P[i])) continue;
         P[i] = B[i] + (/‿$/.test(P[i]) ? '‿' : / \|$/.test(P[i]) ? ' |' : ''); Ns[i] = [];
       }
+      if (act && ACC === 'br') for (i = 0; i < n - 1; i++) {   /* linking r */
+        if (has[i] && P[i] && P[i + 1] && /re?$/i.test(W[i]) && !/[rɹ]‿?$/.test(P[i]) && !/ \|$/.test(P[i]) && /^[ˈˌ]?[aeiouæɑɒɔəɛɜɪʊʌɐ]/.test(P[i + 1])) { P[i] = P[i].replace(/‿$/, '') + 'ɹ‿'; chg[i] = true; }
+      }
+      if (act && n === 2 && /^you$/i.test(W[0]) && /[.!?]$/.test(W[1])) P[0] = B[0];   /* kalimat sangat pendek: "you" tetap jelas */
       if (act && ACC === 'au') australia(P, O, W, has, chg, Ns, lv);
       if (act) for (i = 0; i < n; i++) {
         var opt = (P[i] || '').replace(/\(ə\.?\)/g, '').replace(/\(ɹ\)(?=[ˈˌ.]?[aeiouæɑɒɔəɛɜɪʊʌɐ])/g, 'ɹ').replace(/\(ɹ\)(?=[ˈˌ.]?[^ ‿|.ˈˌ])/g, '');
