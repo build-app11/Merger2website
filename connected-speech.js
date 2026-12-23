@@ -248,7 +248,7 @@
     var y = clean(ai).replace(/[.()]/g, ''), KV = '[aeiouæɑɒɔəɚɛɜɝɪʊʌɐ]';
     var banyak = new RegExp(KV + '.*[^aeɔoː]ɪ(?:ŋ|z|d|t|s|st|dʒ)$').test(y);              // suku akhir ɪ setelah suku lain
     var tekan = new RegExp('[ˈˌ](?:(?!' + KV + ').)*ɪ(?:ŋ|z|d|t|s|st|dʒ)$').test(y);      // suku akhir itu bertekanan (commit)
-    if (banyak && !tekan && /ing$/.test(k) && /ɪŋ$/.test(y))
+    if (banyak && !tekan && /ing$/.test(k) && !/^(darling|sterling|shilling|herring)$/.test(k) && /ɪŋ$/.test(y))
       out.push({ id: 'ing.n', tag: 'ən', acc: 'au', note: 'akhiran -ing sering jadi /ən/ (seperti -in\')', edit: function (P, i) { P[i] = P[i].replace(/ɪŋ$/, 'ən'); } });
     if (banyak && !tekan && /[ˈˌ]/.test(y) && !/ŋ$/.test(y))
       out.push({ id: 'vowel.schwa', tag: 'ə', acc: 'au', note: 'vokal tanpa tekanan jadi /ə/, bukan /ɪ/', edit: function (P, i) { P[i] = P[i].replace(/ɪ(?=(?:z|d|t|s|st|dʒ)$)/, 'ə'); } });
@@ -263,8 +263,8 @@
       out.push({ id: 'tr.dr', tag: 'tʃr/dʒr', acc: 'am au', note: 'tr/dr terdengar seperti chr/jr', edit: function (P, i) { P[i] = P[i].replace(TD, function (m, sp, c) { return sp ? m : (c === 't' ? 'tʃ' : 'dʒ'); }); } });
     if (BELUM_TERVERIFIKASI && (/st[ɹr]/.test(y) || k === 'australia' || k === 'australian'))
       out.push({ id: 'str', tag: 'ʃtr', acc: 'au', note: 'str mendekati “shtr”', edit: function (P, i) { P[i] = P[i].replace(/s([ˈˌ]?)t(?=[ɹr])/g, 'ʃ$1t'); } });
-    if (/[tdsz]j(?=[uʊ])/.test(x))
-      out.push({ id: 'yod.word', tag: 'tʃ/dʒ', acc: 'au', note: 't, d, s, z + y melebur (aksen Australia)', edit: function (P, i) { P[i] = P[i].replace(/tj(?=[uʊ])/g, 'tʃ').replace(/dj(?=[uʊ])/g, 'dʒ').replace(/sj(?=[uʊ])/g, 'ʃ').replace(/zj(?=[uʊ])/g, 'ʒ'); } });
+    if (/[tdsz][ˈˌ]?j(?=[uʊ])/.test(x) && !/^(mis|dis)/.test(k))
+      out.push({ id: 'yod.word', tag: 'tʃ/dʒ', acc: 'au', note: 't, d, s, z + y melebur (aksen Australia)', edit: function (P, i) { P[i] = P[i].replace(/([tdsz])([ˈˌ]?)j(?=[uʊ])/g, function (m, c, t) { return t + { t: 'tʃ', d: 'dʒ', s: 'ʃ', z: 'ʒ' }[c]; }); } });
     if (/nt(?:ə|ɚ|i(?!ː))/.test(x))
       out.push({ id: 'elis.nt', tag: 'nt→n', acc: 'am au', note: 't setelah n sering hilang', edit: function (P, i) { P[i] = P[i].replace(/nt(?=(?:ə|ɚ|i(?!ː)))/g, 'n'); } });
     if (DROP.hasOwnProperty(k))
@@ -654,10 +654,10 @@
           if (m & 2) chg[i + 1] = true;
           if (m) Np[i].push({ t: W[i] + ' ' + (W[i + 1] || lanjutan) + ': ' + q.note, r: q });
         }
-        if (ACC === 'au') for (i = 0; i < n; i++) {
+        for (i = 0; i < n; i++) {
           if (!/^and$/i.test(W[i].replace(/[^a-z]/gi, '')) || !/^n(?=‿|$| )/.test(P[i] || '')) continue;
           var dulu = i ? (P[i - 1] || '').replace(/‿$/, '') : '';
-          if (!dulu || PAUSE.test(W[i - 1]) || /[aeiouæɑɒɔəɛɜɪʊʌɐːʲʷ]$/.test(dulu)) {
+          if (!dulu || PAUSE.test(W[i - 1]) || /[aeiouæɑɒɔəɚɛɜɝɪʊʌɐːʲʷ]$/.test(dulu)) {
             P[i] = 'ə' + P[i];
             Ns[i] = [{ t: W[i] + ': “and” dibaca lemah /ən/', r: meta({ id: 'weak' }) }];
           }
