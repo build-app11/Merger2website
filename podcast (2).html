@@ -49,6 +49,35 @@ h2 { font-size: 1.05rem; }
 #lines .aktif { background: var(--accent); color: #fff; }
 #make { height: auto; padding: 12px 26px; background: var(--accent); color: #fff; }
 #make:disabled { opacity: .6; }
+/* ---------- semua ukuran layar ---------- */
+#art { width: min(100%, 320px, 42vh); }
+@media (max-width: 340px) { body { padding-left: 10px; padding-right: 10px; } .ctl button { min-width: 34px; } }
+@media (min-width: 700px) and (min-height: 700px) {
+  body { padding-top: 32px; font-size: 18px; }
+  main { max-width: 600px; }
+  #art { width: min(100%, 400px, 40vh); }
+  #now-line { font-size: 1.35rem; }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 699px) {
+  body { padding-bottom: 12px; }
+  main { max-width: 900px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 24px; align-content: start; }
+  main > * { grid-column: 2; min-width: 0; }
+  .top { grid-column: 1 / -1; margin-bottom: 8px; }
+  #art { grid-column: 1; grid-row: 2 / span 6; align-self: center; justify-self: center; width: min(100%, 70vh); }
+  #show { margin-top: 0; }
+  #tengah { min-height: 4.5em; margin-top: 0; }
+  #now-line { min-height: 3em; font-size: 1rem; }
+  .wave { height: 24px; margin: 4px 0; }
+  .ctl { margin-top: 6px; }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  #art { width: min(100%, 30vh); }
+  #show { margin-top: 6px; }
+  #tengah { min-height: 4.5em; margin-top: 2px; }
+  #now-line { min-height: 3.2em; font-size: 1rem; }
+  .wave { height: 24px; margin: 4px 0; }
+  .ctl { margin-top: 6px; }
+}
 </style>
 </head>
 <body>
@@ -155,6 +184,7 @@ h2 { font-size: 1.05rem; }
   const kunciAudio = id => new URL('audio-lokal/' + id, location.href).href;
   const urutan = () => { try { return JSON.parse(localStorage.getItem(URUT)) || []; } catch { return []; } };
   let urlLokal = '';
+  const kemajuan = id => 'lf:vosk2p:' + id;
   function pakai(blob) {
     const posisi = audio.currentTime, jalan = !audio.paused;
     if (urlLokal) URL.revokeObjectURL(urlLokal);
@@ -167,6 +197,7 @@ h2 { font-size: 1.05rem; }
     for (const lama of semua.slice(MAKS)) {
       await gudang.delete(kunciAudio(lama));
       localStorage.removeItem(simpanan(lama));
+      localStorage.removeItem(kemajuan(lama));
     }
     localStorage.setItem(URUT, JSON.stringify(semua.slice(0, MAKS)));
   }
@@ -217,6 +248,7 @@ h2 { font-size: 1.05rem; }
       if (batal()) return;
       const blob = new Blob([bytes]);
       pakai(blob);
+      await simpanAudio(idEp, blob).catch(() => {});
       note('Membaca audio…');
       const ctx = new OfflineAudioContext(1, 1, 16000);
       const pcm = (await ctx.decodeAudioData(bytes).catch(() => { throw new Error('Audio tidak bisa dibaca, atau terlalu besar untuk HP ini.'); })).getChannelData(0);
@@ -226,9 +258,12 @@ h2 { font-size: 1.05rem; }
       rec = new m.KaldiRecognizer(16000);
       rec.setWords(true);
       let balas = () => {};
-      const words = [];
+      let words = [];
+      try { words = JSON.parse(localStorage.getItem(kemajuan(idEp))) || []; } catch {}
+      const geser = words.length ? words[words.length - 1].end : 0;
+      if (words.length) draw(baris(words));
       const terima = msg => {
-        if (msg.result?.result && !batal()) { words.push(...msg.result.result); draw(baris(words)); }
+        if (msg.result?.result && !batal()) { words.push(...msg.result.result.map(w => ({ word: w.word, start: w.start + geser, end: w.end + geser }))); draw(baris(words)); try { localStorage.setItem(kemajuan(idEp), JSON.stringify(words)); } catch {} }
         balas();
       };
       rec.on('result', terima); rec.on('partialresult', terima);
@@ -238,7 +273,7 @@ h2 { font-size: 1.05rem; }
         kirim();
       });
       const N = 16000 * 2;
-      for (let p = 0; p < pcm.length && !batal(); p += N) {
+      for (let p = Math.floor(geser * 16000); p < pcm.length && !batal(); p += N) {
         await tunggu(() => rec.acceptWaveformFloat(pcm.slice(p, p + N), 16000));
         note('Membuat transkrip… ' + Math.min(100, Math.round((p + N) / pcm.length * 100)) + '%');
       }
@@ -246,7 +281,7 @@ h2 { font-size: 1.05rem; }
       await tunggu(() => rec.retrieveFinalResult());
       const hasil = baris(words);
       let tersimpan = false;
-      if (hasil.length) try { await simpanAudio(idEp, blob); localStorage.setItem(kunci, JSON.stringify(hasil)); tersimpan = true; } catch {}
+      if (hasil.length) try { localStorage.setItem(kunci, JSON.stringify(hasil)); localStorage.removeItem(kemajuan(idEp)); tersimpan = true; } catch {}
       if (hasil.length && !tersimpan) console.warn('Audio atau transkrip tidak tersimpan (memori penuh?).');
       note(hasil.length ? 'Selesai.' : 'Tidak ada ucapan yang dikenali.');
     } catch (err) {
@@ -259,7 +294,8 @@ h2 { font-size: 1.05rem; }
     const url = episode?.episodeUrl;
     const unduh = async u => { const r = await fetch(u); if (!r.ok) throw new Error(); return r.arrayBuffer(); };
     // langsung dulu; kalau diblokir, lewat perantara
-    transkrip(() => unduh(url).catch(e => PERANTARA ? unduh(PERANTARA + '?url=' + encodeURIComponent(url)) : Promise.reject(e)));
+    const id = episode?.trackId;
+    transkrip(async () => (await ambilLokal(id))?.arrayBuffer() || unduh(url).catch(e => PERANTARA ? unduh(PERANTARA + '?url=' + encodeURIComponent(url)) : Promise.reject(e)));
   };
 
   let feedDoc = null;
@@ -273,6 +309,12 @@ h2 { font-size: 1.05rem; }
       if (my !== token) return;
       if (blob) { pakai(blob); catat(e.trackId).catch(() => {}); return draw(s); }
     } catch {}
+    const lokal = await ambilLokal(e.trackId);
+    if (my !== token) return;
+    if (lokal) {
+      pakai(lokal);
+      if (localStorage.getItem(kemajuan(e.trackId)) && !sibuk) return $('make').onclick();
+    }
     $('trNote').textContent = 'Mencari transkrip…';
     try {
       if (!feedUrl) throw new Error('tanpa feed');
@@ -314,6 +356,7 @@ h2 { font-size: 1.05rem; }
     $('next').disabled = i === eps.length - 1;
     history.replaceState(null, '', '?id=' + id + '&ep=' + e.trackId);
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.trackName, artist: e.collectionName || '', artwork: $('art').src ? [{ src: $('art').src }] : [] });
+    try { audio.currentTime = Number(localStorage.getItem('lf:pos:' + e.trackId)) || 0; } catch {}
     cariTranskrip(e);
     if (autoplay) audio.play().catch(() => {});
   }
@@ -339,6 +382,7 @@ h2 { font-size: 1.05rem; }
   $('rate').onchange = () => { audio.playbackRate = audio.defaultPlaybackRate = Number($('rate').value); };
   $('seek').oninput = () => { if (audio.duration) audio.currentTime = $('seek').value / 1000 * audio.duration; };
   audio.ontimeupdate = () => { $('now').textContent = fmt(audio.currentTime); if (audio.duration) $('seek').value = audio.currentTime / audio.duration * 1000; };
+  audio.addEventListener('timeupdate', () => { if (audio.currentTime > 1 && eps[i]) try { localStorage.setItem('lf:pos:' + eps[i].trackId, Math.floor(audio.currentTime)); } catch {} });
   audio.onloadedmetadata = () => { $('dur').textContent = fmt(audio.duration); };
   audio.onemptied = () => { $('now').textContent = $('dur').textContent = '0:00'; $('seek').value = 0; };
   const state = on => { document.body.classList.toggle('main', on); };
@@ -346,7 +390,7 @@ h2 { font-size: 1.05rem; }
   audio.onpause = audio.onwaiting = () => state(false);
   for (const [ev, icon, label] of [['play', '⏸', 'Jeda'], ['pause', '▶', 'Putar']]) audio.addEventListener(ev, () => { $('play').textContent = icon; $('play').setAttribute('aria-label', label); });
   audio.addEventListener('emptied', () => { state(false); $('play').textContent = '▶'; });
-  audio.onended = () => { if (i < eps.length - 1) show(i + 1, true); };
+  audio.onended = () => { localStorage.removeItem('lf:pos:' + eps[i].trackId); if (i < eps.length - 1) show(i + 1, true); };
   audio.onerror = () => { state(false); $('show').textContent = 'Audio ini tidak bisa diputar.'; };
 })();
 </script>
