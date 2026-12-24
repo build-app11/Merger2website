@@ -13,7 +13,12 @@ main { max-width: 440px; margin: auto; text-align: center; }
 a { color: inherit; }
 .back { display: block; text-align: left; font-weight: 700; text-decoration: none; margin-bottom: 14px; }
 #art { width: min(100%, 320px); aspect-ratio: 1; object-fit: cover; border-radius: 24px; background: var(--card); box-shadow: 0 12px 32px #0003; }
-h1 { font-size: 1.2rem; margin-top: 18px; overflow-wrap: anywhere; }
+h1 { flex: 1; min-width: 0; font-size: 1.05rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#show { margin-top: 14px; }
+[hidden] { display: none !important; }
+#tengah { min-height: 6.5em; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 8px; }
+#trNote { font-size: .85rem; margin-top: 4px; }
+#now-line { min-height: 4.8em; display: flex; align-items: center; justify-content: center; color: var(--ink); font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
 p { color: var(--muted); }
 .wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 48px; margin: 14px 0 4px; }
 .wave i { width: 5px; height: 100%; border-radius: 5px; background: var(--accent); transform: scaleY(.2); }
@@ -32,26 +37,30 @@ select { flex: none; height: 40px; padding: 0 4px; text-align: center; }
 ul { list-style: none; padding: 0; margin-top: 22px; text-align: left; }
 li a { display: block; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; background: var(--card); text-decoration: none; }
 li a[aria-current] { outline: 2.5px solid var(--accent); }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .top .back { margin: 0; }
 #tr { margin-top: 22px; padding: 14px; border-radius: 18px; background: var(--card); text-align: left; }
 h2 { font-size: 1.05rem; }
 .file { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--accent); cursor: pointer; }
 .file input { position: absolute; opacity: 0; width: 1px; }
-#lines { max-height: 45vh; overflow-y: auto; margin-top: 8px; position: relative; }
+#lines { display: none; max-height: 45vh; overflow-y: auto; margin-top: 8px; position: relative; }
 #lines div { padding: 6px 8px; border-radius: 10px; overflow-wrap: anywhere; }
 #lines div[data-t] { cursor: pointer; }
 #lines .aktif { background: var(--accent); color: #fff; }
-#make { display: block; height: auto; padding: 10px 16px; margin-top: 8px; background: var(--accent); color: #fff; }
+#make { height: auto; padding: 12px 26px; background: var(--accent); color: #fff; }
 #make:disabled { opacity: .6; }
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><a class="back" href="./">← Kembali</a><select id="rate" aria-label="Kecepatan"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
+  <div class="top"><a class="back" href="./">←</a><h1 id="title">Memuat…</h1><select id="rate" aria-label="Kecepatan"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
   <img id="art" alt="">
-  <h1 id="title">Memuat…</h1>
   <p id="show" role="status"></p>
+  <div id="tengah">
+    <p id="now-line" aria-live="off" hidden></p>
+    <button type="button" id="make">Buat transkrip</button>
+    <p id="trNote" role="status">Mencari…</p>
+  </div>
   <div class="wave" id="wave" aria-hidden="true"></div>
   <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi audio">
   <div class="time"><span id="now">0:00</span><span id="dur">0:00</span></div>
@@ -62,16 +71,7 @@ h2 { font-size: 1.05rem; }
     <button id="plus" aria-label="Maju 10 detik">+10</button>
     <button id="next" aria-label="Episode berikutnya">⏭</button>
   </div>
-  <section id="tr" aria-label="Transkrip">
-    <h2>Transkrip</h2>
-    <p id="trNote" role="status">Mencari…</p>
-    <button type="button" id="make">Buat transkrip (Vosk, di HP)</button>
-    <p><small>Gratis, bahasa Inggris. Unduhan pertama sekitar 40 MB; episode panjang butuh waktu lama. Biarkan halaman tetap terbuka.</small></p>
-    <label class="file">Pilih file audio<input id="audioFile" type="file" accept="audio/*"></label> ·
-    <label class="file">Buka file transkrip<input id="file" type="file" accept=".vtt,.srt,.txt,.json"></label>
-    <div id="lines"></div>
-  </section>
-  <ul id="list"></ul>
+  <div id="lines" hidden></div>
   <audio id="audio" preload="metadata"></audio>
 </main>
 <script>
@@ -100,8 +100,31 @@ h2 { font-size: 1.05rem; }
     if (out.length) return out;
     return clean(text.replace(/<\/(p|div)>|<br\s*\/?>/gi, '$&\n')).split(/\n+/).filter(Boolean).map(x => ({ t: null, text: x }));
   }
+  // gabungkan potongan menjadi per kalimat (hanya jika teksnya bertanda baca)
+  function kalimat(list) {
+    const akhir = /[.!?…]["'”’)\]]*$/;
+    if (!list.some(c => akhir.test(c.text.trim()))) return list;
+    const out = [];
+    let g = null;
+    for (const c of list) {
+      for (const bagian of c.text.trim().split(/(?<=[.!?…]["'”’)\]]?)\s+/)) {
+        if (g) g.text += ' ' + bagian; else g = { t: c.t, text: bagian };
+        if (akhir.test(bagian) || g.text.length > 220) { out.push(g); g = null; }
+      }
+    }
+    if (g) out.push(g);
+    return out;
+  }
+  const tampil = () => {
+    const teks = cues[Math.max(0, aktif)]?.text || '';
+    const beres = ['Selesai.', 'Transkrip siap.'].includes($('trNote').textContent);
+    $('now-line').textContent = teks;
+    $('now-line').hidden = !teks;
+    $('make').hidden = sibuk || (!!teks && beres);
+    $('trNote').hidden = !!teks && beres && !sibuk;
+  };
   function draw(input) {
-    cues = (Array.isArray(input) ? input : parse(input)).filter(c => c.text);
+    cues = kalimat((Array.isArray(input) ? input : parse(input)).filter(c => c.text));
     aktif = -1;
     rows = cues.map(c => {
       const d = document.createElement('div');
@@ -110,7 +133,8 @@ h2 { font-size: 1.05rem; }
       return d;
     });
     $('lines').replaceChildren(...rows);
-    $('trNote').textContent = !rows.length ? 'Transkrip kosong.' : cues[0].t === null ? 'Transkrip tanpa penanda waktu.' : 'Ketuk kalimat untuk melompat ke bagian itu.';
+    $('trNote').textContent = !rows.length ? 'Transkrip kosong.' : cues[0].t === null ? 'Transkrip tanpa penanda waktu.' : 'Transkrip siap.';
+    tampil();
   }
   // langsung dulu; jika server menolak (CORS), lewat perantara publik
   async function get(url) {
@@ -156,13 +180,13 @@ h2 { font-size: 1.05rem; }
   }
   async function transkrip(ambil) {
     if (sibuk || !episode) return;
-    sibuk = true; $('make').disabled = true;
+    sibuk = true; $('make').disabled = true; $('make').hidden = true; $('trNote').hidden = false;
     const my = ++token, batal = () => my !== token, note = t => { if (!batal()) $('trNote').textContent = t; };
     const kunci = simpanan();
     let rec;
     try {
       note('Mengambil audio…');
-      const bytes = await ambil().catch(() => { throw new Error('Server podcast memblokir pengambilan audio. Unduh episodenya, lalu pakai "Pilih file audio".'); });
+      const bytes = await ambil().catch(() => { throw new Error('Audio tidak bisa diambil dari server podcast. Coba lagi nanti.'); });
       note('Membaca audio…');
       const ctx = new OfflineAudioContext(1, 1, 16000);
       const pcm = (await ctx.decodeAudioData(bytes).catch(() => { throw new Error('Audio tidak bisa dibaca, atau terlalu besar untuk HP ini.'); })).getChannelData(0);
@@ -192,11 +216,11 @@ h2 { font-size: 1.05rem; }
       await tunggu(() => rec.retrieveFinalResult());
       const hasil = baris(words);
       try { localStorage.setItem(kunci, JSON.stringify(hasil)); } catch {}
-      note(hasil.length ? 'Selesai. Ketuk kalimat untuk melompat.' : 'Tidak ada ucapan yang dikenali.');
+      note(hasil.length ? 'Selesai.' : 'Tidak ada ucapan yang dikenali.');
     } catch (err) {
       note(err.message || 'Transkrip gagal dibuat.');
     } finally {
-      rec?.remove(); sibuk = false; $('make').disabled = false;
+      rec?.remove(); sibuk = false; $('make').disabled = false; tampil();
     }
   }
   $('make').onclick = () => {
@@ -205,19 +229,12 @@ h2 { font-size: 1.05rem; }
     // langsung dulu; kalau diblokir, lewat perantara
     transkrip(() => unduh(url).catch(e => PERANTARA ? unduh(PERANTARA + '?url=' + encodeURIComponent(url)) : Promise.reject(e)));
   };
-  $('audioFile').onchange = () => {
-    const f = $('audioFile').files[0];
-    $('audioFile').value = '';
-    if (!f) return;
-    audio.src = URL.createObjectURL(f);
-    transkrip(() => f.arrayBuffer());
-  };
 
   let feedDoc = null;
   async function cariTranskrip(e) {
     const my = ++token;
     episode = e;
-    cues = []; rows = []; $('lines').replaceChildren();
+    cues = []; rows = []; aktif = -1; $('lines').replaceChildren(); tampil();
     try { const s = JSON.parse(localStorage.getItem(simpanan())); if (s?.length) return draw(s); } catch {}
     $('trNote').textContent = 'Mencari transkrip…';
     try {
@@ -238,13 +255,13 @@ h2 { font-size: 1.05rem; }
       if (my === token) $('trNote').textContent = 'Transkrip tidak bisa dimuat.';
     }
   }
-  $('file').onchange = async () => { const f = $('file').files[0]; if (f) { token++; draw(await f.text()); } };
   audio.addEventListener('timeupdate', () => {
     let k = -1;
     while (k + 1 < cues.length && cues[k + 1].t !== null && cues[k + 1].t <= audio.currentTime) k++;
     if (k === aktif) return;
     rows[aktif]?.classList.remove('aktif');
     aktif = k;
+    tampil();
     if (rows[k]) { rows[k].classList.add('aktif'); $('lines').scrollTo({ top: rows[k].offsetTop - 60, behavior: 'smooth' }); }
   });
 
@@ -258,7 +275,6 @@ h2 { font-size: 1.05rem; }
     $('show').textContent = e.collectionName || '';
     $('prev').disabled = i === 0;
     $('next').disabled = i === eps.length - 1;
-    [...$('list').querySelectorAll('a')].forEach((a, k) => k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     history.replaceState(null, '', '?id=' + id + '&ep=' + e.trackId);
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.trackName, artist: e.collectionName || '', artwork: $('art').src ? [{ src: $('art').src }] : [] });
     cariTranskrip(e);
@@ -270,13 +286,6 @@ h2 { font-size: 1.05rem; }
     feedUrl = (data.results || []).find(r => r.feedUrl)?.feedUrl || '';
     eps = (data.results || []).filter(e => e.wrapperType === 'podcastEpisode' && /^https?:/.test(e.episodeUrl || ''));
     if (!eps.length) return fail('Episode tidak ditemukan.');
-    eps.forEach((e, n) => {
-      const li = document.createElement('li'), a = document.createElement('a');
-      a.href = '?id=' + id + '&ep=' + e.trackId;
-      a.textContent = e.trackName;
-      a.onclick = ev => { ev.preventDefault(); show(n, true); scrollTo({ top: 0, behavior: 'smooth' }); };
-      li.append(a); $('list').append(li);
-    });
     show(Math.max(0, eps.findIndex(e => String(e.trackId) === q.get('ep'))), true);
   };
   if (!id) return fail('Pilih episode dari halaman utama.');
