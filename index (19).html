@@ -2149,7 +2149,10 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .pod-card .hint { margin: 6px 6px 0; font-size: .8rem; }
 .pod-card .hint:empty { display: none; }
 .pod-list:empty { display: none; }
-.pod-list > .pod-nav { grid-column: 1 / -1; height: auto; }
+.pod-back[hidden] { display: none; }
+.pod-card .pod-list { margin-top: 10px; }
+/* sampul podcast persegi utuh */
+:root .pod-card .pod-list .card.audio .atop { aspect-ratio: 1 / 1 !important; height: auto !important; }
 .pod-back { padding: 4px 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .pod-wave { display: none; align-items: center; justify-content: center; gap: 3px; height: 30px; margin-top: 6px; }
 .pod-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--ink); transform: scaleY(.25); animation: pod-wave .7s ease-in-out infinite alternate; }
@@ -2182,7 +2185,9 @@ li.putar .pod-wave { display: flex; }
       span('atop', atas, span('deck', span('disc', el('img', { src: gambar || '', alt: '', loading: 'lazy' })))),
       span('info', span('pills', span('prow', span('pill cat', label || 'Podcast'))), span('t', judul || ''), desc));
   };
-  const card = el('section', { className: 'pod-card', hidden: true }, form, note, list);
+  const card = el('section', { className: 'pod-card', hidden: true }, form, note);
+  const back = el('button', { type: 'button', className: 'pod-back', hidden: true, textContent: '← Kembali', onclick: () => form.requestSubmit() });
+  card.append(back, list);
   card.setAttribute('data-no-i18n', '');
   // jadi anggota daftar tag; dipasang lagi setiap daftar digambar ulang
   const item = el('li', {}, chip);
@@ -2213,6 +2218,7 @@ li.putar .pod-wave { display: flex; }
     const id = ++latest;
     list.querySelectorAll('audio').forEach(a => a.pause());
     list.replaceChildren();
+    back.hidden = true;
     note.textContent = 'Memuat…';
     try { const r = await api(url); if (id === latest) draw(r); }
     catch { if (id === latest) note.textContent = 'Gagal memuat. Cek koneksi lalu coba lagi.'; }
@@ -2221,13 +2227,11 @@ li.putar .pod-wave { display: flex; }
   const feed = (p, results) => {
     const eps = results.filter(e => e.wrapperType === 'podcastEpisode' && /^https?:/.test(e.episodeUrl || ''));
     note.textContent = eps.length ? p.collectionName + ' · ' + eps.length + ' episode' : 'Episode tidak tersedia untuk podcast ini.';
-    const back = el('button', { type: 'button', className: 'pod-back', textContent: '← Kembali', onclick: () => form.requestSubmit() });
-    list.append(el('li', { className: 'pod-nav' }, back));
+    back.hidden = false;
     eps.forEach((e, n) => list.append(el('li', {}, kartu(n, {
       href: 'podcast.html?id=' + Number(p.collectionId) + '&ep=' + Number(e.trackId),
       gambar: e.artworkUrl600 || e.artworkUrl160 || p.artworkUrl600 || p.artworkUrl100,
-      label: new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }),
-      info: e.trackTimeMillis ? Math.max(1, Math.round(e.trackTimeMillis / 60000)) + ' mnt' : '',
+      label: new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }) + (e.trackTimeMillis ? ' · ' + Math.max(1, Math.round(e.trackTimeMillis / 60000)) + ' mnt' : ''),
       judul: e.trackName, isi: (e.description || '').replace(/<[^>]*>/g, ' ')
     }))));
   };
@@ -2236,7 +2240,7 @@ li.putar .pod-wave { display: flex; }
   let tunda;
   input.addEventListener('input', () => {
     clearTimeout(tunda);
-    if (input.value.trim().length < 2) { latest++; list.replaceChildren(); note.textContent = ''; return; }
+    if (input.value.trim().length < 2) { latest++; back.hidden = true; list.replaceChildren(); note.textContent = ''; return; }
     tunda = setTimeout(() => form.requestSubmit(), 350);
   });
   form.onsubmit = ev => {
