@@ -122,6 +122,8 @@ h2 { font-size: 1.05rem; }
   // ---------- Transkrip buatan sendiri dengan Vosk (semua diproses di perangkat) ----------
   const LIB = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
   const NAMA = 'vosk-model-small-en-us-0.15.tar.gz';
+  // Isi dengan alamat Worker Anda, contoh: 'https://audio.namaanda.workers.dev'
+  const PERANTARA = 'https://round-frost-db0d.aldihendriyanto02.workers.dev/';
   let model = null, sibuk = false, episode = null;
   const simpanan = () => 'lf:vosk:' + episode.trackId;
   async function muatModel() {
@@ -199,7 +201,9 @@ h2 { font-size: 1.05rem; }
   }
   $('make').onclick = () => {
     const url = episode?.episodeUrl;
-    transkrip(async () => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.arrayBuffer(); });
+    const unduh = async u => { const r = await fetch(u); if (!r.ok) throw new Error(); return r.arrayBuffer(); };
+    // langsung dulu; kalau diblokir, lewat perantara
+    transkrip(() => unduh(url).catch(e => PERANTARA ? unduh(PERANTARA + '?url=' + encodeURIComponent(url)) : Promise.reject(e)));
   };
   $('audioFile').onchange = () => {
     const f = $('audioFile').files[0];
