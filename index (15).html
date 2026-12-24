@@ -677,14 +677,20 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 :root[data-layout="tumpuk"] .grid .card .tags { display: none; }
 :root[data-layout="tumpuk"] .grid .card .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; height: 3.2em; line-height: 1.6; }
 :root[data-layout="tumpuk"] .grid .card .rule { flex: none; }
-/* Retro, Folder, Kaca: satu baris tombol, sisanya lewat ⋯ */
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child { flex-wrap: nowrap !important; overflow: hidden !important; scrollbar-width: none; overscroll-behavior-x: contain; }
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child > *, :root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child .qa { flex: none !important; max-width: none !important; }
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child .qa { flex-wrap: nowrap !important; }
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child.geser { overflow-x: auto !important; }
+/* Retro, Folder, Kaca: 2 tombol, sisanya di menu ⋮ */
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child { position: relative; flex-wrap: nowrap !important; overflow: visible !important; align-items: center; gap: 3px !important; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child > .pill { flex: 0 1 auto !important; min-width: 0 !important; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child .qa { flex: none !important; flex-wrap: nowrap !important; gap: 3px !important; margin: 0; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa > * { width: 32px; height: 32px; min-width: 32px; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa > :nth-child(n+3) { display: none !important; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa.buka > :nth-child(n+3) { display: grid !important; place-items: center; position: absolute; z-index: 5; right: 0; top: calc(100% + 4px); box-shadow: 0 3px 10px #0004; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa.buka > :nth-child(4) { top: calc(100% + 40px); }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa.buka > :nth-child(5) { top: calc(100% + 76px); }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .qa.buka > :nth-child(6) { top: calc(100% + 112px); }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child { flex-wrap: wrap !important; justify-content: flex-end; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child > .pill { flex: 0 0 100% !important; margin: 0; width: fit-content; }
 .more { display: none; }
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child > .more { position: sticky; right: 0; margin-left: auto; width: 32px; height: 32px; place-items: center; border: 2px solid var(--line); border-radius: 50%; background: var(--yellow); color: var(--on); font-weight: 800; cursor: pointer; }
-:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow:first-child.penuh:not(.geser) > .more { display: grid; }
+:root:is([data-layout="retro"],[data-layout="folder"],[data-layout="kaca"]) .grid .card.card.card .prow > .more { display: grid; flex: none; place-items: center; width: 18px; height: 32px; border: 0; background: none; color: inherit; font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; }
 .layout-btn { display: grid; place-items: center; width: 46px; height: 46px; margin-top: 14px; border: 2.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .layout-btn[aria-expanded="true"] { background: var(--yellow); color: var(--on); }
 .layout-pick[hidden] { display: none !important; }
@@ -2046,44 +2052,43 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 </script>
 <script id="more-js">
 (() => {
+  const tutup = kecuali => document.querySelectorAll('.qa.buka').forEach(q => { if (q !== kecuali) q.classList.remove('buka'); });
   const cek = () => {
     const aktif = ['retro', 'folder', 'kaca'].includes(document.documentElement.dataset.layout);
     document.querySelectorAll('.grid .card .prow:first-child').forEach(row => {
+      const qa = row.querySelector('.qa');
       let more = row.querySelector(':scope > .more');
-      row.classList.remove('penuh', 'geser');
-      row.scrollLeft = 0;
-      if (!aktif) return;
-      if (row.scrollWidth <= row.clientWidth + 1) return;
+      if (!aktif || !qa || qa.children.length < 3) { if (more) more.remove(); if (qa) qa.classList.remove('buka'); return; }
       if (!more) {
         more = document.createElement('span');
         more.className = 'more';
         more.setAttribute('role', 'button');
         more.setAttribute('aria-label', 'Tombol lainnya');
         more.tabIndex = 0;
-        more.textContent = '⋯';
+        more.textContent = '⋮';
         row.append(more);
       }
-      row.classList.add('penuh');
     });
   };
   let t;
   const nanti = () => { cancelAnimationFrame(t); t = requestAnimationFrame(cek); };
-  const buka = e => {
+  const klik = e => {
     const more = e.target.closest && e.target.closest('.more');
-    if (!more || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+    if (e.type === 'keydown') {
+      if (e.key === 'Escape') return tutup();
+      if (!more || (e.key !== 'Enter' && e.key !== ' ')) return;
+    }
+    if (!more) { if (!e.target.closest('.qa.buka')) tutup(); return; }
     e.preventDefault(); e.stopPropagation();
-    const row = more.parentElement;
-    row.classList.add('geser');
-    row.scrollBy({ left: row.clientWidth, behavior: 'smooth' });
+    const qa = more.parentElement.querySelector('.qa');
+    tutup(qa);
+    qa.classList.toggle('buka');
   };
-  document.addEventListener('click', buka, true);
-  document.addEventListener('keydown', buka, true);
+  document.addEventListener('click', klik, true);
+  document.addEventListener('keydown', klik, true);
   const grid = document.querySelector('.grid');
-  if (grid) new MutationObserver(m => {
-    if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains('more')))) nanti();
-  }).observe(grid, { childList: true, subtree: true });
+  if (grid) new MutationObserver(nanti).observe(grid, { childList: true, subtree: true });
   new MutationObserver(nanti).observe(document.documentElement, { attributeFilter: ['data-layout'] });
-  addEventListener('resize', nanti);
   nanti();
 })();
 </script>
