@@ -2138,8 +2138,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 })();
 </script>
 <style id="pod-css">
-.pod-tag { flex: none; padding: 4px 14px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }
-.pod-tag[aria-expanded="true"], .pod-go { background: var(--yellow); color: var(--on); }
+.pod-go { background: var(--yellow); color: var(--on); }
 .pod-card { margin: 14px 0; padding: 16px; border: 2.5px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 4px 4px 0 var(--shadow); }
 .pod-card[hidden] { display: none; }
 .pod-card form { display: flex; gap: 8px; margin-top: 10px; }
@@ -2147,7 +2146,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .pod-go { padding: 10px 16px; border: 2px solid var(--line); border-radius: 12px; font-weight: 700; cursor: pointer; }
 .pod-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 60vh; overflow-y: auto; }
 .pod-list li { padding: 10px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
-.pod-item { display: flex; gap: 12px; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pod-item { text-decoration: none; display: flex; gap: 12px; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .pod-item img { flex: none; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
 .pod-list audio { width: 100%; margin-top: 6px; }
 .pod-list small { color: var(--muted); }
@@ -2162,7 +2161,7 @@ li.putar .pod-wave { display: flex; }
   const row = document.getElementById('tagrow'), tags = document.getElementById('tags');
   if (!row || !tags) return;
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-  const chip = el('button', { type: 'button', className: 'pod-tag', textContent: '🎙 Podcast' });
+  const chip = el('button', { type: 'button', className: 'tagchip', textContent: 'Podcast' });
   chip.setAttribute('aria-expanded', 'false');
   const input = el('input', { type: 'search', placeholder: 'Ketik nama podcast', required: true });
   input.setAttribute('aria-label', 'Nama podcast');
@@ -2172,7 +2171,11 @@ li.putar .pod-wave { display: flex; }
   const list = el('ul', { className: 'pod-list' });
   const card = el('section', { className: 'pod-card', hidden: true }, el('h3', { textContent: 'Cari podcast' }), form, note, list);
   card.setAttribute('data-no-i18n', '');
-  tags.before(chip);
+  // jadi anggota daftar tag; dipasang lagi setiap daftar digambar ulang
+  const item = el('li', {}, chip);
+  const pasang = () => { if (tags.firstChild !== item) tags.prepend(item); };
+  new MutationObserver(pasang).observe(tags, { childList: true });
+  pasang();
   row.after(card);
   row.hidden = false;
   new MutationObserver(() => { if (row.hidden) row.hidden = false; }).observe(row, { attributeFilter: ['hidden'] });
@@ -2202,27 +2205,17 @@ li.putar .pod-wave { display: flex; }
     catch { if (id === latest) note.textContent = 'Gagal memuat. Cek koneksi lalu coba lagi.'; }
   };
 
-  const wave = () => {
-    const w = el('div', { className: 'pod-wave' }, ...Array.from({ length: 24 }, (_, i) => {
-      const bar = el('i');
-      bar.style.animationDelay = -((i * 7) % 12) / 10 + 's';
-      return bar;
-    }));
-    w.setAttribute('aria-hidden', 'true');
-    return w;
-  };
-  // gelombang hanya bergerak saat audio benar-benar berbunyi
-  for (const [name, on] of [['playing', true], ['pause', false], ['waiting', false], ['ended', false], ['error', false]])
-    list.addEventListener(name, e => e.target.closest('li').classList.toggle('putar', on), true);
   const feed = (p, results) => {
     const eps = results.filter(e => e.wrapperType === 'podcastEpisode' && /^https?:/.test(e.episodeUrl || ''));
     note.textContent = eps.length ? p.collectionName + ': ' + eps.length + ' episode terbaru' : 'Episode tidak tersedia untuk podcast ini.';
     const back = el('button', { type: 'button', className: 'pod-go', textContent: '← Hasil pencarian', onclick: () => form.requestSubmit() });
     list.append(el('li', {}, back));
     for (const e of eps) {
-      const audio = el('audio', { controls: true, preload: 'none', src: e.episodeUrl });
-      list.append(el('li', {}, el('strong', { textContent: e.trackName }), el('br'),
-        el('small', { textContent: new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }) }), audio, wave()));
+      const link = el('a', { className: 'pod-item', href: 'podcast.html?id=' + Number(p.collectionId) + '&ep=' + Number(e.trackId) },
+        el('img', { src: e.artworkUrl160 || p.artworkUrl100 || '', alt: '', loading: 'lazy' }),
+        el('span', {}, el('strong', { textContent: e.trackName }), el('br'),
+          el('small', { textContent: '▶ ' + new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }) })));
+      list.append(el('li', {}, link));
     }
   };
 
