@@ -32,13 +32,6 @@
 .dw:hover { translate: 0 -5px; rotate: -2deg; }
 .dw.on { animation: lfa-pop .4s ${EASE}; }
 .step:hover .ico { animation: lfa-wiggle .7s ease-in-out; }
-.play, .card .go { transition: scale .25s ${EASE}; }
-.card:hover .play { scale: 1.18; }
-.card:hover .go { scale: 1.07; }
-.media img { transition: scale .5s ease; }
-.card:hover .media img { scale: 1.07; }
-.card.audio:hover .wave line { animation: lfa-eq .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-.card.audio:hover .wave line:nth-child(even) { animation-delay: -.35s; }
 .lfa-bit { position: fixed; z-index: 40; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--line); pointer-events: none; }
 @media (max-width: 900px) { .lfa-sym { opacity: .13; } }
 @keyframes lfa-float { from { transform: translateY(-14px) rotate(-10deg); } to { transform: translateY(16px) rotate(12deg); } }
@@ -49,58 +42,7 @@
 @keyframes lfa-pop { 40% { scale: 1.16; } }
 @keyframes lfa-eq { to { transform: scaleY(.35); } }
 
-/* ===== Kartu: wow ===== */
-.card { transition: transform .14s ease, box-shadow .14s ease, scale .35s ease, opacity .35s ease, filter .35s ease; }
-.card::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .25s ease;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.62), rgba(255,255,255,0) 52%); mix-blend-mode: soft-light; }
-.card:hover::before { opacity: 1; }
-@media (hover: hover) and (pointer: fine) {
-  .grid:has(a.card:hover) > li:not(:hover) a.card { scale: .965; opacity: .82; filter: saturate(.75); }
-}
-.card .media :is(img, .big), .card .photo, .card .disc, .card .play { translate: calc(var(--tx, 0) * -12px) calc(var(--ty, 0) * -12px); }
-.card .media img { transition: scale .5s ease, translate .2s ease-out; }
-.card .media .big, .card .photo, .card .disc { transition: translate .2s ease-out, transform .4s ease; }
-.card .play { transition: scale .25s ${EASE}, translate .2s ease-out; }
-.card:hover .media .big { animation: lfa-glyph .7s ${EASE}; }
-.card:hover .badge i { animation: lfa-spin360 .8s ${EASE}; }
-.card:hover .pill { animation: lfa-hop .5s ${EASE} both; }
-.card:hover .pill:nth-child(2) { animation-delay: .06s; } .card:hover .pill:nth-child(3) { animation-delay: .12s; } .card:hover .pill:nth-child(4) { animation-delay: .18s; }
-.card .go { transition: scale .25s ${EASE}, translate .25s ${EASE}, rotate .25s ${EASE}, box-shadow .2s ease; }
-.card:hover .go { translate: 5px 0; rotate: -2deg; box-shadow: 3px 3px 0 var(--shadow); }
-.card .go::after { content: "\\2192"; display: inline-block; width: 0; margin-left: 0; overflow: hidden; opacity: 0; vertical-align: bottom; transition: width .25s ease, margin-left .25s ease, opacity .25s ease; }
-.card:hover .go::after { width: 1.1em; margin-left: 6px; opacity: 1; }
-.pill.new { animation: lfa-wiggle 3.2s ease-in-out infinite, lfa-glow 2.4s ease-in-out infinite; }
-.card:hover .play::after { content: ""; position: absolute; inset: -2.5px; border: 2.5px solid var(--yellow); border-radius: 50%; animation: lfa-ping 1.1s ease-out infinite; }
-.card.read::after { transition: width .3s ${EASE}, height .3s ${EASE}; }
-.card.read:hover::after { width: 48px; height: 48px; }
-.card.read:hover .rtop { animation: lfa-lines 1.2s linear infinite; }
-.card.audio:hover .atop { animation: lfa-dots 1.2s linear infinite; }
-.card.audio:hover .disc { transform: none; animation: lfa-disc 2.6s linear infinite; }
-@keyframes lfa-glyph { 0% { scale: 1; rotate: 0deg; } 35% { scale: 1.3; rotate: -10deg; } 100% { scale: 1; rotate: 0deg; } }
-@keyframes lfa-spin360 { to { rotate: 360deg; } }
-@keyframes lfa-hop { 0% { translate: 0 0; } 40% { translate: 0 -6px; rotate: -4deg; } 100% { translate: 0 0; } }
-@keyframes lfa-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,200,40,0); } 50% { box-shadow: 0 0 0 5px rgba(255,200,40,.45); } }
-@keyframes lfa-ping { to { scale: 1.55; opacity: 0; } }
-@keyframes lfa-lines { to { background-position: 0 24px; } }
-@keyframes lfa-dots { to { background-position: 14px 14px; } }
-@keyframes lfa-disc { to { rotate: 360deg; } }
-
-/* ===== Tetap hidup setelah digulir ===== */
-.grid > li > a.card { animation: lfa-idle 4.5s ease-in-out infinite alternate; }
-.grid > li:nth-child(3n+2) > a.card { animation-delay: -1.5s; animation-duration: 5.2s; }
-.grid > li:nth-child(3n) > a.card { animation-delay: -3s; animation-duration: 4s; }
-.grid > li > a.card:hover, .grid > li > a.card:focus-visible { animation-play-state: paused; }
-@supports (animation-timeline: view()) {
-  .card .media .big { animation: lfa-scrollpop linear both; animation-timeline: view(); }
-  .card .disc { animation: lfa-scrollspin linear both; animation-timeline: view(); }
-  .card .photo { animation: lfa-scrollsway linear both; animation-timeline: view(); }
-  .card:hover .media .big { animation: lfa-glyph .7s ${EASE}; }
-  .card.audio:hover .disc { animation: lfa-disc 2.6s linear infinite; }
-}
-@keyframes lfa-idle { from { translate: 0 0; } to { translate: 0 -6px; } }
-@keyframes lfa-scrollpop { 0% { scale: .75; rotate: -10deg; } 50% { scale: 1.08; rotate: 0deg; } 100% { scale: .75; rotate: 10deg; } }
-@keyframes lfa-scrollspin { from { rotate: -120deg; } to { rotate: 120deg; } }
-@keyframes lfa-scrollsway { from { rotate: -8deg; } to { rotate: 8deg; } }
+.pill.new { animation: lfa-wiggle 3.2s ease-in-out 3; }
 `;
   document.head.appendChild(style);
 
@@ -149,33 +91,17 @@
 
   /* Muncul saat digulir: sekali saja per elemen, jadi tidak berkedip saat mencari atau memfilter */
   const seen = new Set();
-  let batchIndex = 0;
-  let batch = 0, batchTimer = 0;
   const reveal = new IntersectionObserver(entries => entries.forEach(en => {
-    if (!en.isIntersecting) { en.target.lfaIn = false; return; }   // keluar layar: nanti saat masuk lagi, animasi diulang
-    if (en.target.lfaIn) return;
-    en.target.lfaIn = true;
-    clearTimeout(batchTimer);
-    batchTimer = setTimeout(() => { batch = 0; }, 120);
-    const delay = Math.min(batch++, 6) * 90;
-    if (en.target.lfaAnim) { en.target.lfaAnim.effect.updateTiming({ delay }); en.target.lfaAnim.play(); }
-    const c = en.target.firstElementChild;
-    if (c && c.matches('a.card')) {
-      // bayangan "distempel" setelah kartu mendarat, lalu isi kartu muncul berurutan
-      c.animate([{ boxShadow: '0 0 0 0 var(--shadow)' }, { boxShadow: '6px 6px 0 0 var(--shadow)' }], { duration: 520, delay: delay + 380, easing: EASE, fill: 'backwards' });
-      $$('.photo, .disc, .media .big', c).forEach(n => n.animate([{ scale: .2, rotate: '-40deg', opacity: 0 }, { scale: 1, rotate: '0deg', opacity: 1 }], { duration: 650, delay: delay + 250, easing: EASE, fill: 'backwards' }));
-      $$('.badge, .meta, .pill, .t, .desc, .tag, .go, .play', c).forEach((n, i) => n.animate([{ scale: .5, opacity: 0, translate: '0 10px' }, { scale: 1, opacity: 1, translate: '0 0' }], { duration: 450, delay: delay + 420 + i * 45, easing: EASE, fill: 'backwards' }));
-    }
+    if (!en.isIntersecting) return;
+    reveal.unobserve(en.target);
+    if (en.target.lfaAnim) en.target.lfaAnim.play();
   }), { rootMargin: '0px 0px -6% 0px' });
   const watch = (el, key) => {
     if (seen.has(key)) return;
     seen.add(key);
     const isCard = !!(el.firstElementChild && el.firstElementChild.matches('a.card'));
-    const tilt = (batchIndex++ % 2 ? 1 : -1) * 6;
-    el.lfaAnim = el.animate(isCard
-      ? [{ opacity: 0, translate: '0 90px', rotate: `${tilt}deg`, scale: '.82' }, { opacity: 1, translate: '0 0', rotate: '0deg', scale: '1' }]
-      : [{ opacity: 0, translate: '0 46px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }],
-      { duration: isCard ? 800 : 620, easing: EASE, fill: 'backwards' });
+    el.lfaAnim = el.animate([{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 300, easing: 'ease-out', fill: 'backwards' });
     el.lfaAnim.pause();
     reveal.observe(el);
   };
@@ -185,29 +111,6 @@
     const scan = () => $$('a.card[data-path]', list).forEach(a => watch(a.parentElement, a.dataset.path));
     new MutationObserver(scan).observe(list, { childList: true });
     scan();
-  }
-
-  /* Kilau dan isi kartu bergeser halus mengikuti kursor (hanya mouse). Kartu sendiri tidak dimiringkan. */
-  if (fine && list) {
-    let current = null;
-    const reset = () => {
-      if (!current) return;
-      ['--gx', '--gy', '--tx', '--ty'].forEach(k => current.style.removeProperty(k));
-      current = null;
-    };
-    list.addEventListener('pointermove', e => {
-      const card = e.target.closest('a.card');
-      if (card !== current) reset();
-      if (!card) return;
-      current = card;
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      card.style.setProperty('--gx', `${(x + .5) * 100}%`);
-      card.style.setProperty('--gy', `${(y + .5) * 100}%`);
-      card.style.setProperty('--tx', x.toFixed(3));
-      card.style.setProperty('--ty', y.toFixed(3));
-    });
-    list.addEventListener('pointerleave', reset);
   }
 
   /* Percikan warna saat menekan kata, tombol utama, chip, atau suka/simpan */
@@ -392,7 +295,7 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, tran
   }
 })();
 
-/* ===== Lapisan pustaka: GSAP + ScrollTrigger, Lenis, tsParticles, confetti.
+/* ===== Lapisan pustaka: GSAP + ScrollTrigger, tsParticles, confetti.
    Pustaka dimuat dari CDN oleh file ini sendiri, jadi index.html tidak perlu diubah.
    Dilewati jika "kurangi gerakan" aktif; jika CDN gagal, halaman tetap jalan dengan animasi di atas. ===== */
 (() => {
@@ -403,7 +306,6 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, tran
   const CDN = {
     gsap: 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js',
     st: 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js',
-    lenis: 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js',
     particles: 'https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.5.0/tsparticles.slim.bundle.min.js',
     confetti: 'https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.5.0/tsparticles.confetti.bundle.min.js'
   };
@@ -416,14 +318,12 @@ body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, tran
 
   const css = document.createElement('style');
   css.textContent = `
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
 #lfpParticles { position: absolute; inset: 0; z-index: -1; pointer-events: none; }`;
   document.head.appendChild(css);
 
   ready(async () => {
     const okG = await load(CDN.gsap) && await load(CDN.st);
-    const [okL, okP, okC] = await Promise.all([load(CDN.lenis), load(CDN.particles), load(CDN.confetti)]);
+    const [okP, okC] = await Promise.all([load(CDN.particles), load(CDN.confetti)]);
 
     /* GSAP + ScrollTrigger */
     if (okG && window.gsap && window.ScrollTrigger) {
@@ -438,18 +338,6 @@ html.lenis, html.lenis body { height: auto; }
       $$('.hero .blob').forEach((b, i) => gsap.to(b, { yPercent: -40 - i * 30, ease: 'none',
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
 
-      // Scroll halus (Lenis), sinkron dengan ScrollTrigger
-      if (okL && window.Lenis) {
-        const lenis = new Lenis({ lerp: 0.1, anchors: true,
-          prevent: n => !!(n.closest && n.closest('dialog,[role=dialog],#lfSrs,.tagrow,select')) });
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add(t => lenis.raf(t * 1000));
-        gsap.ticker.lagSmoothing(0);
-        // tombol "kembali ke atas" memakai scrollTo smooth bawaan; arahkan ke Lenis supaya tidak bentrok
-        const nativeScrollTo = window.scrollTo.bind(window);
-        window.scrollTo = (a, b) => (a && typeof a === 'object' && a.behavior === 'smooth')
-          ? lenis.scrollTo(a.top || 0) : nativeScrollTo(a, b);
-      }
     }
 
     /* Partikel warna-warni di belakang hero (tsParticles) */
