@@ -1365,16 +1365,20 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       e.n++;
       tagInfo.set(k, e);
     }));
-    if (state.tag && !tagInfo.has(state.tag)) state.tag = '';
+    /* tag Music selalu tampil: pintu pencarian YouTube */
+    const musicKey = tagInfo.has('musik') && !tagInfo.has('music') ? 'musik' : 'music';
+    const music = tagInfo.get(musicKey) || { label: 'Music', n: 0 };
+    tagInfo.delete(musicKey);
+    if (state.tag && state.tag !== musicKey && !tagInfo.has(state.tag)) state.tag = '';
     const tagList = [...tagInfo.entries()].sort((a, b) => b[1].n - a[1].n || a[1].label.localeCompare(b[1].label, 'id'));
     // Jenis (Audio / Video / Read) tampil sebagai tag pertama; hanya jenis yang ada di pilihan sekarang
     const typeN = { audio: 0, video: 0, read: 0 };
     chPool.forEach(r => { const t = typeOf(r); if (t) typeN[t]++; });
-    if (state.type && state.type !== 'video' && !typeN[state.type]) state.type = '';
-    const typeChips = ['audio', 'video', 'read'].filter(t => typeN[t] || t === 'video')   /* Video selalu tampil: pintu pencarian YouTube */.map(t =>
+    if (state.type && !typeN[state.type]) state.type = '';
+    const typeChips = ['audio', 'video', 'read'].filter(t => typeN[t]).map(t =>
       `<li><button class="tagchip" type="button" data-type="${t}" aria-pressed="${state.type === t}">${t[0].toUpperCase() + t.slice(1)}<span class="n">${typeN[t]}</span></button></li>`).join('');
     elTagRow.hidden = !tagList.length && !typeChips;
-    elTags.innerHTML = typeChips + tagList.map(([k, e]) =>
+    elTags.innerHTML = `<li><button class="tagchip" type="button" data-tag="${musicKey}" aria-pressed="${state.tag === musicKey}">${esc(music.label)}<span class="n">${music.n}</span></button></li>` + typeChips + tagList.map(([k, e]) =>
       `<li><button class="tagchip" type="button" data-tag="${esc(k)}" aria-pressed="${state.tag === k}">${esc(e.label)}<span class="n">${e.n}</span></button></li>`).join('');
 
     const q = state.q.trim().toLowerCase();
@@ -1395,6 +1399,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     }
     elStatus.textContent = shown.length === all.length ? `${all.length} halaman` : `${shown.length} dari ${all.length} halaman`;
 
+    if (!shown.length && state.tag === musicKey && !q) { elList.innerHTML = ''; elStatus.textContent = ''; return; }
     if (!shown.length) {
       elList.innerHTML = `<li class="empty"><p>Tidak ada latihan yang cocok${q ? ` dengan “${esc(state.q.trim())}”` : ''}.</p><button class="btn btn-small" type="button" data-act="clear">Hapus pencarian dan filter</button></li>`;
       return;
@@ -2303,15 +2308,15 @@ li.putar .pod-wave { display: flex; }
   box.setAttribute('data-no-i18n', '');
   (document.querySelector('.pod-card') || row).after(box);
 
-  /* tampil hanya saat tag "Video" aktif */
-  const sync = () => { box.hidden = !tags.querySelector('[data-type="video"][aria-pressed="true"]'); };
+  /* tampil hanya saat tag "Music" aktif */
+  const sync = () => { box.hidden = !tags.querySelector('[data-tag="music"][aria-pressed="true"], [data-tag="musik"][aria-pressed="true"]'); };
   new MutationObserver(sync).observe(tags, { childList: true });
   sync();
 
   const videoId = s => (s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1];
   const unescapeHtml = s => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent;
   let chosen = null, seq = 0;   // chosen = id lirik lrclib yang dipilih
-  const open = (v, lrc) => { location.href = 'yt.html?v=' + v + (lrc ? '&l=' + lrc : ''); };
+  const open = (v, lrc) => { location.href = 'player-video?yt=' + v + (lrc ? '&l=' + lrc : ''); };
 
   /* Hanya video yang berkaitan: SEMUA kata yang diketik harus ada di judul atau nama channel.
      Reaction, cover, dsb. dibuang kecuali memang diketik. Channel resmi ditaruh paling atas. */
@@ -2352,7 +2357,7 @@ li.putar .pod-wave { display: flex; }
           const j = await res.json();
           const rows = ((piped ? j.items : j) || []).map(i => ({
             id: String(piped ? (String(i.url || '').match(/[?&]v=([\w-]{11})/) || [])[1] || '' : i.videoId || ''),
-            title: String(i.title || ''), by: String((piped ? i.uploaderName : i.author) || '')
+            title: String(i.title || ''), by: String((piped ? i.uploaderName : i.author) || ''), d: Number(piped ? i.duration : i.lengthSeconds) || 0
           })).filter(x => /^[\w-]{11}$/.test(x.id));
           answered = true;
           const r = relevant(rows, q);
@@ -2402,7 +2407,7 @@ li.putar .pod-wave { display: flex; }
           const r = await find(q);
           if (id !== seq) return;
           note.textContent = r.length ? 'Hasil dari YouTube' : 'Tidak ada video musik yang cocok. Periksa ejaan judul atau nama penyanyi.';
-          r.forEach(x => list.append(el('li', {}, el('a', { className: 'yts-item', href: 'yt.html?v=' + encodeURIComponent(x.id) },
+          r.forEach(x => list.append(el('li', {}, el('a', { className: 'yts-item', href: 'player-video?yt=' + encodeURIComponent(x.id) + '&t=' + encodeURIComponent(x.title + (x.by && !/ [-–|] /.test(x.title) ? ' ' + x.by.replace(/ - Topic$|VEVO$/i, '') : '')) + (x.d > 0 ? '&d=' + x.d : '') },
             el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', alt: '', loading: 'lazy' }),
             el('b', { textContent: x.title }), el('small', { textContent: x.by })))));
           return;
