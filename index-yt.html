@@ -2343,8 +2343,8 @@ li.putar .pod-wave { display: flex; }
     let answered = false;
     for (const m of MIRRORS) {
       const piped = m.type === 'piped';
-      /* Piped: video musik dulu, baru video biasa */
-      for (const path of piped ? ['/search?filter=music_videos&q=', '/search?filter=videos&q='] : ['/api/v1/search?type=video&q=']) {
+      /* Piped: YouTube Music dulu (video musik, lalu lagu), baru video biasa */
+      for (const path of piped ? ['/search?filter=music_videos&q=', '/search?filter=music_songs&q=', '/search?filter=videos&q='] : ['/api/v1/search?type=video&q=']) {
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
         try {
           const res = await fetch(m.base + path + encodeURIComponent(q), { signal: ctl.signal });
