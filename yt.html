@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="theme.js"></script>
+<title>Video dan lirik | Learning Fun</title>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F1EFFB;--surface:#FFF;--ink:#1E1B3A;--muted:#6B6890;--accent:#6C3BF5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--ink:#F2F3FF;--muted:#A9AED6;--accent:#8E66FF;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--ink:#F2F3FF;--muted:#A9AED6;--accent:#8E66FF;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;line-height:1.55}
+main{width:min(720px,100% - 24px);margin:0 auto;padding-bottom:50vh}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.back{color:inherit;font-weight:700;text-decoration:none}
+h1{margin:6px 0 8px;font-size:1.05rem;line-height:1.35}
+.video{aspect-ratio:16/9;max-height:38vh;width:100%;border-radius:16px;overflow:hidden;background:#000}
+.video iframe{width:100%;height:100%;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,select,input{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--surface);padding:8px 14px}
+button,select{cursor:pointer;font-weight:600}
+button[aria-pressed="true"]{background:var(--accent);color:#fff}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+form{display:flex;gap:8px;margin:8px 0}
+form input{flex:1;min-width:0}
+#results{display:grid;gap:6px;max-height:240px;overflow:auto}
+#results button{text-align:left}
+#status{color:var(--muted)}
+#lines{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+#lines button{width:100%;text-align:left;font-size:1.15rem;line-height:1.45;scroll-margin:60vh 0 30vh}
+#lines button.on{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="./#halaman">← Kembali</a>
+    <h1 id="title">Memuat video…</h1>
+    <div class="video"><div id="player"></div></div>
+    <div class="bar">
+      <button id="loop" type="button" aria-pressed="false">Ulangi baris</button>
+      <select id="rate" aria-label="Kecepatan"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select>
+      <button id="early" type="button">Lirik lebih cepat</button>
+      <button id="late" type="button">Lirik lebih lambat</button>
+    </div>
+  </div>
+  <details id="pick">
+    <summary>Lirik salah? Pilih yang lain</summary>
+    <form id="find"><input id="q" type="search" placeholder="Judul dan penyanyi" aria-label="Judul dan penyanyi"><button type="submit">Cari</button></form>
+    <div id="results"></div>
+  </details>
+  <p id="status" role="status"></p>
+  <ol id="lines"></ol>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const vid = params.get('v') || '';
+  if (!/^[\w-]{11}$/.test(vid)) { $('#title').textContent = 'Link video tidak valid.'; return; }
+
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const saved = store.get('lf:ytl:' + vid) || {};           // lirik dan geseran yang pernah dipilih
+  let lrcId = Number(params.get('l')) || saved.id || 0;
+  let offset = lrcId === saved.id ? saved.off || 0 : 0;     // detik; positif = lirik tampil lebih lambat
+  let player, lines = [], cur = -1, loop = false, started = false;
+
+  const api = async path => { const r = await fetch('https://lrclib.net/api/' + path); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const clean = t => t.replace(/[([【][^)\]】]*[)\]】]/g, ' ').replace(/\b(official|music|video|lyrics?|audio|hd|4k|mv)\b/gi, ' ')
+    .replace(/\b(ft|feat)\.?\s.*$/i, ' ').replace(/[|"“”]/g, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  const parse = lrc => lrc.split('\n').flatMap(row => {
+    const text = row.replace(/\[[^\]]*\]/g, '').trim();
+    return [...row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)].map(m => ({ t: +m[1] * 60 + +m[2], text }));
+  }).sort((a, b) => a.t - b.t);
+
+  const save = () => store.set('lf:ytl:' + vid, { id: lrcId, off: offset });
+  function show(x) {
+    if (x.id !== lrcId) offset = 0;
+    lrcId = x.id; lines = parse(x.syncedLyrics || ''); cur = -1; save();
+    $('#status').textContent = lines.length ? x.trackName + ' · ' + x.artistName + ' (lirik: lrclib.net)' : 'Lirik bersinkron tidak tersedia.';
+    $('#lines').replaceChildren(...lines.map((l, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = l.text || '♪';
+      b.onclick = () => { cur = i; mark(); player.seekTo(Math.max(0, l.t + offset), true); player.playVideo(); };
+      const li = document.createElement('li'); li.append(b); return li;
+    }));
+  }
+  function mark() {
+    document.querySelectorAll('#lines button').forEach((b, i) => {
+      b.classList.toggle('on', i === cur);
+      if (i === cur) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  async function search(q, auto) {
+    $('#status').textContent = 'Mencari lirik…';
+    try {
+      const r = (await api('search?q=' + encodeURIComponent(q))).filter(x => x.syncedLyrics);
+      $('#results').replaceChildren(...r.slice(0, 10).map(x => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = x.trackName + ' · ' + x.artistName;
+        b.onclick = () => { show(x); $('#pick').open = false; };
+        return b;
+      }));
+      if (!r.length) { $('#status').textContent = 'Lirik tidak ditemukan. Ubah kata pencarian (judul dan penyanyi).'; $('#pick').open = true; return; }
+      if (auto) {   // pilih yang durasinya paling dekat dengan video
+        const d = player.getDuration() || 0;
+        show(d ? r.slice(0, 8).sort((a, b) => Math.abs(a.duration - d) - Math.abs(b.duration - d))[0] : r[0]);
+      } else $('#status').textContent = 'Pilih lirik di atas.';
+    } catch { $('#status').textContent = 'Gagal memuat lirik. Cek koneksi lalu coba lagi.'; $('#pick').open = true; }
+  }
+
+  async function start() {
+    if (started) return;
+    started = true;
+    const title = (player.getVideoData() || {}).title || '';
+    $('#title').textContent = title || 'Video YouTube';
+    $('#q').value = clean(title);
+    if (lrcId) { try { show(await api('get/' + lrcId)); return; } catch {} }
+    if ($('#q').value) search($('#q').value, true);
+    else { $('#status').textContent = 'Tulis judul dan penyanyi untuk mencari lirik.'; $('#pick').open = true; }
+  }
+
+  setInterval(() => {
+    if (!player || !player.getCurrentTime || !lines.length || player.getPlayerState() !== 1) return;
+    const t = player.getCurrentTime() - offset;
+    if (loop && cur >= 0) {
+      const end = lines[cur + 1] ? lines[cur + 1].t : player.getDuration() - offset;
+      if (t >= end - 0.1 || t < lines[cur].t - 1) player.seekTo(Math.max(0, lines[cur].t + offset), true);
+      return;
+    }
+    let i = -1;
+    while (i + 1 < lines.length && lines[i + 1].t <= t) i++;
+    if (i !== cur) { cur = i; mark(); }
+  }, 200);
+
+  $('#loop').onclick = e => { loop = !loop; e.currentTarget.setAttribute('aria-pressed', String(loop)); };
+  $('#rate').onchange = e => player && player.setPlaybackRate(Number(e.target.value));
+  $('#early').onclick = () => { offset -= 0.5; save(); };
+  $('#late').onclick = () => { offset += 0.5; save(); };
+  $('#find').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) search(q, false); };
+
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('player', {
+      videoId: vid,
+      playerVars: { playsinline: 1, rel: 0 },
+      events: { onReady: start, onError: () => { $('#title').textContent = 'Video ini tidak bisa diputar di sini. Pilih video lain.'; } }
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
