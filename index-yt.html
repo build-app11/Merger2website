@@ -2313,34 +2313,55 @@ li.putar .pod-wave { display: flex; }
   let chosen = null, seq = 0;   // chosen = id lirik lrclib yang dipilih
   const open = (v, lrc) => { location.href = 'yt.html?v=' + v + (lrc ? '&l=' + lrc : ''); };
 
+  /* Hanya video yang berkaitan: SEMUA kata yang diketik harus ada di judul atau nama channel.
+     Reaction, cover, dsb. dibuang kecuali memang diketik. Channel resmi ditaruh paling atas. */
+  const norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const JUNK = ['reaction', 'reacts', 'cover', 'karaoke', 'instrumental', 'tutorial', 'lesson', 'interview', 'behind the scenes', 'parody', 'remix', 'nightcore', 'slowed', 'sped up', 'compilation', 'shorts'];
+  function relevant(rows, q) {
+    const nq = norm(q), words = nq.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const junk = JUNK.filter(j => !nq.includes(j)).map(j => new RegExp('\\b' + j + '\\b'));
+    const rank = x => /vevo$| - topic$|official/.test(norm(x.by)) || words.join('') === norm(x.by).replace(/[^\p{L}\p{N}]/gu, '') ? 0 : /official/.test(norm(x.title)) ? 1 : 2;
+    return rows.filter(x => {
+      const title = norm(x.title), all = title + ' ' + norm(x.by), tight = all.replace(/[^\p{L}\p{N}]/gu, '');
+      return words.every(w => all.includes(w) || tight.includes(w)) && !junk.some(j => j.test(title));
+    }).sort((a, b) => rank(a) - rank(b)).slice(0, 12);
+  }
+
   async function searchYouTube(q) {
     const lang = (() => { try { return JSON.parse(localStorage.getItem('lf:learn')) || 'en'; } catch { return 'en'; } })();
-    const key = 'lf:yts:' + lang + ':' + q.toLowerCase();
-    try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.t < 864e5) return c.r; } catch {}
-    const p = new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '12', relevanceLanguage: lang, q, key: YT_KEY });
+    const key = 'lf:yts2:' + lang + ':' + q.toLowerCase();
+    try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.t < 864e5) return relevant(c.r, q); } catch {}
+    const p = new URLSearchParams({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '30', videoCategoryId: '10', relevanceLanguage: lang, q, key: YT_KEY });
     const res = await fetch('https://www.googleapis.com/youtube/v3/search?' + p);
     if (!res.ok) throw new Error(res.status);
     const r = (await res.json()).items.map(i => ({ id: i.id.videoId, title: unescapeHtml(i.snippet.title), by: unescapeHtml(i.snippet.channelTitle) }));
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), r })); } catch {}
-    return r;
+    return relevant(r, q);
   }
 
   async function searchMirrors(q) {
+    let answered = false;
     for (const m of MIRRORS) {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
-      try {
-        const piped = m.type === 'piped';
-        const res = await fetch(m.base + (piped ? '/search?filter=videos&q=' : '/api/v1/search?type=video&q=') + encodeURIComponent(q), { signal: ctl.signal });
-        if (!res.ok) continue;
-        const j = await res.json();
-        const r = ((piped ? j.items : j) || []).map(i => ({
-          id: String(piped ? (String(i.url || '').match(/[?&]v=([\w-]{11})/) || [])[1] || '' : i.videoId || ''),
-          title: String(i.title || ''), by: String((piped ? i.uploaderName : i.author) || '')
-        })).filter(x => /^[\w-]{11}$/.test(x.id)).slice(0, 12);
-        if (r.length) return r;
-      } catch { /* coba server berikutnya */ }
-      finally { clearTimeout(timer); }
+      const piped = m.type === 'piped';
+      /* Piped: video musik dulu, baru video biasa */
+      for (const path of piped ? ['/search?filter=music_videos&q=', '/search?filter=videos&q='] : ['/api/v1/search?type=video&q=']) {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+        try {
+          const res = await fetch(m.base + path + encodeURIComponent(q), { signal: ctl.signal });
+          if (!res.ok) continue;
+          const j = await res.json();
+          const rows = ((piped ? j.items : j) || []).map(i => ({
+            id: String(piped ? (String(i.url || '').match(/[?&]v=([\w-]{11})/) || [])[1] || '' : i.videoId || ''),
+            title: String(i.title || ''), by: String((piped ? i.uploaderName : i.author) || '')
+          })).filter(x => /^[\w-]{11}$/.test(x.id));
+          answered = true;
+          const r = relevant(rows, q);
+          if (r.length) return r;
+        } catch { /* coba berikutnya */ }
+        finally { clearTimeout(timer); }
+      }
     }
+    if (answered) return [];
     throw new Error('mirror');
   }
 
@@ -2380,7 +2401,7 @@ li.putar .pod-wave { display: flex; }
         try {
           const r = await find(q);
           if (id !== seq) return;
-          note.textContent = r.length ? 'Hasil dari YouTube' : 'Video tidak ditemukan.';
+          note.textContent = r.length ? 'Hasil dari YouTube' : 'Tidak ada video musik yang cocok. Periksa ejaan judul atau nama penyanyi.';
           r.forEach(x => list.append(el('li', {}, el('a', { className: 'yts-item', href: 'yt.html?v=' + encodeURIComponent(x.id) },
             el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', alt: '', loading: 'lazy' }),
             el('b', { textContent: x.title }), el('small', { textContent: x.by })))));
