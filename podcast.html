@@ -179,11 +179,20 @@ h2 { font-size: 1.05rem; }
   const PERANTARA = 'https://round-frost-db0d.aldihendriyanto02.workers.dev/';
   let model = null, sibuk = false, episode = null;
   const simpanan = (id = episode.trackId) => 'lf:vosk2:' + id;
-  // ---------- Audio lokal: file yang diputar sama dengan yang ditranskrip (maks. 5 episode) ----------
-  const GUDANG = 'lf-podcast-audio', URUT = 'lf:audio:urut', MAKS = 5;
+  // ---------- Audio lokal: file yang diputar sama dengan yang ditranskrip (maks. 10 episode) ----------
+  const GUDANG = 'lf-podcast-audio', URUT = 'lf:audio:urut', MAKS = 10;
   const kunciAudio = id => new URL('audio-lokal/' + id, location.href).href;
   const urutan = () => { try { return JSON.parse(localStorage.getItem(URUT)) || []; } catch { return []; } };
   let urlLokal = '';
+  // keterangan episode yang tersimpan, supaya bisa tampil sebagai kartu di halaman utama
+  const kunciMeta = id => 'lf:pod:meta:' + id;
+  function simpanMeta(e) {
+    if (!e) return;
+    try {
+      localStorage.setItem(kunciMeta(e.trackId), JSON.stringify({ wrapperType: 'podcastEpisode', collectionId: id, trackId: e.trackId, trackName: e.trackName, collectionName: e.collectionName, artworkUrl600: e.artworkUrl600 || e.artworkUrl160 || '', episodeUrl: e.episodeUrl, episodeGuid: e.episodeGuid, feedUrl }));
+    } catch {}
+  }
+  const bacaMeta = ep => { try { return JSON.parse(localStorage.getItem(kunciMeta(ep))); } catch { return null; } };
   const kemajuan = id => 'lf:vosk2p:' + id;
   function pakai(blob) {
     const posisi = audio.currentTime, jalan = !audio.paused;
@@ -198,8 +207,10 @@ h2 { font-size: 1.05rem; }
       await gudang.delete(kunciAudio(lama));
       localStorage.removeItem(simpanan(lama));
       localStorage.removeItem(kemajuan(lama));
+      localStorage.removeItem(kunciMeta(lama));
     }
     localStorage.setItem(URUT, JSON.stringify(semua.slice(0, MAKS)));
+    simpanMeta(eps.find(e => e.trackId === id));
   }
   async function simpanAudio(id, blob) {
     await (await caches.open(GUDANG)).put(kunciAudio(id), new Response(blob));
@@ -365,13 +376,18 @@ h2 { font-size: 1.05rem; }
   window.podData = data => {
     feedUrl = (data.results || []).find(r => r.feedUrl)?.feedUrl || '';
     eps = (data.results || []).filter(e => e.wrapperType === 'podcastEpisode' && /^https?:/.test(e.episodeUrl || ''));
+    // episode lama yang sudah diunduh bisa tidak ada lagi di 20 episode terbaru
+    const lama = bacaMeta(q.get('ep'));
+    if (lama && !eps.some(e => e.trackId === lama.trackId)) { eps.unshift(lama); feedUrl = feedUrl || lama.feedUrl || ''; }
     if (!eps.length) return fail('Episode tidak ditemukan.');
+    // lengkapi keterangan untuk unduhan yang sudah ada sebelumnya
+    eps.filter(e => urutan().includes(e.trackId)).forEach(simpanMeta);
     show(Math.max(0, eps.findIndex(e => String(e.trackId) === q.get('ep'))), true);
   };
   if (!id) return fail('Pilih episode dari halaman utama.');
   const s = document.createElement('script');
   s.src = 'https://itunes.apple.com/lookup?entity=podcastEpisode&limit=20&callback=podData&id=' + id;
-  s.onerror = () => fail('Gagal memuat. Cek koneksi.');
+  s.onerror = () => bacaMeta(q.get('ep')) ? window.podData({ results: [bacaMeta(q.get('ep'))] }) : fail('Gagal memuat. Cek koneksi.');
   document.head.append(s);
 
   $('play').onclick = toggle;

@@ -2551,5 +2551,58 @@ li.putar .pod-wave { display: flex; }
   sync();
 })();
 </script>
+<style id="unduh-css">
+.unduh { margin-bottom: 18px; }
+.unduh[hidden] { display: none; }
+.unduh:not([hidden]) ~ #list .empty { display: none; }
+:root .unduh .card.audio .atop { aspect-ratio: 1 / 1 !important; height: auto !important; }
+</style>
+<script id="unduh-js">
+(() => {
+  /* Episode podcast yang sudah diunduh (audio tersimpan di perangkat) tampil sebagai kartu pelajaran. */
+  const lessons = document.getElementById('list'), tags = document.getElementById('tags'), cari = document.getElementById('q');
+  if (!lessons || !tags || !cari || !('caches' in window)) return;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const span = (className, ...kids) => el('span', { className }, ...kids);
+  const box = el('ul', { className: 'grid unduh', hidden: true });
+  box.setAttribute('data-no-i18n', '');
+  lessons.before(box);
+  const warna = ['yellow', 'coral', 'mint', 'blue'];
+  const baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  let semua = [];
+
+  const tampil = () => {
+    const tag = tags.querySelector('[data-tag][aria-pressed="true"]'), jenis = tags.querySelector('[data-type][aria-pressed="true"]');
+    const view = document.querySelector('[data-view][aria-pressed="true"]');
+    const saring = [...document.querySelectorAll('#catSel, #chanSel')].some(x => x.value !== '*');
+    const q = cari.value.trim().toLowerCase();
+    const boleh = !tag && (!jenis || jenis.dataset.type === 'audio') && (!view || view.dataset.view === 'all') && !saring;
+    const rows = boleh ? semua.filter(m => !q || (m.trackName + ' ' + m.collectionName + ' podcast').toLowerCase().includes(q)) : [];
+    box.hidden = !rows.length;
+    box.replaceChildren(...rows.map((m, n) => el('li', {},
+      el('a', { className: 'card audio c-' + warna[n % warna.length], href: 'podcast?id=' + Number(m.collectionId) + '&ep=' + Number(m.trackId) },
+        span('atop', span('arow', span('badge', 'Podcast'), span('meta', 'Diunduh')), span('deck', span('disc', el('img', { src: m.artworkUrl600 || '', alt: '', loading: 'lazy' })))),
+        span('info', span('pills', span('prow', span('pill cat', 'Podcast'))), span('t', m.trackName || ''), span('desc', m.collectionName || ''))))));
+  };
+  const muat = async () => {
+    const ids = baca('lf:audio:urut') || [];
+    let gudang;
+    try { gudang = await caches.open('lf-podcast-audio'); } catch { return; }
+    const rows = [];
+    for (const id of ids) {
+      const m = baca('lf:pod:meta:' + id);
+      if (m && await gudang.match(new URL('audio-lokal/' + id, location.href).href)) rows.push(m);
+    }
+    semua = rows;
+    tampil();
+  };
+  cari.addEventListener('input', tampil);
+  document.addEventListener('change', () => setTimeout(tampil, 0));
+  new MutationObserver(tampil).observe(tags, { childList: true });
+  new MutationObserver(tampil).observe(lessons, { childList: true });
+  addEventListener('pageshow', muat);   // juga saat kembali dari player
+  muat();
+})();
+</script>
 </body>
 </html>
