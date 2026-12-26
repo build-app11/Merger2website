@@ -2176,6 +2176,7 @@ li.putar .pod-wave { display: flex; }
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const chip = el('button', { type: 'button', className: 'tagchip', textContent: 'Podcast' });
   chip.setAttribute('aria-expanded', 'false');
+  chip.setAttribute('aria-pressed', 'false');
   const input = el('input', { type: 'search', placeholder: 'Cari podcast…', autocomplete: 'off', enterKeyHint: 'search' });
   input.setAttribute('aria-label', 'Nama podcast');
   const form = el('form', {}, input);
@@ -2206,11 +2207,21 @@ li.putar .pod-wave { display: flex; }
   row.after(card);
   row.hidden = false;
   new MutationObserver(() => { if (row.hidden) row.hidden = false; }).observe(row, { attributeFilter: ['hidden'] });
-  chip.onclick = () => {
-    card.hidden = !card.hidden;
-    chip.setAttribute('aria-expanded', !card.hidden);
-    if (card.hidden) list.querySelectorAll('audio').forEach(a => a.pause()); else input.focus();
+  /* tampil aktif seperti tag lain, dan hanya satu tag yang aktif dalam satu waktu */
+  const buka = on => {
+    card.hidden = !on;
+    chip.setAttribute('aria-expanded', on);
+    chip.setAttribute('aria-pressed', on);
+    if (!on) list.querySelectorAll('audio').forEach(a => a.pause());
   };
+  chip.onclick = () => {
+    const on = card.hidden;
+    /* daftar tag digambar ulang setiap diketuk, jadi dimatikan satu per satu */
+    for (let b, n = 0; on && n < 3 && (b = tags.querySelector('[data-tag][aria-pressed="true"], [data-type][aria-pressed="true"]')); n++) b.click();
+    buka(on);
+    if (on) input.focus();
+  };
+  tags.addEventListener('click', e => { if (e.target.closest('[data-tag], [data-type]') && !card.hidden) buka(false); });
 
   // API pencarian Apple Podcasts (gratis, tanpa kunci), lewat JSONP agar tidak terhalang CORS
   let seq = 0, latest = 0;
@@ -2554,6 +2565,7 @@ li.putar .pod-wave { display: flex; }
 <style id="unduh-css">
 .unduh { margin-bottom: 18px; }
 .unduh[hidden] { display: none; }
+.pod-card .unduh { margin-top: 12px; }
 .unduh:not([hidden]) ~ #list .empty { display: none; }
 :root .unduh .card.audio .atop { aspect-ratio: 1 / 1 !important; height: auto !important; }
 </style>
@@ -2571,13 +2583,20 @@ li.putar .pod-wave { display: flex; }
   const baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   let semua = [];
 
+  /* panel Podcast menyembunyikan isi lain, jadi selagi terbuka daftarnya dipindah ke dalam panel */
+  const panel = document.querySelector('.pod-card');
   const tampil = () => {
+    const buka = !!panel && !panel.hidden;
+    if (buka && box.parentNode !== panel) panel.append(box);
+    if (!buka && box.nextSibling !== lessons) lessons.before(box);
     const tag = tags.querySelector('[data-tag][aria-pressed="true"]'), jenis = tags.querySelector('[data-type][aria-pressed="true"]');
     const view = document.querySelector('[data-view][aria-pressed="true"]');
     const saring = [...document.querySelectorAll('#catSel, #chanSel')].some(x => x.value !== '*');
     const q = cari.value.trim().toLowerCase();
     const boleh = !tag && (!jenis || jenis.dataset.type === 'audio') && (!view || view.dataset.view === 'all') && !saring;
-    const rows = boleh ? semua.filter(m => !q || (m.trackName + ' ' + m.collectionName + ' podcast').toLowerCase().includes(q)) : [];
+    let rows = boleh ? semua.filter(m => !q || (m.trackName + ' ' + m.collectionName + ' podcast').toLowerCase().includes(q)) : [];
+    /* di panel Podcast: semua unduhan, selama belum ada hasil pencarian podcast */
+    if (buka) rows = panel.querySelector('input').value.trim().length < 2 && !panel.querySelector('.pod-list li') ? semua : [];
     box.hidden = !rows.length;
     box.replaceChildren(...rows.map((m, n) => el('li', {},
       el('a', { className: 'card audio c-' + warna[n % warna.length], href: 'podcast?id=' + Number(m.collectionId) + '&ep=' + Number(m.trackId) },
@@ -2597,6 +2616,11 @@ li.putar .pod-wave { display: flex; }
     tampil();
   };
   cari.addEventListener('input', tampil);
+  if (panel) {
+    new MutationObserver(tampil).observe(panel, { attributeFilter: ['hidden'] });
+    new MutationObserver(tampil).observe(panel.querySelector('.pod-list'), { childList: true });
+    panel.querySelector('input').addEventListener('input', () => setTimeout(tampil, 0));
+  }
   document.addEventListener('change', () => setTimeout(tampil, 0));
   new MutationObserver(tampil).observe(tags, { childList: true });
   new MutationObserver(tampil).observe(lessons, { childList: true });
