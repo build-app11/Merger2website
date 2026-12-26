@@ -98,7 +98,7 @@ app.get("/api/report", (req, res, next) => (ADMIN_TOKEN ? next() : res.status(40
 
 // ---------- Halaman statis ----------
 // Folder proyek ini berisi kode server, jadi hanya berkas halaman yang disajikan (bukan server.js, node_modules, models, dsb.).
-const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|theme\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|lf-weak\.js|lf-report\.js|lf-drill\.js|lf-pomodoro\.js|lf-tour\.js|lf-anim\.js|navbar\.js|qr-gen\.js|qr-scan\.js|connected-speech\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
+const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|theme\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|lf-weak\.js|lf-report\.js|lf-drill\.js|lf-pomodoro\.js|lf-tour\.js|lf-coach\.js|lf-anim\.js|navbar\.js|qr-gen\.js|qr-scan\.js|connected-speech\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
 app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
 // URL bersih: /path dilayani dari path.html; /path.html dialihkan permanen ke /path (index.html -> /).
 app.get(/^\/([A-Za-z0-9_-]+)\.html$/, (req, res, next) => {

@@ -84,10 +84,11 @@
       place(); next.focus();
     }
     function end() { try { localStorage.setItem(key, '1'); } catch (e) {} removeEventListener('resize', place); d.close(); d.remove(); }
-    close.onclick = end;
+    function finish() { end(); if (page === 'index' && key === KEY && localStorage.getItem('lf:coach') === null && !localStorage.getItem('lf:coach-done')) localStorage.setItem('lf:coach', '0'); }
+    close.onclick = finish;
     skip.onclick = function () { try { localStorage.setItem('lf:tour:skip', '1'); } catch (e) {} end(); };   /* tidak muncul otomatis lagi di halaman mana pun */
     back.onclick = function () { i--; show(); };
-    next.onclick = function () { if (i === steps.length - 1) end(); else { i++; show(); } };
+    next.onclick = function () { if (i === steps.length - 1) finish(); else { i++; show(); } };
     d.addEventListener('cancel', function (e) { e.preventDefault(); end(); });
     d.addEventListener('keydown', function (e) { e.stopPropagation(); });
     addEventListener('resize', place);
@@ -108,13 +109,13 @@
   function seen(k) { try { return localStorage.getItem('lf:tour:skip') || localStorage.getItem(k); } catch (e) { return '1'; } }
   function replay() { var p = panel(); var m = !p && page === 'index' && musicSteps(); if (m) start(null, MUSIC, m); else start(p, p ? KEY + ':' + (p.id || nameOf(p)) : KEY); }
   setInterval(function () {
-    if (document.getElementById('lfTour') || document.querySelector('#onb[open],#lfRest[open]')) return;
+    if (document.getElementById('lfTour') || localStorage.getItem('lf:coach') !== null || document.querySelector('#onb[open],#lfRest[open]')) return;
     var p = panel();
     if (!button && ready().length) {
       button = make('button', '', '?'); button.id = 'lfTourBtn'; button.type = 'button'; button.setAttribute('aria-label', 'Lihat tur fitur'); button.onclick = replay; document.body.appendChild(button);
     }
-    if (p) { var k = KEY + ':' + (p.id || p.getAttribute('aria-label') || p.className); if (!seen(k) && ready(p).length) start(p, k); }
-    else if (button && !seen(KEY)) start(null, KEY);
+    if (p) return;
+    if (button && !seen(KEY)) { var basic = STEPS[page].map(function (s) { return [find(s[0]), s[1], s[2]]; }).filter(function (s) { return s[0]; }); if (basic.length) start(null, KEY, basic); }
     else if (page === 'index' && !seen(MUSIC)) { var m = musicSteps(); if (m) start(null, MUSIC, m); }
   }, 1200);
 })();
