@@ -19,6 +19,8 @@
   var page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
   if (!STEPS[page] || /[?&](auto|from)=/.test(location.search)) return;
   var KEY = 'lf:tour:' + page;
+  var NEXT = { index: ['path', 'Buka Path →'], path: ['kosakata', 'Buka Kosa Kata →'], kosakata: ['akun', 'Buka Akun →'], akun: ['./', 'Mulai praktik →'] };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function shown(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }
   function find(sel) { return Array.prototype.find.call(document.querySelectorAll(sel), shown); }
   /* penjelasan untuk tombol yang tidak punya langkah khusus di STEPS (dicocokkan dengan nama tombolnya) */
@@ -64,6 +66,7 @@
 
   function start(root, key, custom) {
     var steps = custom || ready(root), i = 0;
+    var chain = !!custom && key === KEY && !!NEXT[page] && ls('lf:coach') === null && !ls('lf:coach-done') && (page === 'index' || ls('lf:chain') === page);
     if (!steps.length || document.getElementById('lfTour')) return;
     var d = make('dialog'), ring = make('div', 'lft-ring'), pop = make('div', 'lft-pop'); d.id = 'lfTour';
     var h = make('h2'), title = make('span'), num = make('small'), text = make('p'), bar = make('div', 'lft-bar');
@@ -80,13 +83,18 @@
     function show() {
       var el = steps[i][0]; if (el.isConnected) el.scrollIntoView({ block: el.offsetHeight > innerHeight / 2 ? 'start' : 'center', behavior: 'instant' });
       title.textContent = steps[i][1]; text.textContent = steps[i][2]; num.textContent = (i + 1) + '/' + steps.length;
-      back.hidden = !i; close.hidden = i < 5;   /* sudah melewati 5 langkah: tawarkan Tutup */ skip.hidden = i >= 5; next.textContent = i === steps.length - 1 ? 'Mengerti' : 'Lanjut';
+      back.hidden = !i; close.hidden = i < 5;   /* sudah melewati 5 langkah: tawarkan Tutup */ skip.hidden = i >= 5; next.textContent = i === steps.length - 1 ? (chain ? NEXT[page][1] : 'Mengerti') : 'Lanjut';
       place(); next.focus();
     }
     function end() { try { localStorage.setItem(key, '1'); } catch (e) {} removeEventListener('resize', place); d.close(); d.remove(); }
-    function finish() { end(); if (page === 'index' && key === KEY && localStorage.getItem('lf:coach') === null && !localStorage.getItem('lf:coach-done')) localStorage.setItem('lf:coach', '0'); }
-    close.onclick = finish;
-    skip.onclick = function () { try { localStorage.setItem('lf:tour:skip', '1'); } catch (e) {} end(); };   /* tidak muncul otomatis lagi di halaman mana pun */
+    function finish() {
+      end(); if (!chain) return;
+      var to = NEXT[page][0];
+      if (page === 'akun') { ls('lf:chain', null); ls('lf:coach', '0'); } else ls('lf:chain', to);
+      location.href = to;
+    }
+    close.onclick = function () { ls('lf:chain', null); end(); };
+    skip.onclick = function () { try { localStorage.setItem('lf:tour:skip', '1'); localStorage.removeItem('lf:chain'); } catch (e) {} end(); };   /* tidak muncul otomatis lagi di halaman mana pun */
     back.onclick = function () { i--; show(); };
     next.onclick = function () { if (i === steps.length - 1) finish(); else { i++; show(); } };
     d.addEventListener('cancel', function (e) { e.preventDefault(); end(); });
@@ -115,7 +123,7 @@
       button = make('button', '', '?'); button.id = 'lfTourBtn'; button.type = 'button'; button.setAttribute('aria-label', 'Lihat tur fitur'); button.onclick = replay; document.body.appendChild(button);
     }
     if (p) return;
-    if (button && !seen(KEY)) { var basic = STEPS[page].map(function (s) { return [find(s[0]), s[1], s[2]]; }).filter(function (s) { return s[0]; }); if (basic.length) start(null, KEY, basic); }
+    if (button && (ls('lf:chain') === page || !seen(KEY))) { var basic = STEPS[page].map(function (s) { return [find(s[0]), s[1], s[2]]; }).filter(function (s) { return s[0]; }); if (basic.length) start(null, KEY, basic); }
     else if (page === 'index' && !seen(MUSIC)) { var m = musicSteps(); if (m) start(null, MUSIC, m); }
   }, 1200);
 })();
