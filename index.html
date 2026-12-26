@@ -2238,7 +2238,7 @@ li.putar .pod-wave { display: flex; }
     note.textContent = eps.length ? p.collectionName + ' · ' + eps.length + ' episode' : 'Episode tidak tersedia untuk podcast ini.';
     back.hidden = false;
     eps.forEach((e, n) => list.append(el('li', {}, kartu(n, {
-      href: 'podcast.html?id=' + Number(p.collectionId) + '&ep=' + Number(e.trackId),
+      href: 'podcast?id=' + Number(p.collectionId) + '&ep=' + Number(e.trackId),
       gambar: e.artworkUrl600 || e.artworkUrl160 || p.artworkUrl600 || p.artworkUrl100,
       label: new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }) + (e.trackTimeMillis ? ' · ' + Math.max(1, Math.round(e.trackTimeMillis / 60000)) + ' mnt' : ''),
       judul: e.trackName, isi: (e.description || '').replace(/<[^>]*>/g, ' ')
