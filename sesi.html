@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id" data-lf="fg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sesi 5 Menit · Learning Fun</title>
+<meta name="description" content="Kartu jatuh tempo, satu pelajaran pendek, dan tiga kalimat shadowing.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEF2FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="pwa.js" defer></script>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F1EFFB;--surface:#fff;--fg:#1E1B3A;--muted:#6B6890;--line:#E6E2F6;--pri:var(--lf-pri,#6C47FF);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 16px 40px}
+main{max-width:34rem;margin:0 auto;display:grid;gap:14px}
+a.back{color:var(--muted);text-decoration:none;font-weight:600;display:inline-block;padding:16px 0 0}
+h1{margin:0;font-size:1.7rem}h2{margin:0;font-size:1.1rem}p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card a{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:var(--pri);color:var(--lf-onp,#fff);font-weight:600;text-decoration:none}
+.card a[hidden]{display:none}
+.card.done{opacity:.6}
+</style>
+<script src="lf-pomodoro.js" defer></script>
+</head>
+<body>
+<main>
+  <div><a class="back" href="./">← Beranda</a><h1>Sesi 5 menit</h1><p id="prog" role="status"></p></div>
+  <section class="card" id="cards"><h2>1. Ulas kartu</h2><p>Kartu hafalan yang jatuh tempo. Kembali ke sini setelah selesai.</p><a href="kosakata?auto=deck">Mulai</a></section>
+  <section class="card" id="lesson"><h2>2. Satu pelajaran pendek</h2><p>Mencari pelajaran…</p><a href="./" hidden>Buka</a></section>
+  <section class="card" id="shadow"><h2>3. Tiga kalimat shadowing</h2><p>Mencari pelajaran…</p><a href="./" hidden>Mulai</a></section>
+</main>
+<script>
+(async () => {
+  const $ = s => document.querySelector(s);
+  const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const today = new Date().toLocaleDateString('sv');
+  let S = get('lf:session', null);
+  if (!S || S.d !== today) S = { d: today, done: {} };
+  const done = new URLSearchParams(location.search).get('done');
+  if (done === 'shadow') S.done.shadow = 1;
+  const save = () => { try { localStorage.setItem('lf:session', JSON.stringify(S)); } catch (e) {} };
+
+  let list = [];
+  try { const j = await (await fetch('data/index.json')).json(); list = j.lessons || []; } catch (e) {}
+  const lang = (window.LFL && LFL.code) || get('lf:learn', 'en');
+  const finished = (get('lf:path', {}) || {}).done || {};
+  const isRead = l => l.type === 'read' || l.type === 'reading';
+  /* terpendek dulu; yang belum diselesaikan didahulukan */
+  const order = list.filter(l => l && l.slug && String(l.lang || 'en').split('-')[0] === lang)
+    .sort((a, b) => !!finished[a.slug] - !!finished[b.slug] || (+a.duration || 1e9) - (+b.duration || 1e9));
+  const url = l => (isRead(l) ? 'player-reading' : l.audio ? 'player-audio' : 'player-video') + '?q=' + encodeURIComponent(l.slug);
+
+  /* pelajaran dipilih sekali per hari supaya tidak berganti saat kembali */
+  if (!order.some(l => l.slug === S.lesson)) S.lesson = order[0] && order[0].slug;
+  if (!order.some(l => l.slug === S.shadow && !isRead(l))) { const c = order.find(l => !isRead(l) && l.slug !== S.lesson) || order.find(l => !isRead(l)); S.shadow = c && c.slug; }
+  const fill = (id, slug, extra, none) => {
+    const l = order.find(x => x.slug === slug), p = $(id + ' p'), a = $(id + ' a');
+    p.textContent = l ? (l.title || l.slug) : none;
+    a.hidden = !l; if (l) a.href = url(l) + extra;
+  };
+  fill('#lesson', S.lesson, '', 'Belum ada pelajaran untuk bahasa ini.');
+  fill('#shadow', S.shadow, '&drill=shadow&n=3&from=sesi', 'Belum ada pelajaran bersuara untuk bahasa ini.');
+
+  const paint = () => {
+    let n = 0;
+    ['cards', 'lesson', 'shadow'].forEach((k, i) => {
+      const c = $('#' + k), on = !!S.done[k];
+      c.classList.toggle('done', on); if (on) n++;
+      c.querySelector('h2').textContent = (on ? '✓ ' : '') + (i + 1) + '. ' + ['Ulas kartu', 'Satu pelajaran pendek', 'Tiga kalimat shadowing'][i];
+    });
+    $('#prog').textContent = n === 3 ? 'Sesi hari ini selesai. Sampai besok!' : n + ' dari 3 selesai';
+  };
+  /* langkah 1 dan 2 dianggap selesai begitu dibuka */
+  ['cards', 'lesson'].forEach(k => $('#' + k + ' a').addEventListener('click', () => { S.done[k] = 1; save(); }));
+  save(); paint();
+  addEventListener('pageshow', paint);
+})();
+</script>
+</body>
+</html>

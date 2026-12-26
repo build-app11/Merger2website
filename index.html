@@ -25,6 +25,7 @@
 <script src="i18n.js"></script>
 <script src="lf-stats.js"></script>
 <script src="lf-collect.js"></script>
+<script src="lf-weak.js"></script>
 <script src="lf-goals.js"></script>
 <script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -718,15 +719,14 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .grid .card.card, .grid .card.card:is(:hover, :focus-visible, :active) { transform: none !important; translate: none !important; scale: none !important; transition: none !important; }
 .grid .card.card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 </style>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#halaman">Lewati ke daftar latihan</a>
 
 <header class="wrap top">
   <a class="brand" href="./">
-    <span class="logo" aria-hidden="true">
-      <svg width="30" height="30" viewBox="0 0 28 28" stroke="#14162B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M13 3h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1v4.5L18.5 15H13a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" style="fill:var(--blue)"/><circle cx="16.5" cy="9" r=".9" fill="#fff" stroke="none"/><circle cx="19.5" cy="9" r=".9" fill="#fff" stroke="none"/><path d="M4 11h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5l-4.5 4.5V22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="7.5" cy="15.5" r="1" fill="#14162B" stroke="none"/><circle cx="12.5" cy="15.5" r="1" fill="#14162B" stroke="none"/><path d="M7 18.2q3 2.8 6 0" fill="none"/><path d="M24 20l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" style="fill:var(--coral)" stroke-width="1.2"/></svg>
-    </span>
+    <span class="logo" aria-hidden="true" style="background:none;border:0;box-shadow:none;width:40px;height:40px;padding:0;flex:none"><img src="icons/icon.svg" alt="" style="display:block;width:100%;height:100%"></span>
     Learning Fun
   </a>
   <div class="right">
@@ -1628,6 +1628,49 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   /* ---------- Target harian dan tantangan harian ---------- */
   const elDash = $('#dash');
   const fmtMin = m => (m >= 10 ? Math.floor(m) : Math.floor(m * 10) / 10);
+  /* kartu "Tugas hari ini": flashcard jatuh tempo, pelajaran terakhir, dan kata ucapan yang masih lemah */
+  function todayCard(bySlug) {
+    const h = LFC.history().find(x => bySlug.has(x.s)), last = h && bySlug.get(h.s);
+    const weak = window.LFW ? LFW.words((window.LFL && LFL.code) || 'en').length : 0;
+    const row = (text, href, label, extra) => `<div class="drow"><span>${text}</span><span class="sp"></span><a class="btn btn-small" href="${esc(href)}"${extra || ''}>${label}</a></div>`;
+    let salah = 0; try { salah = Object.keys(JSON.parse(localStorage.getItem('lf:salah')) || {}).length; } catch (e) {}
+    return `<section class="dcard" aria-label="Tugas hari ini">
+        <h3>📋 Tugas hari ini</h3>
+        <div id="dueRow" hidden></div>
+        ${last ? row('Terakhir dibuka: <b>' + esc(last.title) + '</b>', hrefOf(last.path, last.audio, last.read), 'Lanjutkan', ' data-path="' + esc(last.path) + '" data-daily="1"') : row('Mulai pelajaran pertamamu', 'path', 'Mulai')}
+        ${salah ? row(salah + ' jawaban kuis perlu diulang', 'salah', 'Ulang') : ''}
+        ${weak ? row(weak + ' kata masih perlu latihan ucapan', 'latihan-bunyi', 'Latih') : ''}
+      </section>`;
+  }
+  /* jumlah kartu jatuh tempo, dibaca dari database Kosa Kata tanpa mengubahnya */
+  function countDue() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('kosakata-anki');
+        r.onupgradeneeded = () => r.transaction.abort();   // belum ada database: jangan dibuat di sini
+        r.onerror = e => { e.preventDefault(); res(0); };
+        r.onsuccess = () => {
+          const db = r.result;
+          try {
+            const q = db.transaction('cards').objectStore('cards').getAll();
+            q.onsuccess = () => {
+              const now = Date.now(), day = t => new Date(t - 4 * 3600000).toLocaleDateString('sv');   // hari baru mulai pukul 04.00, seperti Kosa Kata
+              res(q.result.filter(c => !c.susp && c.bury !== day(now) && c.due != null && (c.state === 'review' ? day(c.due) <= day(now) : (c.state === 'learn' || c.state === 'relearn') && c.due <= now)).length);
+              db.close();
+            };
+            q.onerror = () => { res(0); db.close(); };
+          } catch (e) { res(0); db.close(); }
+        };
+      } catch (e) { res(0); }
+    });
+  }
+  function fillDue() {
+    countDue().then(n => {
+      const el = document.getElementById('dueRow'); if (!el || !n) return;
+      el.className = 'drow'; el.hidden = false;
+      el.innerHTML = `<span><b>${n}</b> kartu perlu diulang</span><span class="sp"></span><a class="btn btn-small" href="kosakata">Ulang</a>`;
+    });
+  }
   function renderDash(all) {
     if (!all.length) { elDash.hidden = true; return; }
     const g = LFG.goals(), p = LFG.today(), streak = LFG.streak();
@@ -1644,16 +1687,17 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     if (ch && LFG.challengeDone(ps)) LFG.markDone(ps);
     const done = !!ch && LFG.challengeDone(ps), cs = LFG.challengeStreak();
     elDash.hidden = false;
-    elDash.innerHTML = `<section class="dcard goals" aria-label="Target hari ini">
-        <h3>🎯 Target hari ini<small>${streak ? '🔥 ' + streak + ' hari beruntun' : 'Belum ada rentetan'}</small></h3>
+    elDash.innerHTML = todayCard(bySlug) + `<section class="dcard goals" aria-label="Target hari ini">
+        <h3>🎯 Target hari ini<small>${streak ? '<span title="Satu hari libur per minggu tidak memutus">🔥 ' + streak + ' hari beruntun</span>' : 'Belum ada rentetan'}</small></h3>
         ${meter('listen', 'Mendengarkan', 'mnt')}${meter('reads', 'Bacaan selesai', 'bacaan')}${meter('words', 'Kata baru', 'kata')}
-        <div class="drow"><span class="sp"></span><button class="btn btn-small" type="button" data-dact="goals">Atur target</button></div>
+        <div class="drow"><a class="btn btn-small" href="sesi">⏱ Sesi 5 menit</a><a class="btn btn-small" href="pomodoro">🍅 Pomodoro</a><span class="sp"></span><button class="btn btn-small" type="button" data-dact="goals">Atur target</button></div>
       </section>
       <section class="dcard chal${done ? ' done' : ''}" aria-label="Tantangan harian">
         <h3>⚡ Tantangan harian<small>${cs ? '🔥 ' + cs + ' hari' : ''}</small></h3>
         ${ch ? `<span class="dt">${esc(ch.title)}</span><p class="dd">${done ? 'Selesai hari ini. Sampai besok!' : esc(ch.read ? 'Baca sampai selesai dan ketuk Selesai.' : 'Selesaikan pelajaran ini hari ini (dengarkan minimal 3 menit atau tandai selesai di path).')}</p>
         <div class="drow"><a class="btn btn-small" href="${esc(hrefOf(ch.path, ch.audio, ch.read))}" data-path="${esc(ch.path)}" data-daily="1">${done ? 'Buka lagi' : 'Mulai'}</a></div>` : '<p class="dd">Belum ada pelajaran untuk bahasa ini.</p>'}
       </section>`;
+    fillDue();
   }
   const slugOf2 = r => slugOf(r.path);
   elDash.addEventListener('click', e => {
@@ -2628,5 +2672,6 @@ li.putar .pod-wave { display: flex; }
   muat();
 })();
 </script>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

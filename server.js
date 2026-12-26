@@ -78,9 +78,27 @@ app.get("/api/health", (req, res) => res.json({ ok: true, app: "learning-fun", v
 app.get("/healthz", pron.proxy);
 app.post("/v1/score", pron.proxy);
 
+// ---------- Laporan kesalahan dari pemutar ----------
+// Ditambahkan ke reports/reports.jsonl (folder ini tidak disajikan ke publik). Membacanya lewat GET /api/report butuh ADMIN_TOKEN.
+const REPORT_FILE = process.env.REPORT_FILE || path.join(ROOT, "reports", "reports.jsonl");
+const REPORT_MAX = 5 * 1024 * 1024;
+app.post("/api/report", lim(10), wrap(async (req) => {
+  const b = req.body || {}, s = (v, n) => String(v == null ? "" : v).slice(0, n).trim();
+  const r = { at: new Date().toISOString(), kind: s(b.kind, 20), page: s(b.page, 60), slug: s(b.slug, 200), quote: s(b.quote, 500), note: s(b.note, 500) };
+  if (!r.quote && !r.note) throw new Error("Laporan kosong");
+  const size = await fs.promises.stat(REPORT_FILE).then((x) => x.size, () => 0);
+  if (size > REPORT_MAX) throw Object.assign(new Error("Kotak laporan penuh"), { status: 507 });
+  await fs.promises.mkdir(path.dirname(REPORT_FILE), { recursive: true });
+  await fs.promises.appendFile(REPORT_FILE, JSON.stringify(r) + "\n");
+  return { ok: true };
+}));
+app.get("/api/report", (req, res, next) => (ADMIN_TOKEN ? next() : res.status(404).json({ error: "Isi ADMIN_TOKEN untuk membaca laporan." })), adminOnly, async (req, res) => {
+  res.type("text/plain").send(await fs.promises.readFile(REPORT_FILE, "utf8").catch(() => ""));
+});
+
 // ---------- Halaman statis ----------
 // Folder proyek ini berisi kode server, jadi hanya berkas halaman yang disajikan (bukan server.js, node_modules, models, dsb.).
-const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|theme\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
+const STATIC_OK = /^\/(?:[A-Za-z0-9_-]+\.html|lf-api\.js|theme\.js|lf-stats\.js|lf-collect\.js|lf-goals\.js|lf-weak\.js|lf-report\.js|lf-drill\.js|lf-pomodoro\.js|lf-tour\.js|lf-anim\.js|navbar\.js|qr-gen\.js|qr-scan\.js|connected-speech\.js|i18n\.js|pwa\.js|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|icons\/[A-Za-z0-9_-]+\.(?:png|svg)|data\/(?:lang\/)?[A-Za-z0-9_.-]+\.json)$/;
 app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
 // URL bersih: /path dilayani dari path.html; /path.html dialihkan permanen ke /path (index.html -> /).
 app.get(/^\/([A-Za-z0-9_-]+)\.html$/, (req, res, next) => {

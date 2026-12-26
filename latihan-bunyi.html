@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id" data-lf="fg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Latihan Bunyi · Learning Fun</title>
+<meta name="description" content="Latih ulang kata dan bunyi yang sering salah, plus latihan pasangan minimal.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEF2FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="lf-stats.js"></script>
+<script src="lf-weak.js"></script>
+<script src="lf-api.js"></script>
+<script src="pwa.js" defer></script>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F1EFFB;--surface:#fff;--fg:#1E1B3A;--muted:#6B6890;--line:#E6E2F6;--pri:var(--lf-pri,#6C47FF);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:40rem;margin:0 auto;display:grid;gap:16px}
+a.back{color:var(--muted);text-decoration:none;font-weight:600;display:inline-block;padding:16px 0 0}
+h1{margin:0;font-size:1.7rem}h2{margin:0 0 4px;font-size:1.1rem}
+p{margin:0}.muted{color:var(--muted);font-size:.9rem}
+.card{background:var(--surface);border-radius:20px;padding:18px;border:1px solid var(--line)}
+button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);min-height:44px;padding:6px 14px;cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--lf-onp,#fff)}
+button[disabled]{opacity:.5;cursor:default}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+li{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+li b{flex:1;min-width:8rem;font-size:1.1rem}
+.sc{font-weight:700;min-width:3.5rem;text-align:right}
+.good{color:#0f9d58}.mid{color:#b7791f}.low{color:#d93a4a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{display:flex;gap:8px;align-items:baseline}
+.chips button[aria-pressed="true"]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opts button{font-size:1.3rem;min-height:64px}
+.opts button.ok{border:3px solid #0f9d58}.opts button.no{border:3px solid #d93a4a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.msg{margin-top:10px;min-height:1.5em;font-weight:600}
+</style>
+<script src="lf-pomodoro.js" defer></script>
+</head>
+<body>
+<main>
+  <div><a class="back" href="akun">← Akun</a><h1>Latihan bunyi</h1><p class="muted">Dikumpulkan dari rekaman yang kamu nilai di pemutar video, audio, dan bacaan.</p></div>
+
+  <section class="card">
+    <h2>Bunyi yang sering salah</h2>
+    <p class="muted" id="sEmpty" hidden>Belum ada. Rekam dan nilai suaramu di salah satu pemutar, lalu hasilnya muncul di sini.</p>
+    <div class="chips" id="sounds"></div>
+  </section>
+
+  <section class="card" id="pairCard">
+    <h2>Pasangan minimal</h2>
+    <p class="muted" id="pairSub"></p>
+    <div class="chips" id="contrasts" role="group" aria-label="Pasangan bunyi"></div>
+    <div class="row"><button class="pri" id="pPlay" type="button">🔊 Putar kata</button><span class="muted" id="pScore"></span></div>
+    <div class="opts" id="pOpts"></div>
+    <p class="msg" id="pMsg" role="status"></p>
+    <div class="row" id="pSpeak"></div>
+  </section>
+
+  <section class="card">
+    <h2>Kata yang perlu diulang</h2>
+    <p class="muted">Kata keluar dari daftar setelah skornya 80% atau lebih.</p>
+    <p class="muted" id="wEmpty" hidden>Tidak ada kata yang perlu diulang.</p>
+    <ul id="words"></ul>
+    <p class="msg" id="rMsg" role="status"></p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const cls = p => (p >= 80 ? 'good' : p >= 50 ? 'mid' : 'low');
+  const lang = () => { try { return (window.LFL && LFL.code) || JSON.parse(localStorage.getItem('lf:learn')) || 'en'; } catch (e) { return 'en'; } };
+
+  /* pasangan minimal (hanya English): [id, bunyi A, bunyi B, pasangan kata...] */
+  const CONTRASTS = [
+    ['i', 'iː', 'ɪ', 'sheep ship|seat sit|leave live|feel fill|heel hill'],
+    ['th', 'θ', 't', 'thin tin|three tree|thank tank|bath bat|math mat'],
+    ['ths', 'θ', 's', 'think sink|thick sick|mouth mouse|path pass'],
+    ['dh', 'ð', 'd', 'they day|then den|those doze|breathe breed'],
+    ['sh', 'ʃ', 's', 'she see|ship sip|shoe sue|shell sell'],
+    ['v', 'v', 'f', 'van fan|vine fine|leave leaf|save safe'],
+    ['ae', 'æ', 'ɛ', 'bad bed|man men|sand send|pan pen'],
+    ['au', 'æ', 'ʌ', 'cat cut|hat hut|cap cup|bag bug'],
+    ['rl', 'r', 'l', 'right light|road load|rice lice|correct collect'],
+    ['u', 'uː', 'ʊ', 'pool pull|fool full|Luke look'],
+    ['ch', 'tʃ', 'ʃ', 'chair share|cheap sheep|watch wash|chip ship'],
+    ['z', 'z', 's', 'zoo sue|prize price|eyes ice|zip sip'],
+    ['ng', 'ŋ', 'n', 'sing sin|thing thin|wing win|rang ran']
+  ];
+
+  /* ---------- suara contoh (bawaan perangkat) ---------- */
+  function say(text) {
+    try {
+      const u = new SpeechSynthesisUtterance(text), l = lang();
+      u.lang = (window.LFL && LFL.tts) || (l === 'en' ? 'en-US' : l); u.rate = .85;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { $('#rMsg').textContent = 'Suara tidak tersedia di browser ini.'; }
+  }
+
+  /* ---------- rekam dan nilai ---------- */
+  async function toWav(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+    let dec;
+    try { const buf = await blob.arrayBuffer(); dec = await new Promise((ok, no) => ac.decodeAudioData(buf, ok, no)); }
+    finally { try { ac.close(); } catch (e) {} }
+    const oc = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000);
+    const src = oc.createBufferSource(); src.buffer = dec; src.connect(oc.destination); src.start();
+    const pcm = (await oc.startRendering()).getChannelData(0), dv = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const tx = (o, t) => { for (let k = 0; k < t.length; k++) dv.setUint8(o + k, t.charCodeAt(k)); };
+    tx(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); tx(8, 'WAVEfmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    tx(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+    pcm.forEach((s, k) => { const v = Math.max(-1, Math.min(1, s)); dv.setInt16(44 + k * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); });
+    return new Blob([dv], { type: 'audio/wav' });
+  }
+  const pronUrl = () => { let u = ''; try { u = localStorage.getItem('uk-pron') || ''; } catch (e) {} return u || 'http://127.0.0.1:8765'; };
+  let busy = null;   // rekaman yang sedang berjalan
+  async function record(btn, text, out) {
+    if (busy) { if (busy.btn === btn && busy.mr.state === 'recording') busy.mr.stop(); return; }
+    const fail = m => { out.textContent = m; };
+    if (pronUrl() === 'off') return fail('Penilaian ucapan dimatikan di browser ini.');
+    if (!navigator.mediaDevices || !window.MediaRecorder) return fail('Rekam suara tidak didukung di browser ini.');
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return fail('Mikrofon tidak diizinkan.'); }
+    if (busy) { stream.getTracks().forEach(x => x.stop()); return; }
+    const mr = new MediaRecorder(stream), chunks = [], label = btn.textContent;
+    busy = { btn, mr };
+    mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      clearTimeout(timer); stream.getTracks().forEach(x => x.stop()); busy = null; btn.textContent = label;
+      fail('Menilai…');
+      try {
+        const fd = new FormData();
+        fd.append('audio', await toWav(new Blob(chunks, { type: mr.mimeType })), 'rec.wav'); fd.append('text', text); fd.append('lang', lang());
+        const r = await fetch(pronUrl() + '/v1/score', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+        const w = (j.words || [])[0];
+        if (!w || w.omitted) return fail('Suaramu belum terbaca. Coba lagi lebih dekat ke mikrofon.');
+        const p = Math.round(j.prob <= 1 ? j.prob * 100 : j.prob);
+        LFW.add(lang(), j);
+        paint();
+        $(out.dataset.msg || '#rMsg').textContent = '"' + text + '": ' + p + '%' + (p >= 80 ? '. Bagus!' : '. Coba lagi.');
+      } catch (e) { fail(e && e.name === 'TypeError' ? 'Server pronunciada tidak terjangkau.' : 'Gagal menilai: ' + e.message); }
+    };
+    mr.start(); btn.textContent = '⏹ Berhenti';
+    fail('Merekam… ucapkan "' + text + '".');
+    const timer = setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 4000);
+  }
+  function recBtn(text, out, label) {
+    const b = el('button', null, label || '🎤 Rekam'); b.type = 'button';
+    b.onclick = () => record(b, text, out);
+    return b;
+  }
+
+  /* ---------- daftar bunyi dan kata ---------- */
+  function paint() {
+    const l = lang(), ss = LFW.sounds(l), ws = LFW.words(l);
+    $('#sEmpty').hidden = ss.length > 0;
+    $('#sounds').replaceChildren(...ss.slice(0, 12).map(s => {
+      const b = el('button'); b.type = 'button';
+      b.append(el('b', null, '/' + s.ipa + '/'), el('small', cls(s.avg), s.avg + '%'));
+      const c = weakContrasts(ss).find(c => c[1] === s.ipa || c[2] === s.ipa);
+      if (c && l === 'en') b.onclick = () => { pick(c[0]); $('#pairCard').scrollIntoView({ block: 'start' }); };
+      else b.disabled = true;
+      return b;
+    }));
+    $('#wEmpty').hidden = ws.length > 0;
+    $('#words').replaceChildren(...ws.slice(0, 30).map(w => {
+      const li = el('li'), hear = el('button', null, '🔊'), del = el('button', null, '✕');
+      hear.type = del.type = 'button'; hear.setAttribute('aria-label', 'Dengar ' + w.t); del.setAttribute('aria-label', 'Hapus ' + w.t);
+      hear.onclick = () => say(w.t); del.onclick = () => { LFW.remove(l, w.t); paint(); };
+      li.append(el('b', null, w.t), el('span', 'sc ' + cls(w.p), w.p + '%'), hear, recBtn(w.t, $('#rMsg')), del);
+      return li;
+    }));
+  }
+
+  /* ---------- pasangan minimal ---------- */
+  /* bunyi pertama contrast yang lemah menentukan urutan: kelemahan terbesar dulu */
+  function weakContrasts(ss) {
+    const rank = c => { const i = ss.findIndex(s => s.ipa === c[1] || s.ipa === c[2]); return i < 0 ? 999 : i; };
+    return CONTRASTS.slice().sort((a, b) => rank(a) - rank(b));
+  }
+  let cur = null, target = '', right = 0, total = 0, answered = false;
+  function pick(id) {
+    cur = CONTRASTS.find(c => c[0] === id); right = total = 0;
+    document.querySelectorAll('#contrasts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    next();
+  }
+  function next() {
+    const pairs = cur[3].split('|'), pair = pairs[Math.floor(Math.random() * pairs.length)].split(' ');
+    target = pair[Math.floor(Math.random() * 2)]; answered = false;
+    $('#pMsg').textContent = ''; $('#pSpeak').replaceChildren();
+    $('#pScore').textContent = total ? right + ' dari ' + total + ' benar' : '';
+    $('#pOpts').replaceChildren(...pair.map(w => {
+      const b = el('button', null, w); b.type = 'button'; b.dataset.w = w;
+      b.onclick = () => {
+        if (answered) return say(w);
+        answered = true; total++;
+        const ok = w === target; if (ok) right++;
+        document.querySelectorAll('#pOpts button').forEach(x => { if (x.dataset.w === target) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+        $('#pMsg').textContent = ok ? 'Benar!' : 'Yang diputar: "' + target + '". Ketuk kedua kata untuk membandingkan.';
+        $('#pScore').textContent = right + ' dari ' + total + ' benar';
+        const out = el('span', 'muted'); out.dataset.msg = '#pMsg';
+        const nx = el('button', 'pri', 'Soal berikutnya →'); nx.type = 'button'; nx.onclick = () => { next(); say(target); };
+        $('#pSpeak').replaceChildren(recBtn(pair[0], out, '🎤 Ucapkan "' + pair[0] + '"'), recBtn(pair[1], out, '🎤 Ucapkan "' + pair[1] + '"'), nx, out);
+      };
+      return b;
+    }));
+  }
+  $('#pPlay').onclick = () => say(target);
+
+  function init() {
+    const l = lang();
+    paint();
+    if (l !== 'en') { $('#pairCard').hidden = true; return; }
+    const ss = LFW.sounds(l), list = weakContrasts(ss), weak = ss.some(s => list[0][1] === s.ipa || list[0][2] === s.ipa);
+    $('#pairSub').textContent = weak ? 'Diurutkan dari bunyi yang paling sering salah.' : 'Dengarkan, lalu pilih kata yang kamu dengar.';
+    $('#contrasts').replaceChildren(...list.map(c => {
+      const b = el('button', null, '/' + c[1] + '/ · /' + c[2] + '/'); b.type = 'button'; b.dataset.id = c[0];
+      b.onclick = () => pick(c[0]); return b;
+    }));
+    pick(list[0][0]);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

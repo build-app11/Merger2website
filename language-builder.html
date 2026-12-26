@@ -126,7 +126,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bot
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="./"><span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>Learning Fun</a>
+    <a class="brand" href="./"><span class="logo" aria-hidden="true" style="background:none;border:0;box-shadow:none;width:40px;height:40px;padding:0;flex:none"><img src="icons/icon.svg" alt="" style="display:block;width:100%;height:100%"></span>Learning Fun</a>
     <div class="right">
       <a class="back" href="./">Beranda</a>
       <button class="icon-btn" id="theme" type="button" aria-label="Ganti tema terang atau gelap"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
@@ -662,7 +662,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bot
   function discover() {                                    // daftar nama halaman dari beberapa sumber (digabung)
     var names = {}, add = function (n) { if (n && OKNAME.test(n) && n.charAt(0) !== '_') names[n] = 1; };
     add('index.html'); add(location.pathname.split('/').pop());
-    ['akun','path','kosakata','playphrase','player-video','player-audio','player-reading'].forEach(function (n) { add(n + '.html'); });   // tautan antarhalaman kini tanpa .html
+    ['akun','latihan-bunyi','sesi','pomodoro','path','kosakata','playphrase','player-video','player-audio','player-reading'].forEach(function (n) { add(n + '.html'); });   // tautan antarhalaman kini tanpa .html
     return Promise.all([
       getText('data/card.json').then(function (t) { Object.keys(JSON.parse(t).pages || {}).forEach(add); }).catch(function () {})
     ]).then(function () { return Object.keys(names); });

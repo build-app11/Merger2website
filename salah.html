@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buku kesalahan · Learning Fun</title>
+<script src="pwa.js" defer></script>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F1EFFB;--surface:#fff;--fg:#1E1B3A;--line:#E6E2F6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--line:#2C3160;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--line:#2C3160;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:30rem;margin:0 auto;display:grid;gap:12px}a{color:inherit}
+h1{margin:0;font-size:1.6rem}#q{font-size:1.4rem;font-weight:700;overflow-wrap:anywhere}
+button{font:inherit;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left}
+button.ok{border-color:#1a9d55}button.bad{border-color:#d33}
+#opts{display:grid;gap:8px}
+</style></head><body><main>
+<a href="./">← Beranda</a><h1>Buku kesalahan</h1>
+<div id="info"></div><div id="q"></div><div id="opts"></div><div id="fb" role="status"></div>
+<button id="next" type="button" hidden>Lanjut</button>
+</main>
+<script src="lf-pomodoro.js" defer></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), KEY = 'lf:salah';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const queue = shuffle(Object.keys(load()));
+  function show() {
+    const all = load();
+    while (queue.length && !all[queue[0]]) queue.shift();
+    const k = queue.shift(), it = all[k], left = Object.keys(all).length;
+    $('#next').hidden = true; $('#fb').textContent = ''; $('#opts').textContent = '';
+    $('#info').textContent = left ? left + ' soal di buku' : '';
+    if (!it) { $('#q').textContent = left ? 'Putaran selesai. Muat ulang untuk mencoba lagi.' : 'Tidak ada kesalahan yang perlu diulang. 🎉'; return; }
+    $('#q').textContent = it.q;
+    const others = it.o && it.o.length ? it.o : Object.values(all).map(x => x.a);
+    const wrong = shuffle([...new Set(others)].filter(x => x !== it.a)).slice(0, 3);
+    const choices = wrong.length ? shuffle([it.a, ...wrong]) : ['Lihat jawaban'];
+    choices.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+      b.onclick = () => {
+        [...$('#opts').children].forEach(y => { y.disabled = true; if (y.textContent === it.a) y.classList.add('ok'); });
+        const ok = c === it.a;
+        if (ok) { const now = load(); delete now[k]; try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {} }
+        else b.classList.add('bad');
+        $('#fb').textContent = ok ? '✓ Benar, dihapus dari buku.' : 'Jawaban: ' + it.a;
+        $('#next').hidden = false;
+      };
+      $('#opts').appendChild(b);
+    });
+  }
+  $('#next').onclick = show; show();
+})();
+</script></body></html>

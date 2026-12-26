@@ -470,6 +470,7 @@ body.pos .w.w[class*="pos-"] .pl{background-image:linear-gradient(transparent 68
 .rd .posnote:empty{display:none}
 </style>
 <script src="pwa.js" defer></script>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
 <div id="app"><div class="ld"><p>Memuat halaman…</p><a href="./">Kembali</a></div></div>
@@ -477,6 +478,9 @@ body.pos .w.w[class*="pos-"] .pl{background-image:linear-gradient(transparent 68
 <script src="lf-stats.js"></script>
 <script src="lf-collect.js" data-record></script>
 <script src="lf-api.js"></script>
+<script src="lf-weak.js"></script>
+<script src="lf-report.js"></script>
+<script src="lf-drill.js"></script>
 <script>function createReader(root,cfg){
   const AXTR0=!!cfg.hasTr;
   const WORDS=cfg.words,TERM=/[.!?。！？]["')\]”’）」』]*$/;
@@ -555,6 +559,8 @@ body.pos .w.w[class*="pos-"] .pl{background-image:linear-gradient(transparent 68
       <div class="posnote"></div><div class="rposkey" aria-label="Keterangan warna jenis kata" hidden></div>
       <label class="prow"><span>Terjemahan</span><input type="checkbox" data-a="ta" aria-label="Tampilkan terjemahan"><i class="nun">Tampilkan terjemahan di bawah baris (otomatis jika tidak ada terjemahan bawaan)</i></label>
       <label class="prow" data-row="tl2" hidden><span>Bahasa terjemahan</span><select data-r="tl2" aria-label="Bahasa terjemahan otomatis"></select></label>
+      <div class="fixbox"><button type="button" class="fxb" data-lfdrill="role"><span class="g">🎭</span><span class="t">Main peran</span></button><button type="button" class="fxb" data-lfdrill="blind"><span class="g">🙈</span><span class="t">Dengar dulu</span></button><button type="button" class="fxb" data-lfsleep><span class="g">🌙</span><span class="t">Timer tidur: mati</span></button></div>
+      <div class="fixbox"><button type="button" class="fxb" data-lfreport><span class="g">🚩</span><span class="t">Lapor kesalahan</span></button></div>
       <div class="fixbox">
         <button type="button" class="fxb" data-fx="tg" aria-expanded="false"><span class="g">✎</span><span class="t">Koreksi transkrip</span><span class="ch" aria-hidden="true">›</span></button>
         <div class="fxl" hidden>
@@ -1439,6 +1445,7 @@ function pnReset(dictOnly){
       const r=await fetch(PN_URL+'/v1/score',{method:'POST',body:fd});
       const j=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+      if(window.LFW)LFW.add(ctx.code,j);
       if(ctx.alive()){if(ctx.done)ctx.done(j);(ctx.show||pnShow)(j,ctx)}
     }catch(e){
       if(!ctx.alive())return;
@@ -2473,6 +2480,37 @@ function pnReset(dictOnly){
   applyPref();paintAll(-1);
   if(cfg.startAt){au.addEventListener('loadedmetadata',()=>{au.currentTime=cfg.startAt},{once:true})}
   ui();
+  /* latihan per baris (lf-drill.js): memakai elemen audio sendiri supaya pengulangan bawaan pemutar tidak ikut campur */
+  const drillAu=new Audio();let drillT=0;
+  if(window.LFStats)LFStats.track(()=>!drillAu.paused,()=>LG);   /* waktu latihan ikut dihitung di statistik */
+  window.LFPlayer={
+    slug:cfg.key||'',title:cfg.title||'',
+    lines:()=>SEG.map(g=>{const w=WORDS.slice(g.a,g.z+1);return{start:g.s,end:g.e,text:w.map(x=>x.w).join(/^(ja|zh|th)/.test(LG)?'':' '),tr:w.map(x=>x.tr).filter(Boolean).join(' '),spk:spkAt(g.s)}}),
+    playLine:(k,done)=>{
+      cancelGap();au.pause();
+      if(!drillAu.src)drillAu.src=au.currentSrc||au.src;
+      clearInterval(drillT);
+      const a=segStart(k),b=segEnd(k);
+      drillAu.currentTime=a;drillAu.playbackRate=au.playbackRate;
+      drillAu.play().catch(()=>{});
+      drillT=setInterval(()=>{if(drillAu.ended||(!drillAu.seeking&&drillAu.currentTime>=b)){clearInterval(drillT);drillAu.pause();done()}},60);
+      return()=>{clearInterval(drillT);drillAu.pause()};
+    },
+    pause:()=>{clearInterval(drillT);drillAu.pause();cancelGap();au.pause()}
+  };
+  /* pembicara opsional dari JSON: "speakers": [[detik mulai, "Nama"], ...] */
+  function spkAt(t){let n='';(cfg.speakers||[]).forEach(x=>{if(Array.isArray(x)&&x[0]<=t+0.2)n=String(x[1]||'')});return n}
+  /* kontrol dari layar kunci dan headset */
+  if('mediaSession' in navigator){
+    const ms=navigator.mediaSession,on=(a,fn)=>{try{ms.setActionHandler(a,fn)}catch(e){}};
+    const cur=()=>{let k=0;while(k+1<SEG.length&&SEG[k+1].s<=au.currentTime+0.05)k++;return k};
+    const jump=t=>{cancelGap();au.currentTime=Math.max(0,Math.min(dur(),t))};
+    au.addEventListener('play',()=>{try{ms.metadata=new MediaMetadata({title:cfg.title||document.title,artist:'Learning Fun',artwork:[{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}});
+    on('play',()=>au.play());on('pause',()=>{cancelGap();au.pause()});
+    on('previoustrack',()=>{const k=cur();jump(segStart(au.currentTime-SEG[k].s<1.5?Math.max(0,k-1):k))});
+    on('nexttrack',()=>jump(segStart(Math.min(SEG.length-1,cur()+1))));
+    on('seekbackward',()=>jump(au.currentTime-10));on('seekforward',()=>jump(au.currentTime+10));
+  }
   return{
     getTime:()=>au.currentTime,
     getDur:()=>dur(),
@@ -2838,7 +2876,7 @@ var LFFix=(function(){
     const T=(j.transcript||j.words||[]).map(a=>({w:a[0],s:a[1],e:a[2],b:a[3],h:a[4],p:a[5],tr:a[6]||'',f:a[7]||'',r:a[8]||''}));
     if(!T.length)throw new Error("kosong");
     let endCheck=null;
-    const cfg={words:T,audio:j.audio,key:pv?"preview":(j.slug||f),title:j.title||"",hasPh:T.some(x=>x.p),hasTr:T.some(x=>x.tr),hasFu:T.some(x=>x.f),hasRo:T.some(x=>x.r),lang:/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(j.lang||'')?String(j.lang).toLowerCase():'en',
+    const cfg={words:T,speakers:Array.isArray(j.speakers)?j.speakers:[],audio:j.audio,key:pv?"preview":(j.slug||f),title:j.title||"",hasPh:T.some(x=>x.p),hasTr:T.some(x=>x.tr),hasFu:T.some(x=>x.f),hasRo:T.some(x=>x.r),lang:/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(j.lang||'')?String(j.lang).toLowerCase():'en',
       onTime:(t,ls,le,en)=>{if(endCheck)endCheck(t,ls,le,en)}};
     let exEl=null;
     if(pv){
@@ -2920,5 +2958,6 @@ html .w.on .t{color:var(--ink)}
 .ld.pick input{position:absolute;opacity:0;width:1px;height:1px}
 .ld.pick a{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 22px;border-radius:12px;background:var(--surface);box-shadow:0 4px 14px var(--lf-shadow)}
 </style>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

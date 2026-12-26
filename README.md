@@ -144,6 +144,22 @@ Bila server tidak aktif atau tidak terjangkau, panel menampilkan pesan dan rekam
 - Rekaman hanya disimpan di memori halaman (tidak di `localStorage` atau file). Rekaman dihapus saat panel atau popup ditutup, saat kata lain dibuka, saat merekam ulang, dan saat tab ditutup atau dimuat ulang. Untuk dinilai, rekaman dikirim ke server pronunciada; apakah server menyimpannya bergantung pada `pronunciada_serve.py`.
 - Bila rekaman tidak terdengar saat diputar di HP, naikkan volume media: volume sering sangat kecil tepat setelah merekam.
 
+## Kelemahan ucapan, laporan, dan pengingat
+
+- Setiap rekaman yang dinilai (ketiga pemutar dan `latihan-bunyi.html`) dicatat di `lf:weak` (`lf-weak.js`): kata berskor di bawah 80%, rata-rata 10 skor terakhir tiap bunyi, dan skor harian. Rekamannya sendiri tidak disimpan. Ikut cadangan akun.
+- `latihan-bunyi.html`: daftar bunyi dan kata lemah, plus latihan pasangan minimal (English).
+- `akun.html`: laporan 7 hari dan tombol pengingat harian (file `.ics`).
+- **Lapor kesalahan** di menu ketiga pemutar: `POST /api/report` menambah baris ke `reports/reports.jsonl`. Baca dengan `ADMIN_TOKEN=... npm start`, lalu `GET /api/report` dengan header `X-Admin-Token`. Tanpa server, laporan dibagikan atau disalin dari browser.
+
+## Main peran, dengar dulu, timer tidur, sesi 5 menit
+
+- Menu Player Audio dan Player Video: **Main peran**, **Dengar dulu** (tersembunyi, samar, penuh) dan **Timer tidur** (10/20/30 menit), lewat `lf-drill.js`.
+- Pembicara untuk Main peran: video memakai `lines[].speaker`, audio memakai `"speakers": [[detik, "Nama"]]`, atau awalan `Nama: ` di teks. Tanpa itu, baris dianggap bergantian A/B dan bisa diubah per baris (disimpan di `lf:role:<pelajaran>`).
+- Player Audio bisa dikendalikan dari layar kunci atau headset (Media Session).
+- `sesi.html`: ulas kartu, satu pelajaran terpendek yang belum selesai, lalu shadowing 3 baris.
+- `pomodoro.html`: timer fokus/istirahat (`lf-pomodoro.js`), tetap berjalan antar halaman dan tampil sebagai penghitung kecil di pojok. Selama istirahat, layar penuh menutupi halaman dan pemutaran dijeda (bisa dilewati). Musik relaksasi diputar selama istirahat (dibuat dengan Web Audio, bisa dimatikan).
+- Streak memberi jatah 1 hari libur per 7 hari (`LFG.run`).
+
 ## Langkah per pelajaran di path.html
 
 Tiap pelajaran punya dua langkah: **Pelajaran → Latihan**. Di jalur, tiap unit (5 pelajaran) tersusun: P1 P2 P3 **[Review kosakata]** P4 P5 **[Kuis]**. Review dan Kuis adalah node tersendiri (ikon 🔁 dan 🏆), tidak bisa dilewati, dan node berikutnya terbuka setelah node itu selesai. Pengaturan: `CFG.reviewAfter` (3) dan `CFG.quizAfter` (5) di `path.html`. Progres di `lf:path`: `done[slug]` = Pelajaran, `steps[slug].practice` = Latihan, `gates["deck:<slug P1 unit>"|"quiz:<slug P1 unit>"] = {started, fin, done}`. Pelajaran lama di `legacy` tetap dianggap lengkap, dan node Review/Kuis yang berada sebelum pelajaran yang sudah selesai otomatis dianggap lewat.

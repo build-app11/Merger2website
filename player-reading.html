@@ -11,6 +11,8 @@
 <script src="lf-stats.js"></script>
 <script src="lf-collect.js" data-record></script>
 <script src="lf-api.js"></script>
+<script src="lf-weak.js"></script>
+<script src="lf-report.js"></script>
 <script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -567,6 +569,7 @@ body.pos .s.cur{background:rgba(127,127,127,.15)}
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
 <header class="bar" id="bar" hidden>
@@ -612,6 +615,7 @@ body.pos .s.cur{background:rgba(127,127,127,.15)}
         <small>Pocket TTS © Kyutai · CC BY 4.0</small>
       </div>
     </details>
+    <button class="row" type="button" data-lfreport><i aria-hidden="true">🚩</i><b>Lapor kesalahan</b></button>
     <div id="srv"></div>
     <div id="pmsg" role="status"></div>
     </div>
@@ -1816,6 +1820,7 @@ dpEl.addEventListener('click',e=>{
   else if(a==='say'&&dSt){stop();pkCancel([]);const my=++tok;playText(dSt.q,voiceFor(sl()),sl(),my,null)}
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#dp')&&!e.target.closest('.w'))closeTip()});
+addEventListener('lfp:break',()=>{stop();pkCancel([])});   /* istirahat Pomodoro */
 addEventListener('resize',placeDp);
 
 /* ---------- latih ucapan satu kata lewat pronunciada (sama seperti player-video) ----------
@@ -1977,6 +1982,7 @@ async function pnScore(ctx,blob){
     const r=await fetch(PN_URL+'/v1/score',{method:'POST',body:fd});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    if(window.LFW)LFW.add(ctx.code,j);
     if(ctx.alive()){if(ctx.done)ctx.done(j);(ctx.show||pnShow)(j,ctx)}
   }catch(e){
     if(!ctx.alive())return;
@@ -4251,5 +4257,6 @@ html #setp #spGo{width:100%;min-height:50px;flex:none;border:0;border-radius:14p
 /* tombol putar / jeda */
 html #ctl #bPlay{display:grid;place-items:center;padding:0;border:0;width:62px;height:52px;border-radius:18px;background:var(--lf-grad);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
 </style>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

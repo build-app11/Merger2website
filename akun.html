@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- transisi halaman mulus: aturan harus di <head>; render ditahan sampai navbar terpasang -->
-<style>@view-transition{navigation:auto}</style>
+<style>@view-transition{navigation:auto}#dLangs{overflow-x:auto}
+.lgt{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lgt th,.lgt td{padding:8px 3px;border-bottom:1px solid var(--rule);text-align:right}
+.lgt tr>:first-child{text-align:left}.lgt thead th{color:var(--muted);font-weight:600}.lgt small{display:block;color:var(--muted);font-weight:400}
+</style>
 <link rel="expect" href="#lfnav" blocking="render">
 <script src="theme.js"></script>
 <title>Akun · Learning Fun</title>
@@ -12,6 +16,8 @@
 <meta name="theme-color" content="#0F1020" media="(prefers-color-scheme: dark)">
 <script src="i18n.js"></script>
 <script src="lf-collect.js"></script>
+<script src="lf-goals.js"></script>
+<script src="lf-weak.js"></script>
 <script src="/pwa.js" defer></script>
 <script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -193,9 +199,10 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
-<header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke beranda">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>Learning Fun</a><button class="lf-back" type="button" data-skin-open aria-label="Pilih tema warna" style="margin-left:auto;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.8 2-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="7.5" cy="11.5" r="1.4"/><circle cx="10.5" cy="7.5" r="1.4"/><circle cx="15.5" cy="8" r="1.4"/></g></svg></button></header>
+<header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke beranda">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true" style="background:none;border:0;box-shadow:none;width:40px;height:40px;padding:0;flex:none"><img src="icons/icon.svg" alt="" style="display:block;width:100%;height:100%"></span>Learning Fun</a><button class="lf-back" type="button" data-skin-open aria-label="Pilih tema warna" style="margin-left:auto;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.8 2-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="7.5" cy="11.5" r="1.4"/><circle cx="10.5" cy="7.5" r="1.4"/><circle cx="15.5" cy="8" r="1.4"/></g></svg></button></header>
 <main>
   <section class="hero">
     <h1>Akun</h1>
@@ -211,6 +218,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   <section class="card" id="dash" aria-labelledby="dashT">
     <h2 id="dashT">Dashboard belajar</h2>
     <p id="dashSub">Memuat statistik…</p>
+    <h3>Total sejak awal</h3>
     <div class="dgrid" aria-live="polite">
       <div class="dt c-blue"><i aria-hidden="true">📚</i><b id="dWords">…</b><span>kata dipelajari</span></div>
       <div class="dt c-mint"><i aria-hidden="true">🎧</i><b id="dListen">…</b><span>waktu mendengarkan</span></div>
@@ -218,11 +226,31 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       <div class="dt c-yellow"><i aria-hidden="true">🔥</i><b id="dStreak">…</b><span id="dStreakSub">streak harian</span></div>
     </div>
     <h3>Mendengarkan 7 hari terakhir</h3>
+    <p id="dSum"></p>
     <div class="wk" id="dWeek" role="img" aria-label="Grafik waktu mendengarkan 7 hari terakhir"></div>
     <h3>Perkembangan tiap bahasa</h3>
     <div id="dLangs"></div>
     <p id="dEmpty" hidden>Belum ada aktivitas. Putar audio atau video, selesaikan bacaan, atau review kosa kata, lalu statistiknya muncul di sini.</p>
     <p class="note" id="dNote"></p>
+  </section>
+
+  <section class="card" id="weekly" aria-labelledby="wkT">
+    <h2 id="wkT">Laporan minggu ini</h2>
+    <p>7 hari terakhir dibanding 7 hari sebelumnya.</p>
+    <div class="dgrid" id="wrGrid"></div>
+    <p id="wrTip" style="margin-top:12px;font-weight:600"></p>
+    <a class="btn pri" href="sesi">Mulai sesi 5 menit</a>
+    <a class="btn" href="pomodoro">🍅 Timer Pomodoro</a>
+    <a class="btn" href="latihan-bunyi">Latihan bunyi yang sering salah</a>
+  </section>
+
+  <section class="card" id="reminder" aria-labelledby="rmT">
+    <h2 id="rmT">Pengingat belajar harian</h2>
+    <p>Buka Google Kalender dengan acara harian yang sudah terisi, lalu tekan Simpan. Untuk ganti jam, hapus acara lama di kalender.</p>
+    <label class="opt">Jam <input type="time" id="rmTime" value="19:00" style="width:auto;height:auto;font:inherit;padding:6px 10px"></label>
+    <button class="btn pri" id="rmGoogle" type="button">Buka Google Kalender</button>
+    <button class="btn" id="rmAdd" type="button">iPhone / kalender lain (unduh file)</button>
+    <p id="rmMsg" role="status"></p>
   </section>
 
   <section class="card" id="koleksi" aria-labelledby="kolT">
@@ -544,11 +572,16 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   function streaks(keys) {
     const ns = [...new Set([...keys].map(dnum).filter(n => !isNaN(n)))].sort((a, b) => a - b);
     let best = 0, run = 0, prev = null;
-    for (const n of ns) { run = prev != null && n === prev + 1 ? run + 1 : 1; if (run > best) best = run; prev = n; }
+    let off = -99;
+    for (const n of ns) {   // aturan sama dengan LFG.run: satu hari kosong per 7 hari tidak memutus
+      if (prev != null && n === prev + 1) run++;
+      else if (prev != null && n === prev + 2 && n - 1 - off >= 7) { off = n - 1; run++; }
+      else { run = 1; off = -99; }
+      if (run > best) best = run; prev = n;
+    }
     const set = new Set(ns), today = dnum(day(new Date()));
-    let c = set.has(today) ? today : today - 1, cur = 0;
-    while (set.has(c)) { cur++; c--; }
-    return { cur, best, today: set.has(today) };
+    const cur = LFG.run(k => set.has(dnum(k)));
+    return { cur, best: Math.max(best, cur), today: set.has(today) };
   }
 
   async function dash() {
@@ -601,7 +634,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     $('#dListen').textContent = fmtListen(listen);
     $('#dReads').textContent = readSet.size.toLocaleString('id-ID');
     $('#dStreak').textContent = sk.cur + ' hari';
-    $('#dStreakSub').textContent = 'streak harian · terbaik ' + sk.best + (sk.cur > 0 && !sk.today ? ' · belajar hari ini untuk lanjut' : '');
+    $('#dStreakSub').textContent = 'streak (1 libur/minggu) · terbaik ' + sk.best + (sk.cur > 0 && !sk.today ? ' · belajar hari ini untuk lanjut' : '');
     const empty = !words && !listen && !readSet.size && !active.size;
     $('#dEmpty').hidden = !empty;
     $('#dashSub').textContent = empty ? 'Mulai belajar untuk mengisi dashboard ini.' : 'Ringkasan belajarmu di perangkat ini.';
@@ -621,28 +654,23 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     const wtot = days7.reduce((a, d) => a + (listenBy[d.k] || 0), 0);
     wk.setAttribute('aria-label', 'Waktu mendengarkan 7 hari terakhir, total ' + fmtListen(wtot) + ' (angka di atas batang dalam menit)');
 
+    const hari = days7.filter(d => listenBy[d.k] > 0).length;
+    $('#dSum').textContent = 'Total ' + fmtListen(wtot) + ' · ' + hari + ' dari 7 hari aktif mendengarkan · rata-rata ' + fmtListen(wtot / 7) + ' per hari. Angka di atas batang dalam menit.';
+
     // ---- per bahasa ----
     const box = $('#dLangs'); box.textContent = '';
     lg(learn);
     const list = Object.entries(langs).filter(([c, x]) => c === learn || x.words || x.listen || x.reads || x.done)
       .sort((a, b) => (b[0] === learn) - (a[0] === learn) || (b[1].words + b[1].done + b[1].listen / 60) - (a[1].words + a[1].done + a[1].listen / 60));
+    const tbl = el('table', 'lgt'), head = tbl.createTHead().insertRow(), body = tbl.createTBody();
+    ['Bahasa', 'Kata', 'Dengar', 'Bacaan', 'Latihan'].forEach(t => { const th = el('th', null, t); th.scope = 'col'; head.appendChild(th); });
     list.forEach(([c, x]) => {
-      const row = el('div', 'lgrow'), h = el('div', 'lgh'), b = el('b', null, langName(c));
-      if (c === learn) b.appendChild(el('u', null, 'sedang dipelajari'));
-      h.appendChild(b); h.appendChild(el('span', null, x.total ? x.done + ' dari ' + x.total + ' latihan' : 'belum ada latihan'));
-      row.appendChild(h);
-      if (x.total) {
-        const pct = Math.min(100, Math.round(x.done / x.total * 100)), bar = el('div', 'bar'), fill = el('i');
-        fill.style.width = pct + '%'; if (pct === 0) fill.style.borderRightWidth = '0'; bar.appendChild(fill);
-        bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(pct)); bar.setAttribute('aria-label', 'Progres ' + langName(c));
-        row.appendChild(bar);
-      }
-      const s = el('div', 'lgs');
-      s.appendChild(el('span', null, '📚 ' + x.words.toLocaleString('id-ID') + ' kata'));
-      s.appendChild(el('span', null, '🎧 ' + fmtListen(x.listen)));
-      s.appendChild(el('span', null, '📖 ' + x.reads + ' bacaan'));
-      row.appendChild(s); box.appendChild(row);
+      const row = body.insertRow(), th = el('th', null, langName(c)); th.scope = 'row';
+      if (c === learn) th.appendChild(el('small', null, 'sedang dipelajari'));
+      row.appendChild(th);
+      [x.words.toLocaleString('id-ID'), fmtListen(x.listen), String(x.reads), x.total ? x.done + '/' + x.total : '–'].forEach(v => { row.insertCell().textContent = v; });
     });
+    box.appendChild(tbl);
 
     // simpan ringkasan untuk Evaluasi AI
     evalData = { learn, words, listen, reads: readSet.size, sk, wtot, week: days7.map(d => ({ w: d.w, m: Math.round((listenBy[d.k] || 0) / 60) })), langs: list.map(([c, x]) => ({ name: langName(c), cur: c === learn, ...x })), empty };
@@ -939,7 +967,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   /* ---------- ekspor: zip = akun.json + media.json + media/ ---------- */
   const GROUPS = { path: 'Progres path dan statistik', hafalan: 'Hafalan dan latihan soal', channel: 'Channel dan kata berbintang', koleksi: 'Suka, simpan nanti, riwayat, playlist', setting: 'Pengaturan', notion: 'Catatan Notion', media: 'Media' };
   // pengelompokan kunci localStorage; kunci yang tidak dikenal masuk "Pengaturan"
-  const catOf = k => (k === 'lf:path' || k === 'lf:practice' || k === 'lf:stats' || k === 'lf:goals' || k === 'lf:daily') ? 'path' : (k === 'lf:subs' || k === 'lf:starred') ? 'channel' : /^lf:(likes|later|hist|lists|pos)$/.test(k) ? 'koleksi' : /^(kosakata\.|lf:decks$|lf:types$|lf:soalsets$|lf:soalsel$)/.test(k) ? 'hafalan' : 'setting';
+  const catOf = k => (k === 'lf:path' || k === 'lf:weak' || k === 'lf:salah' || k === 'lf:practice' || k === 'lf:stats' || k === 'lf:goals' || k === 'lf:daily') ? 'path' : (k === 'lf:subs' || k === 'lf:starred') ? 'channel' : /^lf:(likes|later|hist|lists|pos)$/.test(k) ? 'koleksi' : /^(kosakata\.|lf:decks$|lf:types$|lf:soalsets$|lf:soalsel$)/.test(k) ? 'hafalan' : 'setting';
   const picked = () => [...document.querySelectorAll('input[name=part]:checked')].map(i => i.value);
   const canShare = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.zip', { type: 'application/zip' })] })); } catch (e) { return false; } })();
   const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -1136,6 +1164,10 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
         days[d] = o;
       }
       out = { v: 1, days };
+    } else if (k === 'lf:salah') {
+      out = Object.assign({}, a, b);
+    } else if (k === 'lf:weak' && window.LFW) {
+      out = LFW.merge(a, b);
     } else if (k === 'lf:daily') {
       const da = a && typeof a === 'object' ? a : {}, db = b && typeof b === 'object' ? b : {};
       out = Object.assign({}, db, da, { done: Object.assign({}, db.done || {}, da.done || {}) });
@@ -1809,6 +1841,78 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   loadMeta().then(render);
 })();
 </script>
+<script>
+/* laporan mingguan + pengingat kalender */
+(() => {
+  const $ = s => document.querySelector(s);
+  const key = i => { const d = new Date(); d.setDate(d.getDate() - i); return d.toLocaleDateString('sv'); };
+  function week(from) {
+    const w = { listen: 0, words: 0, reads: 0, active: 0, met: 0, sum: 0, n: 0 }, sc = window.LFW ? LFW.days() : {};
+    for (let i = from; i < from + 7; i++) {
+      const k = key(i), p = LFG.progress(k);
+      w.listen += p.listen; w.words += p.words; w.reads += p.reads;
+      if (p.listen > 0 || p.words > 0 || p.reads > 0 || sc[k]) w.active++;
+      if (LFG.met(k)) w.met++;
+      if (sc[k]) { w.sum += sc[k].sum; w.n += sc[k].n; }
+    }
+    w.score = w.n ? Math.round(w.sum / w.n) : null;
+    return w;
+  }
+  function paint() {
+    const a = week(0), b = week(7), grid = $('#wrGrid'); grid.textContent = '';
+    const diff = (x, y, unit) => { if (x == null || y == null) return ''; const d = Math.round(x - y); return d === 0 ? ' · sama' : ' · ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + unit; };
+    [['🎧', 'c-mint', Math.round(a.listen) + ' mnt', 'mendengarkan' + diff(a.listen, b.listen, ' mnt')],
+     ['📚', 'c-blue', String(a.words), 'kata baru' + diff(a.words, b.words, '')],
+     ['🎤', 'c-purple', a.score == null ? '—' : a.score + '%', 'skor ucapan' + diff(a.score, b.score, ' poin')],
+     ['🎯', 'c-yellow', a.met + ' dari 7', 'hari target tercapai' + diff(a.met, b.met, '')]
+    ].forEach(([ic, c, v, t]) => {
+      const d = document.createElement('div'); d.className = 'dt ' + c;
+      const i = document.createElement('i'), bb = document.createElement('b'), s = document.createElement('span');
+      i.textContent = ic; i.setAttribute('aria-hidden', 'true'); bb.textContent = v; s.textContent = t; d.append(i, bb, s); grid.appendChild(d);
+    });
+    const weak = window.LFW ? LFW.sounds((window.LFL && LFL.code) || 'en')[0] : null;
+    $('#wrTip').textContent = !a.active ? 'Saran: mulai dengan satu latihan pendek hari ini.'
+      : weak ? 'Saran: latih bunyi /' + weak.ipa + '/ (rata-rata ' + weak.avg + '%).'
+      : a.active < 4 ? 'Saran: pasang pengingat harian supaya lebih rutin.'
+      : a.score == null ? 'Saran: rekam satu kalimat untuk mengukur ucapanmu.'
+      : 'Bagus, pertahankan ritme ini.';
+  }
+  const tm = $('#rmTime');
+  try { const v = localStorage.getItem('lf:remindtime'); if (/^\d\d:\d\d$/.test(v)) tm.value = v; } catch (e) {}
+  function ics(time) {
+    const [h, m] = time.split(':').map(Number), d = new Date(), pad = n => String(n).padStart(2, '0');
+    d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+    const local = '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00';
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), url = location.origin + location.pathname.replace(/[^/]*$/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Learning Fun//Pengingat//ID', 'BEGIN:VEVENT',
+      'UID:lf-' + Date.now() + '@learningfun', 'DTSTAMP:' + stamp, 'DTSTART:' + local, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+      'SUMMARY:Belajar di Learning Fun', 'DESCRIPTION:Waktunya latihan. ' + url, 'URL:' + url,
+      'BEGIN:VALARM', 'TRIGGER:PT0S', 'ACTION:DISPLAY', 'DESCRIPTION:Belajar di Learning Fun', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  }
+  $('#rmGoogle').onclick = () => {
+    if (!/^\d\d:\d\d$/.test(tm.value)) { $('#rmMsg').textContent = 'Pilih jam dulu.'; return; }
+    try { localStorage.setItem('lf:remindtime', tm.value); } catch (e) {}
+    const [h, m] = tm.value.split(':').map(Number), d = new Date(), pad = n => String(n).padStart(2, '0');
+    d.setHours(h, m, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+    const f = x => '' + x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00';
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Belajar di Learning Fun', dates: f(d) + '/' + f(new Date(+d + 15 * 60000)),
+      ctz: Intl.DateTimeFormat().resolvedOptions().timeZone, recur: 'RRULE:FREQ=DAILY', details: 'Waktunya latihan. ' + location.origin + location.pathname.replace(/[^/]*$/, '') });
+    window.open('https://calendar.google.com/calendar/render?' + q, '_blank', 'noopener');
+    $('#rmMsg').textContent = 'Tekan Simpan di Google Kalender untuk memasang pengingat jam ' + tm.value + '.';
+  };
+  $('#rmAdd').onclick = () => {
+    if (!/^\d\d:\d\d$/.test(tm.value)) { $('#rmMsg').textContent = 'Pilih jam dulu.'; return; }
+    try { localStorage.setItem('lf:remindtime', tm.value); } catch (e) {}
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(tm.value)], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'pengingat-learning-fun.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('#rmMsg').textContent = 'File kalender terunduh. Buka file itu untuk menyimpan pengingat jam ' + tm.value + '.';
+  };
+  paint();
+  addEventListener('storage', paint);
+  addEventListener('pageshow', paint);
+})();
+</script>
 <script src="navbar.js"></script>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id" data-lf="fg" data-nopomo>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pomodoro · Learning Fun</title>
+<meta name="description" content="Timer Pomodoro untuk belajar bahasa: fokus, istirahat, ulangi.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEF2FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="lf-pomodoro.js"></script>
+<script src="pwa.js" defer></script>
+<script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F1EFFB;--surface:#fff;--fg:#1E1B3A;--muted:#6B6890;--line:#E6E2F6;--pri:var(--lf-pri,#6C47FF);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1020;--surface:#1A1C35;--fg:#F2F3FF;--muted:#A9AED6;--line:#2C3160;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 16px 40px}
+main{max-width:30rem;margin:0 auto;display:grid;gap:14px}
+a.back{color:var(--muted);text-decoration:none;font-weight:600;display:inline-block;padding:16px 0 0}
+h1{margin:0;font-size:1.7rem}h2{margin:0;font-size:1.1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center}
+#time{font-size:clamp(3.5rem,20vw,5.5rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+p{margin:4px 0 0;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+button,.row a{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);min-height:46px;padding:8px 18px;cursor:pointer;text-decoration:none}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--lf-onp,#fff)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:left}
+label{font-size:.9rem;font-weight:600}
+input{font:inherit;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+  <div><a class="back" href="./">← Beranda</a><h1>Pomodoro</h1></div>
+  <section class="card">
+    <h2 id="phase"></h2>
+    <div id="time" role="timer"></div>
+    <p id="count"></p>
+    <div class="row">
+      <button class="pri" id="go" type="button"></button>
+      <button id="skip" type="button">⏭ Lewati</button>
+      <button id="reset" type="button">⏹ Hentikan</button>
+    </div>
+    <div class="row"><a href="./">Pilih pelajaran</a><a href="sesi">Sesi 5 menit</a></div>
+    <p>Saat istirahat, layar istirahat menutupi halaman. Timer tetap berjalan saat kamu membuka pelajaran. Bunyi tanda hanya terdengar bila halaman Learning Fun masih terbuka.</p>
+  </section>
+  <section class="card">
+    <h2>Lama waktu (menit)</h2>
+    <div class="grid">
+      <label>Fokus<input type="number" id="focus" min="1" max="120" inputmode="numeric"></label>
+      <label>Istirahat<input type="number" id="short" min="1" max="60" inputmode="numeric"></label>
+      <label>Istirahat panjang<input type="number" id="long" min="1" max="60" inputmode="numeric"></label>
+      <label>Panjang tiap … sesi<input type="number" id="every" min="1" max="12" inputmode="numeric"></label>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), ids = ['focus', 'short', 'long', 'every'];
+  const paint = () => {
+    const s = LFPomo.state();
+    $('#phase').textContent = LFPomo.NAMES[s.phase];
+    $('#time').textContent = LFPomo.fmt(s.left);
+    $('#count').textContent = s.done + ' sesi fokus selesai hari ini';
+    $('#go').textContent = s.running ? '⏸ Jeda' : '▶ Mulai';
+    document.title = (s.running ? LFPomo.fmt(s.left) + ' · ' : '') + 'Pomodoro · Learning Fun';
+  };
+  const fill = () => { const c = LFPomo.state().cfg; ids.forEach(k => { $('#' + k).value = c[k]; }); };
+  $('#go').onclick = () => { LFPomo.state().running ? LFPomo.pause() : LFPomo.start(); paint(); };
+  $('#skip').onclick = () => { LFPomo.skip(); paint(); };
+  $('#reset').onclick = () => { LFPomo.reset(); paint(); };
+  ids.forEach(k => $('#' + k).addEventListener('change', () => { LFPomo.setConfig(Object.fromEntries(ids.map(i => [i, $('#' + i).value]))); fill(); paint(); }));
+  fill(); paint(); setInterval(paint, 250);
+})();
+</script>
+</body>
+</html>

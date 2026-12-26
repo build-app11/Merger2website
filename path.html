@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#F1EFFB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1020" media="(prefers-color-scheme: dark)">
 <script src="i18n.js"></script>
+<script src="lf-goals.js"></script>
 <script>try{var t=JSON.parse(localStorage.getItem('lf:theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,9 +264,10 @@ dialog{border-radius:24px}
 #toast{border:0;border-radius:14px;box-shadow:0 8px 24px var(--lf-shadow)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
-<header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke daftar latihan">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span>Learning Fun</a></header>
+<header class="lf-hd"><a class="lf-back" href="./" aria-label="Kembali ke daftar latihan">←</a><a class="lf-brand" href="./"><span class="lf-logo" aria-hidden="true" style="background:none;border:0;box-shadow:none;width:40px;height:40px;padding:0;flex:none"><img src="icons/icon.svg" alt="" style="display:block;width:100%;height:100%"></span>Learning Fun</a></header>
 
 <main>
   <section class="hero">
@@ -719,10 +721,7 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
     Object.values(S.steps).forEach(o => Object.values(o).forEach(v => ts.push(+v || 0)));
     Object.values(S.gates).forEach(g => g && g.done && ts.push(+g.done || 0));
     const d = new Set(ts.map(t => day(new Date(t))));
-    let c = new Date(), n = 0;
-    if (!d.has(day(c))) c = new Date(Date.now() - 864e5);   // hari ini belum latihan: streak kemarin masih berlaku
-    while (d.has(day(c))) { n++; c = new Date(c - 864e5); }
-    return n;
+    return LFG.run(k => d.has(k));   // 1 hari libur per minggu (lf-goals.js)
   }
 
   /* Susunan jalur per unit: P1 P2 P3 [Review] P4 P5 [Kuis] P6 P7 [Conversation AI]. */
@@ -1193,5 +1192,6 @@ setVh();addEventListener('resize',setVh);addEventListener('orientationchange',()
   } catch (e) {}
 })();
 </script>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

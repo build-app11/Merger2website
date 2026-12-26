@@ -627,6 +627,7 @@ html:root[data-skin]{--accent-ink:var(--on);--accent-text:color-mix(in srgb,var(
 /* layar memuat */
 html #boot a.bk{border:0;border-radius:12px;box-shadow:0 4px 14px var(--lf-shadow)}
 </style>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
 <style>
@@ -645,6 +646,9 @@ html #boot a.bk{border:0;border-radius:12px;box-shadow:0 4px 14px var(--lf-shado
 <script src="lf-stats.js"></script>
 <script src="lf-collect.js" data-record></script>
 <script src="lf-api.js"></script>
+<script src="lf-weak.js"></script>
+<script src="lf-report.js"></script>
+<script src="lf-drill.js"></script>
 <script>
 /* KERANGKA KOSONG: data pelajaran dimuat dari file JSON.
    Alamat: player-video.html?q=nama-pelajaran  ->  data/nama-pelajaran.json */
@@ -802,6 +806,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     TRANSKRIP = convert(j);
     VIDEO_ID = /^[\w-]{11}$/.test(j.videoId || '') ? j.videoId : '';
     JUDUL = String(j.title || 'Shadowing').slice(0, 200);
+    window.LESSON_SPK = (j.lines || []).filter(function (l) { return l && l.speaker; }).map(function (l) { return [l.start, String(l.speaker)]; });
     window.LESSON_LANG = j.lang || 'en'; window.LESSON_ZH = j.zhScript || 'simp';
     [['category', j.category], ['keywords', Array.isArray(j.tags) ? j.tags.join(', ') : '']].forEach(function (p) {
       if (!p[1]) return;
@@ -1060,6 +1065,10 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
         <input type="range" id="fsRange" min="80" max="200" step="10" value="100" aria-label="Ukuran font">
         <button id="fsUp" aria-label="Perbesar font">A+</button>
       </div>
+      <button type="button" data-lfdrill="role"><span class="g">🎭</span><span class="t">Main peran</span></button>
+      <button type="button" data-lfdrill="blind"><span class="g">🙈</span><span class="t">Dengar dulu</span></button>
+      <button type="button" data-lfsleep><span class="g">🌙</span><span class="t">Timer tidur: mati</span></button>
+      <button type="button" data-lfreport><span class="g">🚩</span>Lapor kesalahan</button>
       <div class="fixbox">
         <button id="fixToggle" type="button" aria-expanded="false" aria-controls="fixList"><span class="g">✎</span><span class="t">Koreksi transkrip</span><span class="ch" aria-hidden="true">›</span></button>
         <div id="fixList" hidden>
@@ -1584,6 +1593,34 @@ function play() {
 }
 function pause() { if (ytMode()) yt.pauseVideo(); else clock.playing = false; }
 if (window.LFStats) LFStats.track(isPlaying, () => window.LESSON_LANG);
+/* latihan per baris (lf-drill.js) */
+(() => {
+  const list = () => DATA.map((d, i) => i).filter((i) => !DATA[i].m);
+  const spkAt = (t) => { let n = ''; (window.LESSON_SPK || []).forEach((x) => { if (x[0] <= t + 0.35) n = x[1]; }); return n; };
+  let watch = 0;
+  const stop = () => { clearInterval(watch); pause(); };
+  window.LFPlayer = {
+    slug: new URLSearchParams(location.search).get('q') || VIDEO_ID, title: JUDUL,
+    lines: () => list().map((i) => ({ start: DATA[i].s, end: DATA[i].le, text: DATA[i].en, tr: DATA[i].tr || '', spk: spkAt(DATA[i].s) })),
+    playLine: (k, done) => {
+      const d = DATA[list()[k]];
+      clearInterval(watch);
+      if (loopIdx != null) setLoop(null);
+      if (sh.on) shStop('latihan lain dimulai');
+      seek(d.s); play();
+      const t0 = performance.now();
+      let arrived = false;
+      watch = setInterval(() => {
+        const t = time();
+        /* YouTube butuh waktu untuk melompat: tunggu sampai posisinya benar-benar di awal baris */
+        if (!arrived) { arrived = t >= d.s - 0.6 && t < Math.max(d.s + 1, d.le - 0.1); if (performance.now() - t0 < 8000) return; }
+        if (t >= d.le - 0.05 || (!isPlaying() && t >= dur() - 0.3)) { stop(); done(); }
+      }, 60);
+      return stop;
+    },
+    pause: stop
+  };
+})();
 function setRate(r) {
   rate = r;
   if (ytMode()) yt.setPlaybackRate(r);
@@ -2359,6 +2396,7 @@ async function pracScore(ctx, blob) {
     const r = await fetch(PRON_URL + '/v1/score', { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if (window.LFW) LFW.add(ctx.code, j);
     if (ctx.alive()) { if (ctx.done) ctx.done(j); pracShow(j, ctx); }   /* rekam ulang hanya latihan: bila popup sudah ditutup, hasilnya dibuang */
   } catch (e) {
     if (!ctx.alive()) return;
@@ -3131,6 +3169,7 @@ async function pronScore(i, blob) {
     const r = await fetch(PRON_URL + '/v1/score', { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if (window.LFW) LFW.add(PRON_LANG, j);
     pronLine(i, toks, j);
   } catch (e) {
     if (pronWarned) return;
@@ -3930,5 +3969,6 @@ loadYouTube();
   }, 300);
 })();
 </script>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>

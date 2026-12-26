@@ -9,7 +9,8 @@
    LFG.today()                   { listen (menit, pecahan), reads, words } hari ini
    LFG.progress(tanggal)         sama, untuk tanggal tertentu
    LFG.met(tanggal)              true bila semua target aktif tercapai (minimal satu target aktif)
-   LFG.streak()                  hari beruntun target tercapai; hari ini yang belum tercapai tidak memutus
+   LFG.streak()                  hari beruntun target tercapai; hari ini yang belum tercapai tidak memutus, 1 hari libur per minggu
+   LFG.run(fn)                   aturan yang sama untuk ukuran lain: fn(tanggal) -> true bila hari itu terisi
    LFG.pick(slugs, valid)        slug tantangan hari ini: dipilih sekali per hari dari slugs, lalu tetap selama masih ada di valid
    LFG.challengeDone(slug)       true bila tantangan selesai hari ini (lihat aturan di bawah)
    LFG.markDone(slug)            catat tantangan selesai
@@ -41,11 +42,18 @@
     for (var f in g) { if (g[f] > 0) { on = true; if (p[f] < g[f]) return false; } }
     return on;
   }
-  function streak() {
-    var k = dayKey(), n = 0; if (!met(k)) k = shift(k, -1);
-    while (n < 4000 && met(k)) { n++; k = shift(k, -1); }
+  /* hari beruntun dengan jatah 1 hari libur per 7 hari: satu hari kosong tidak memutus rentetan (dan tidak ikut dihitung),
+     dua hari kosong berurutan tetap memutus. Hari ini yang belum diisi tidak dianggap libur. */
+  function run(has) {
+    var k = dayKey(), n = 0, off = -99; if (!has(k)) k = shift(k, -1);
+    for (var i = 0; i < 4000; i++, k = shift(k, -1)) {
+      if (has(k)) n++;
+      else if (i - off >= 7 && has(shift(k, -1))) off = i;
+      else break;
+    }
     return n;
   }
+  function streak() { return run(met); }
   function daily() { var v = rd(KD, null); v = isObj(v) ? v : {}; if (!isObj(v.done)) v.done = {}; return v; }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function pick(slugs, valid) {   /* valid: semua slug yang boleh (pilihan lama di luar daftar ini dibuang) */
@@ -79,7 +87,7 @@
   window.LFG = {
     DEFAULTS: DEF, day: dayKey, goals: goals,
     setGoals: function (g) { g = g || {}; return wr(KG, { listen: num(g.listen, 600, DEF.listen), reads: num(g.reads, 50, DEF.reads), words: num(g.words, 500, DEF.words) }); },
-    today: function () { return progress(); }, progress: progress, met: met, streak: streak,
+    today: function () { return progress(); }, progress: progress, met: met, streak: streak, run: run,
     pick: pick, challengeDone: challengeDone, markDone: markDone, challengeStreak: challengeStreak
   };
 })();

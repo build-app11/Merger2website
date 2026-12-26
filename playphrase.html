@@ -455,11 +455,12 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .rd-prog i{background:var(--lf-pri)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="lf-pomodoro.js" defer></script>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="lf-left"><a class="lf-back" href="./" aria-label="Kembali ke index">←</a><div class="brand"><span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="#fff" stroke="#14162B" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="bn">PhraseClip</span></div></div>
+    <div class="lf-left"><a class="lf-back" href="./" aria-label="Kembali ke index">←</a><div class="brand"><span class="logo" aria-hidden="true" style="background:none;border:0;box-shadow:none;width:40px;height:40px;padding:0;flex:none"><img src="icons/icon.svg" alt="" style="display:block;width:100%;height:100%"></span><span class="bn">PhraseClip</span></div></div>
     <div class="hd-right">
       <div class="status" id="status" aria-live="polite">Memuat data…</div>
       <div class="seg" id="seg" role="tablist" aria-label="Mode tampilan" data-m="video">
@@ -1499,5 +1500,6 @@ try{ const sm = localStorage.getItem('lf:pc-mode'); if(sm === 'read' || sm === '
 if(mode !== 'web' && !loaded[mode]) ensureLoaded(mode);
 </script>
 <script src="navbar.js"></script>
+<script src="lf-tour.js" defer></script>
 </body>
 </html>
