@@ -26,8 +26,20 @@ h1{margin:0;font-size:1.7rem}h2{margin:0;font-size:1.1rem}p{margin:4px 0 0;color
 .card a{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:var(--pri);color:var(--lf-onp,#fff);font-weight:600;text-decoration:none}
 .card a[hidden]{display:none}
 .card.done{opacity:.6}
+/* tata letak responsif: kartu membagi tinggi layar */
+body{padding:env(safe-area-inset-top) 12px calc(16px + env(safe-area-inset-bottom))}
+main{width:100%;display:flex;flex-direction:column;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.card{flex:1;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+h2{font-size:1.25rem}
+.card a{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:auto}
+.card p{margin:6px 0 14px}
+@media(min-width:760px){
+main{max-width:68rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;align-content:start;min-height:0}
+main>div{grid-column:1/-1}
+}
 </style>
 <script src="lf-pomodoro.js" defer></script>
+<script src="lf-pintasan.js" defer></script>
 </head>
 <body>
 <main>

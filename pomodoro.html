@@ -32,7 +32,24 @@ button.pri{background:var(--pri);border-color:var(--pri);color:var(--lf-onp,#fff
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:left}
 label{font-size:.9rem;font-weight:600}
 input{font:inherit;width:100%;margin-top:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+/* tata letak responsif: isi layar, tanpa ruang kosong */
+body{padding:env(safe-area-inset-top) 12px calc(16px + env(safe-area-inset-bottom))}
+main{width:100%;display:flex;flex-direction:column;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.card{display:flex;flex-direction:column;justify-content:center;min-width:0}
+main>.card:first-of-type{flex:1;container-type:inline-size}
+#time{font-size:clamp(4.5rem,28vw,9rem);font-size:clamp(4.5rem,30cqi,12rem);margin:clamp(8px,3vh,32px) 0}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.row+.row{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+button,.row a{display:flex;gap:4px;white-space:nowrap;font-size:clamp(.82rem,3.8vw,1rem);align-items:center;justify-content:center;min-width:0;padding:8px 6px;min-height:52px;line-height:1.2}
+.card p:last-child{margin-top:14px;font-size:.85rem}
+label{display:flex;flex-direction:column;justify-content:flex-end}
+input{min-height:48px;font-size:1.2rem;text-align:center}
+@media(min-width:760px){
+main{max-width:68rem;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:start;align-items:start;min-height:0}
+main>div{grid-column:1/-1}
+}
 </style>
+<script src="lf-pintasan.js" defer></script>
 </head>
 <body>
 <main>

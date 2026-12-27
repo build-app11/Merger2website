@@ -720,6 +720,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .grid .card.card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 </style>
 <script src="lf-pomodoro.js" defer></script>
+<script src="lf-pintasan.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#halaman">Lewati ke daftar latihan</a>
@@ -1446,6 +1447,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
         + (r.read ? (() => { const ss = offSlugs(r), on = ss.every(x => offMap()[x]); return `<span class="qb" role="button" tabindex="0" data-qa="off" data-slugs="${esc(ss.join(','))}" aria-pressed="${on}" aria-label="${on ? 'Hapus unduhan offline' : 'Unduh untuk dibaca offline'}" title="${on ? 'Hapus unduhan offline' : 'Unduh untuk dibaca offline'}">${ICO.off(on)}</span>`; })() : '')
         + `</span>`;
     };
+    window.lfIco = ICO;
     const fol = r => {
       if (!r.channel) return '';
       const on = isSub(r.channel);
@@ -1531,7 +1533,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       </a></li>`;
     }).join('') + (cards.length > visible.length
       ? `<li class="more" style="grid-column:1/-1;justify-content:center"><button class="btn btn-small" type="button" data-act="more">Muat lebih banyak (${visible.length} dari ${cards.length})</button></li>` : '');
-    const lama = elList.querySelectorAll(':scope > li:not(.more)').length;
+    const lama = elList.querySelectorAll(':scope > li:not(.more):not([data-unduh])').length;
     if (tambah && lama && lama < visible.length) {
       const t = document.createElement('template');
       t.innerHTML = html;
@@ -1622,55 +1624,12 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     state.tag = state.tag === b.dataset.tag ? '' : b.dataset.tag;
     render();
   });
-  const onCardOpen = e => { if (e.target.closest('[data-chan]')) return; const a = e.target.closest('a.card'); if (a) { markSeen(a.dataset.path); if (isLesson(a.dataset.path)) LFC.record(slugOf(a.dataset.path)); } };
+  const onCardOpen = e => { if (e.target.closest('[data-chan]')) return; const a = e.target.closest('a.card'); if (a && a.dataset.path) { markSeen(a.dataset.path); if (isLesson(a.dataset.path)) LFC.record(slugOf(a.dataset.path)); } };
 
   /* ---------- Koleksi: suka, simpan nanti, riwayat, playlist ---------- */
   /* ---------- Target harian dan tantangan harian ---------- */
   const elDash = $('#dash');
   const fmtMin = m => (m >= 10 ? Math.floor(m) : Math.floor(m * 10) / 10);
-  /* kartu "Tugas hari ini": flashcard jatuh tempo, pelajaran terakhir, dan kata ucapan yang masih lemah */
-  function todayCard(bySlug) {
-    const h = LFC.history().find(x => bySlug.has(x.s)), last = h && bySlug.get(h.s);
-    const weak = window.LFW ? LFW.words((window.LFL && LFL.code) || 'en').length : 0;
-    const row = (text, href, label, extra) => `<div class="drow"><span>${text}</span><span class="sp"></span><a class="btn btn-small" href="${esc(href)}"${extra || ''}>${label}</a></div>`;
-    let salah = 0; try { salah = Object.keys(JSON.parse(localStorage.getItem('lf:salah')) || {}).length; } catch (e) {}
-    return `<section class="dcard" aria-label="Tugas hari ini">
-        <h3>📋 Tugas hari ini</h3>
-        <div id="dueRow" hidden></div>
-        ${last ? row('Terakhir dibuka: <b>' + esc(last.title) + '</b>', hrefOf(last.path, last.audio, last.read), 'Lanjutkan', ' data-path="' + esc(last.path) + '" data-daily="1"') : row('Mulai pelajaran pertamamu', 'path', 'Mulai')}
-        ${salah ? row(salah + ' jawaban kuis perlu diulang', 'salah', 'Ulang') : ''}
-        ${weak ? row(weak + ' kata masih perlu latihan ucapan', 'latihan-bunyi', 'Latih') : ''}
-      </section>`;
-  }
-  /* jumlah kartu jatuh tempo, dibaca dari database Kosa Kata tanpa mengubahnya */
-  function countDue() {
-    return new Promise(res => {
-      try {
-        const r = indexedDB.open('kosakata-anki');
-        r.onupgradeneeded = () => r.transaction.abort();   // belum ada database: jangan dibuat di sini
-        r.onerror = e => { e.preventDefault(); res(0); };
-        r.onsuccess = () => {
-          const db = r.result;
-          try {
-            const q = db.transaction('cards').objectStore('cards').getAll();
-            q.onsuccess = () => {
-              const now = Date.now(), day = t => new Date(t - 4 * 3600000).toLocaleDateString('sv');   // hari baru mulai pukul 04.00, seperti Kosa Kata
-              res(q.result.filter(c => !c.susp && c.bury !== day(now) && c.due != null && (c.state === 'review' ? day(c.due) <= day(now) : (c.state === 'learn' || c.state === 'relearn') && c.due <= now)).length);
-              db.close();
-            };
-            q.onerror = () => { res(0); db.close(); };
-          } catch (e) { res(0); db.close(); }
-        };
-      } catch (e) { res(0); }
-    });
-  }
-  function fillDue() {
-    countDue().then(n => {
-      const el = document.getElementById('dueRow'); if (!el || !n) return;
-      el.className = 'drow'; el.hidden = false;
-      el.innerHTML = `<span><b>${n}</b> kartu perlu diulang</span><span class="sp"></span><a class="btn btn-small" href="kosakata">Ulang</a>`;
-    });
-  }
   function renderDash(all) {
     if (!all.length) { elDash.hidden = true; return; }
     const g = LFG.goals(), p = LFG.today(), streak = LFG.streak();
@@ -1687,7 +1646,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     if (ch && LFG.challengeDone(ps)) LFG.markDone(ps);
     const done = !!ch && LFG.challengeDone(ps), cs = LFG.challengeStreak();
     elDash.hidden = false;
-    elDash.innerHTML = todayCard(bySlug) + `<section class="dcard goals" aria-label="Target hari ini">
+    elDash.innerHTML = `<section class="dcard goals" aria-label="Target hari ini">
         <h3>🎯 Target hari ini<small>${streak ? '<span title="Satu hari libur per minggu tidak memutus">🔥 ' + streak + ' hari beruntun</span>' : 'Belum ada rentetan'}</small></h3>
         ${meter('listen', 'Mendengarkan', 'mnt')}${meter('reads', 'Bacaan selesai', 'bacaan')}${meter('words', 'Kata baru', 'kata')}
         <div class="drow"><a class="btn btn-small" href="sesi">⏱ Sesi 5 menit</a><a class="btn btn-small" href="pomodoro">🍅 Pomodoro</a><span class="sp"></span><button class="btn btn-small" type="button" data-dact="goals">Atur target</button></div>
@@ -1697,7 +1656,6 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
         ${ch ? `<span class="dt">${esc(ch.title)}</span><p class="dd">${done ? 'Selesai hari ini. Sampai besok!' : esc(ch.read ? 'Baca sampai selesai dan ketuk Selesai.' : 'Selesaikan pelajaran ini hari ini (dengarkan minimal 3 menit atau tandai selesai di path).')}</p>
         <div class="drow"><a class="btn btn-small" href="${esc(hrefOf(ch.path, ch.audio, ch.read))}" data-path="${esc(ch.path)}" data-daily="1">${done ? 'Buka lagi' : 'Mulai'}</a></div>` : '<p class="dd">Belum ada pelajaran untuk bahasa ini.</p>'}
       </section>`;
-    fillDue();
   }
   const slugOf2 = r => slugOf(r.path);
   elDash.addEventListener('click', e => {
@@ -1777,6 +1735,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     else openPicker(s);
   }
   const rerender = () => { if (state.loaded) render(); };
+  window.lfUI = { PLAY_SVG, CLOCK_SVG, MIC_SVG, WAVE_L, WAVE_R, FILL, qaAct, toggleSub, getSubs, getSeen, markSeen };
   addEventListener('lfc:change', rerender);
   addEventListener('storage', e => { if (/^lf:(likes|later|hist|lists)$/.test(e.key || '')) rerender(); });
   elList.addEventListener('click', e => {
@@ -2165,8 +2124,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   };
   document.addEventListener('click', klik, true);
   document.addEventListener('keydown', klik, true);
-  const grid = document.querySelector('.grid');
-  if (grid) new MutationObserver(nanti).observe(grid, { childList: true, subtree: true });
+  new MutationObserver(nanti).observe(document.body, { childList: true, subtree: true });
   new MutationObserver(nanti).observe(document.documentElement, { attributeFilter: ['data-layout'] });
   nanti();
 })();
@@ -2205,7 +2163,6 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 .pod-back[hidden] { display: none; }
 .pod-card .pod-list { margin-top: 10px; }
 /* sampul podcast persegi utuh */
-:root .pod-card .pod-list .card.audio .atop { aspect-ratio: 1 / 1 !important; height: auto !important; }
 .pod-back { padding: 4px 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .pod-wave { display: none; align-items: center; justify-content: center; gap: 3px; height: 30px; margin-top: 6px; }
 .pod-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--ink); transform: scaleY(.25); animation: pod-wave .7s ease-in-out infinite alternate; }
@@ -2213,6 +2170,87 @@ li.putar .pod-wave { display: flex; }
 @keyframes pod-wave { to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .pod-wave i { animation: none; transform: scaleY(.6); } }
 </style>
+<script id="kartu-ekstra-js">
+/* Card musik & podcast memakai susunan yang sama dengan card pelajaran. */
+(() => {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const warna = ['yellow', 'coral', 'mint', 'blue'];
+  const baca = () => { try { return JSON.parse(localStorage.getItem('lf:ekstra')) || {}; } catch { return {}; } };
+
+  const tombolQa = slug => {
+    const I = window.lfIco, L = window.LFC;
+    if (!I || !L) return '';
+    const lk = L.likes().includes(slug), lt = L.later().includes(slug), n = L.lists().filter(l => l.items.includes(slug)).length;
+    const b = (q, on, label, isi) => `<span class="qb" role="button" tabindex="0" data-qa="${q}" aria-pressed="${on}" aria-label="${label}" title="${label}">${isi}</span>`;
+    return b('like', lk, lk ? 'Hapus dari suka' : 'Suka', I.like(lk))
+      + b('later', lt, lt ? 'Hapus dari simpan untuk nanti' : 'Simpan untuk nanti', I.later(lt))
+      + b('list', n > 0, 'Simpan ke playlist', I.list() + (n ? `<b>${n}</b>` : ''));
+  };
+  const chipFol = nama => {
+    const on = window.lfUI.getSubs().has(nama.toLowerCase());
+    return `<span class="fol" role="button" tabindex="0" data-chan="${esc(nama)}" aria-pressed="${on}" title="${on ? 'Berhenti mengikuti' : 'Ikuti'}"><i aria-hidden="true">${on ? '✓' : '＋'}</i>${esc(nama)}</span>`;
+  };
+
+  window.lfKartu = o => {
+    const U = window.lfUI, audio = o.tipe === 'audio';
+    const a = document.createElement('a');
+    a.className = `card ${audio ? 'audio ' : ''}c-${warna[o.n % warna.length]}`;
+    a.href = o.href;
+    a.dataset.glyph = '♪';
+    a.dataset.x = o.slug || '';
+    const filler = U.FILL[audio ? 'audio' : 'video'];
+    const d = String(o.isi || '').trim(), desc = d.length >= 60 ? d : (d ? d + ' · ' : '') + filler;
+    const img = o.gambar ? `<img src="${esc(o.gambar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="big" aria-hidden="true">♪</span>';
+    const atas = audio
+      ? `<span class="atop"><span class="arow"><span class="badge"><i aria-hidden="true">${U.MIC_SVG}</i>Podcast</span>${o.meta ? `<span class="meta">${U.CLOCK_SVG}${esc(o.meta)}</span>` : ''}</span><span class="deck" aria-hidden="true">${U.WAVE_L}<span class="disc">${img}</span>${U.WAVE_R}</span></span>`
+      : `<span class="media">${img}${o.gambar ? `<span class="play" aria-hidden="true">${U.PLAY_SVG}</span>` : ''}</span>`;
+    const seen = o.slug && U.getSeen().has(o.slug) ? '<span class="pill seen">Sudah dicoba</span>' : '';
+    const go = `<span class="go">${audio ? U.PLAY_SVG : ''}${esc(o.tombol)}</span>`;
+    a.innerHTML = `${atas}<span class="info">
+      <span class="pills">
+        <span class="prow"><span class="pill cat">${esc(o.kategori)}</span> ${seen} ${o.slug ? `<span class="qa" data-slug="${esc(o.slug)}">${tombolQa(o.slug)}</span>` : ''}</span>
+        <span class="prow"><span class="fslot">${o.channel ? chipFol(o.channel) : ''}</span></span>
+      </span>
+      <span class="t">${esc(o.judul)}</span>
+      <span class="desc">${esc(desc)}</span>
+      <span class="tags">${o.tags.filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>
+      ${audio ? `<span class="rule">${go}</span>` : go}
+    </span>`;
+    return a;
+  };
+
+  const segarkan = () => document.querySelectorAll('.card[data-x]').forEach(a => {
+    const qa = a.querySelector('.qa'), f = a.querySelector('.fol');
+    if (qa) qa.innerHTML = tombolQa(a.dataset.x);
+    if (f) f.outerHTML = chipFol(f.dataset.chan);
+  });
+
+  /* Data judul/gambar disimpan supaya halaman Akun bisa menampilkan musik & podcast di Koleksi. */
+  const simpan = a => {
+    if (!a.dataset.x) return;
+    const m = baca(), img = a.querySelector('img');
+    m[a.dataset.x] = { title: a.querySelector('.t').textContent, image: img ? img.src : '', href: a.getAttribute('href'), kind: a.classList.contains('audio') ? 'Podcast' : 'Musik' };
+    try { localStorage.setItem('lf:ekstra', JSON.stringify(m)); } catch {}
+  };
+
+  const tekan = e => {
+    const a = e.target.closest && e.target.closest('.card[data-x]');
+    if (!a) return;
+    const q = e.target.closest('[data-qa]'), f = e.target.closest('[data-chan]');
+    if (e.type === 'keydown' && (!(q || f) || (e.key !== 'Enter' && e.key !== ' '))) return;
+    if (q || f) {
+      e.preventDefault(); e.stopPropagation();
+      if (q) { if (a.getAttribute('href') !== '#') simpan(a); window.lfUI.qaAct(q); }
+      else window.lfUI.toggleSub(f.dataset.chan);
+      segarkan();
+    } else if (a.dataset.x && a.getAttribute('href') !== '#') { simpan(a); window.lfUI.markSeen(a.dataset.x); }
+  };
+  document.addEventListener('click', tekan, true);
+  document.addEventListener('keydown', tekan, true);
+  addEventListener('lfc:change', segarkan);
+  addEventListener('lf:loaded', segarkan);
+})();
+</script>
 <script id="pod-js">
 (() => {
   const row = document.getElementById('tagrow'), tags = document.getElementById('tags');
@@ -2229,16 +2267,8 @@ li.putar .pod-wave { display: flex; }
   note.setAttribute('role', 'status');
   const list = el('ul', { className: 'pod-list grid' });
   const warna = ['yellow', 'coral', 'mint', 'blue'];
-  // kartu dengan bentuk yang sama seperti kartu pelajaran audio
-  const kartu = (n, { href, gambar, label, info, judul, isi }) => {
-    const span = (className, ...kids) => el('span', { className }, ...kids);
-    const atas = span('arow', span('badge', 'Podcast'));
-    if (info) atas.append(span('meta', info));
-    const desc = span('desc', isi || '');
-    return el('a', { className: 'card audio c-' + warna[n % warna.length], href },
-      span('atop', atas, span('deck', span('disc', el('img', { src: gambar || '', alt: '', loading: 'lazy' })))),
-      span('info', span('pills', span('prow', span('pill cat', label || 'Podcast'))), span('t', judul || ''), desc));
-  };
+  const kartu = (n, { id, href, gambar, kategori, channel, meta, judul, isi, tags, tombol }) =>
+    window.lfKartu({ tipe: 'audio', n, slug: id, href, gambar, meta, kategori: kategori || 'Podcast', channel, judul: judul || '', isi, tags: ['Audio', ...(tags || [])], tombol: tombol || 'Dengar' });
   const card = el('section', { className: 'pod-card', hidden: true }, form, note);
   const back = el('button', { type: 'button', className: 'pod-back', hidden: true, textContent: '← Kembali', onclick: () => form.requestSubmit() });
   card.append(back, list);
@@ -2293,9 +2323,12 @@ li.putar .pod-wave { display: flex; }
     note.textContent = eps.length ? p.collectionName + ' · ' + eps.length + ' episode' : 'Episode tidak tersedia untuk podcast ini.';
     back.hidden = false;
     eps.forEach((e, n) => list.append(el('li', {}, kartu(n, {
+      id: 'pod-' + Number(p.collectionId) + '-' + Number(e.trackId),
       href: 'podcast?id=' + Number(p.collectionId) + '&ep=' + Number(e.trackId),
       gambar: e.artworkUrl600 || e.artworkUrl160 || p.artworkUrl600 || p.artworkUrl100,
-      label: new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' }) + (e.trackTimeMillis ? ' · ' + Math.max(1, Math.round(e.trackTimeMillis / 60000)) + ' mnt' : ''),
+      kategori: p.primaryGenreName, channel: p.collectionName,
+      meta: e.trackTimeMillis ? Math.max(1, Math.round(e.trackTimeMillis / 60000)) + ' mnt' : '',
+      tags: [new Date(e.releaseDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })],
       judul: e.trackName, isi: (e.description || '').replace(/<[^>]*>/g, ' ')
     }))));
   };
@@ -2315,7 +2348,7 @@ li.putar .pod-wave { display: flex; }
     load('https://itunes.apple.com/search?media=podcast&limit=12&term=' + encodeURIComponent(q), results => {
       note.textContent = results.length ? '' : 'Podcast tidak ditemukan.';
       results.forEach((p, n) => {
-        const k = kartu(n, { href: '#', gambar: p.artworkUrl600 || p.artworkUrl100, label: p.primaryGenreName, info: p.trackCount ? p.trackCount + ' episode' : '', judul: p.collectionName, isi: p.artistName });
+        const k = kartu(n, { href: '#', gambar: p.artworkUrl600 || p.artworkUrl100, kategori: p.primaryGenreName, channel: p.artistName, tags: [p.trackCount ? p.trackCount + ' episode' : ''], judul: p.collectionName, isi: p.artistName, tombol: 'Lihat episode' });
         k.onclick = ev => { ev.preventDefault(); load('https://itunes.apple.com/lookup?entity=podcastEpisode&limit=20&id=' + Number(p.collectionId), r => feed(p, r)); };
         list.append(el('li', {}, k));
       });
@@ -2361,18 +2394,8 @@ li.putar .pod-wave { display: flex; }
   note.setAttribute('role', 'status');
   const list = el('ul', { className: 'grid' });
   const warna = ['yellow', 'coral', 'mint', 'blue'];
-  /* kartu dengan bentuk yang sama seperti kartu pelajaran video, jadi ikut tata letak yang aktif */
-  const kartu = (n, { href, gambar, judul, isi, tombol }) => {
-    const span = (className, ...kids) => el('span', { className }, ...kids);
-    const media = gambar
-      ? span('media', el('img', { src: gambar, alt: '', width: 320, height: 180, loading: 'lazy' }), span('play'))
-      : span('media', span('big', '♪'));
-    if (gambar) media.lastChild.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
-    const a = el('a', { className: 'card c-' + warna[n % warna.length], href }, media,
-      span('info', span('pills', span('prow', span('pill cat', 'Music'))), span('t', judul), span('desc', isi), span('go', tombol)));
-    a.dataset.glyph = '♪';
-    return a;
-  };
+  const kartu = (n, { id, href, gambar, channel, judul, isi, tags, tombol }) =>
+    window.lfKartu({ tipe: 'video', n, slug: id, href, gambar, kategori: 'Music', channel, judul, isi, tags: ['Video', ...(tags || [])], tombol });
   const input = el('input', { type: 'search', autocomplete: 'off', placeholder: 'Cari musik di YouTube atau tempel link' });
   input.setAttribute('aria-label', 'Cari musik di YouTube');
   input.setAttribute('enterkeyhint', 'search');
@@ -2569,6 +2592,7 @@ li.putar .pod-wave { display: flex; }
           note.textContent = r.length ? 'Hasil dari YouTube' : 'Tidak ada video musik yang cocok. Periksa ejaan judul atau nama penyanyi.';
           r.forEach((x, n) => list.append(el('li', {}, kartu(n, {
             href: 'player-video?music=' + encodeURIComponent(x.id) + '&t=' + encodeURIComponent(x.title + (x.by && !/ [-–|] /.test(x.title) ? ' ' + x.by.replace(/ - Topic$|VEVO$/i, '') : '')) + (x.d > 0 ? '&d=' + x.d : '') + '&a=' + encodeURIComponent(x.by.replace(/ - Topic$/i, '')),
+            id: 'music-' + x.id, channel: x.by.replace(/ - Topic$/i, ''), tags: [x.d > 0 ? Math.floor(x.d / 60) + ':' + String(Math.floor(x.d % 60)).padStart(2, '0') : ''],
             gambar: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', judul: x.title, isi: x.by, tombol: 'Latihan'
           }))));
           return;
@@ -2585,7 +2609,7 @@ li.putar .pod-wave { display: flex; }
   const sync = () => {
     const on = tags.querySelector('[data-tag="music"][aria-pressed="true"], [data-tag="musik"][aria-pressed="true"]');
     if (!on && opened) reset();
-    box.hidden = !on || !!lessons.querySelector('.card');
+    box.hidden = !on || !!lessons.querySelector('li:not([data-unduh]) > .card');
     if (box.hidden) { closeSug(); return; }
     const q = lq.value.trim();
     tanya.textContent = q ? 'Musik “' + q + '” tidak ada di daftar pelajaran.' : 'Belum ada pelajaran di tag Music.';
@@ -2610,56 +2634,74 @@ li.putar .pod-wave { display: flex; }
 .unduh { margin-bottom: 18px; }
 .unduh[hidden] { display: none; }
 .pod-card .unduh { margin-top: 12px; }
-.unduh:not([hidden]) ~ #list .empty { display: none; }
-:root .unduh .card.audio .atop { aspect-ratio: 1 / 1 !important; height: auto !important; }
+#list:has([data-unduh]) .empty { display: none; }
 </style>
 <script id="unduh-js">
 (() => {
-  /* Episode podcast yang sudah diunduh (audio tersimpan di perangkat) tampil sebagai kartu pelajaran. */
+  /* Episode podcast yang diunduh dan 10 musik terakhir tampil berbaur dengan kartu pelajaran. */
   const lessons = document.getElementById('list'), tags = document.getElementById('tags'), cari = document.getElementById('q');
-  if (!lessons || !tags || !cari || !('caches' in window)) return;
+  if (!lessons || !tags || !cari) return;
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const span = (className, ...kids) => el('span', { className }, ...kids);
-  const box = el('ul', { className: 'grid unduh', hidden: true });
+  const box = el('ul', { className: 'grid unduh', hidden: true });   // hanya dipakai di panel Podcast
   box.setAttribute('data-no-i18n', '');
-  lessons.before(box);
   const warna = ['yellow', 'coral', 'mint', 'blue'];
   const baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-  let semua = [];
-
-  /* panel Podcast menyembunyikan isi lain, jadi selagi terbuka daftarnya dipindah ke dalam panel */
+  let pod = [];
   const panel = document.querySelector('.pod-card');
+
+  const kartuPod = (m, n) => window.lfKartu({ tipe: 'audio', n, slug: 'pod-' + Number(m.collectionId) + '-' + Number(m.trackId), href: 'podcast?id=' + Number(m.collectionId) + '&ep=' + Number(m.trackId),
+    gambar: m.artworkUrl600, kategori: 'Podcast', channel: m.collectionName, meta: m.trackTimeMillis ? Math.max(1, Math.round(m.trackTimeMillis / 60000)) + ' mnt' : '', judul: m.trackName || '', isi: m.collectionName, tags: ['Audio', 'Diunduh'], tombol: 'Dengar' });
+  const kartuMusik = (m, n) => window.lfKartu({ tipe: 'video', n, slug: 'music-' + m.id, href: 'player-video?music=' + encodeURIComponent(m.id) + '&t=' + encodeURIComponent(m.t || '') + '&a=' + encodeURIComponent(m.a || ''),
+    gambar: 'https://i.ytimg.com/vi/' + encodeURIComponent(m.id) + '/mqdefault.jpg', kategori: 'Music', channel: m.a, judul: m.t || '', isi: m.a, tags: ['Video', 'Terakhir diputar'], tombol: 'Latihan' });
+  const bungkus = a => { const li = el('li', {}, a); li.dataset.unduh = ''; li.setAttribute('data-no-i18n', ''); return li; };
+
   const tampil = () => {
-    const buka = !!panel && !panel.hidden;
-    if (buka && box.parentNode !== panel) panel.append(box);
-    if (!buka && box.nextSibling !== lessons) lessons.before(box);
+    const bukaPanel = !!panel && !panel.hidden;
     const tag = tags.querySelector('[data-tag][aria-pressed="true"]'), jenis = tags.querySelector('[data-type][aria-pressed="true"]');
     const view = document.querySelector('[data-view][aria-pressed="true"]');
     const saring = [...document.querySelectorAll('#catSel, #chanSel')].some(x => x.value !== '*');
     const q = cari.value.trim().toLowerCase();
-    const boleh = !tag && (!jenis || jenis.dataset.type === 'audio') && (!view || view.dataset.view === 'all') && !saring;
-    let rows = boleh ? semua.filter(m => !q || (m.trackName + ' ' + m.collectionName + ' podcast').toLowerCase().includes(q)) : [];
-    /* di panel Podcast: semua unduhan, selama belum ada hasil pencarian podcast */
-    if (buka) rows = panel.querySelector('input').value.trim().length < 2 && !panel.querySelector('.pod-list li') ? semua : [];
-    box.hidden = !rows.length;
-    box.replaceChildren(...rows.map((m, n) => el('li', {},
-      el('a', { className: 'card audio c-' + warna[n % warna.length], href: 'podcast?id=' + Number(m.collectionId) + '&ep=' + Number(m.trackId) },
-        span('atop', span('arow', span('badge', 'Podcast'), span('meta', 'Diunduh')), span('deck', span('disc', el('img', { src: m.artworkUrl600 || '', alt: '', loading: 'lazy' })))),
-        span('info', span('pills', span('prow', span('pill cat', 'Podcast'))), span('t', m.trackName || ''), span('desc', m.collectionName || ''))))));
-  };
-  const muat = async () => {
-    const ids = baca('lf:audio:urut') || [];
-    let gudang;
-    try { gudang = await caches.open('lf-podcast-audio'); } catch { return; }
-    const rows = [];
-    for (const id of ids) {
-      const m = baca('lf:pod:meta:' + id);
-      if (m && await gudang.match(new URL('audio-lokal/' + id, location.href).href)) rows.push(m);
+    const subs = !!view && view.dataset.view === 'subs', ikut = window.lfUI.getSubs(), diikuti = c => !subs || ikut.has(String(c || '').toLowerCase());
+    const umum = !bukaPanel && !saring && (!view || view.dataset.view === 'all' || subs);
+    const cocok = t => !q || t.toLowerCase().includes(q);
+    const podcast = umum && !tag && (!jenis || jenis.dataset.type === 'audio') ? pod.filter(m => diikuti(m.collectionName) && cocok(m.trackName + ' ' + m.collectionName + ' podcast')) : [];
+    const tagMusik = !!tag && ['music', 'musik'].includes(tag.dataset.tag);
+    let musik = baca('lf:music:urut'); if (!Array.isArray(musik)) musik = [];
+    musik = umum && (!tag || tagMusik) && (!jenis || jenis.dataset.type === 'video') ? musik.filter(m => diikuti(m.a) && cocok(m.t + ' ' + m.a + ' music musik')) : [];
+
+    // selang-seling podcast dan musik, lalu sisipkan di antara pelajaran
+    const kartu = [];
+    for (let n = 0; n < Math.max(podcast.length, musik.length); n++) {
+      if (musik[n]) kartu.push(kartuMusik(musik[n], n + 1));
+      if (podcast[n]) kartu.push(kartuPod(podcast[n], n));
     }
-    semua = rows;
+    lessons.querySelectorAll('[data-unduh]').forEach(x => x.remove());
+    const asli = [...lessons.children].filter(x => !x.classList.contains('empty') && !x.classList.contains('more'));
+    kartu.forEach((k, n) => lessons.insertBefore(bungkus(k), asli[1 + n * 2] || lessons.querySelector(':scope > .more')));
+
+    // panel Podcast menyembunyikan isi lain, jadi unduhannya ditampilkan di dalam panel
+    const diPanel = bukaPanel && panel.querySelector('input').value.trim().length < 2 && !panel.querySelector('.pod-list li') ? pod : [];
+    if (bukaPanel && box.parentNode !== panel) panel.append(box);
+    box.hidden = !diPanel.length;
+    box.replaceChildren(...diPanel.map((m, n) => el('li', {}, kartuPod(m, n))));
+    amati.takeRecords();   // perubahan buatan sendiri tidak perlu memicu gambar ulang
+  };
+  const amati = new MutationObserver(tampil);
+  amati.observe(lessons, { childList: true });
+  const muat = async () => {
+    const rows = [];
+    try {
+      const gudang = await caches.open('lf-podcast-audio');
+      for (const id of baca('lf:audio:urut') || []) {
+        const m = baca('lf:pod:meta:' + id);
+        if (m && await gudang.match(new URL('audio-lokal/' + id, location.href).href)) rows.push(m);
+      }
+    } catch {}
+    pod = rows;
     tampil();
   };
-  cari.addEventListener('input', tampil);
+  cari.addEventListener('input', () => setTimeout(tampil, 0));
   if (panel) {
     new MutationObserver(tampil).observe(panel, { attributeFilter: ['hidden'] });
     new MutationObserver(tampil).observe(panel.querySelector('.pod-list'), { childList: true });
@@ -2667,7 +2709,6 @@ li.putar .pod-wave { display: flex; }
   }
   document.addEventListener('change', () => setTimeout(tampil, 0));
   new MutationObserver(tampil).observe(tags, { childList: true });
-  new MutationObserver(tampil).observe(lessons, { childList: true });
   addEventListener('pageshow', muat);   // juga saat kembali dari player
   muat();
 })();
