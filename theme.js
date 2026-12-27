@@ -230,8 +230,8 @@
   addEventListener('keydown', function (e) {
     if (!e.shiftKey || e.code !== 'Period' || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = document.activeElement;
-    if (!menu.length && (!t || t === document.body || t.isContentEditable || /^(TEXTAREA)$/.test(t.tagName) || (t.tagName === 'INPUT' && /^(text|search|email|url|password)$/.test(t.type)))) return;
-    e.preventDefault(); e.stopImmediatePropagation(); menuEnd(); if (t && t.blur) t.blur(); note('Kembali ke mouse');
+    if (!menu.length && !kb && (!t || t === document.body || t.isContentEditable || /^(TEXTAREA)$/.test(t.tagName) || (t.tagName === 'INPUT' && /^(text|search|email|url|password)$/.test(t.type)))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); menuEnd(); keyboard(false); if (t && t.blur) t.blur(); note('Kembali ke mouse');
   }, true);
   addEventListener('keydown', function (e) {
     if (!menu.length || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -250,7 +250,49 @@
       if (menu.length) focusItem(); else menuEnd();
     }
   }, true);
-  addEventListener('pointerdown', menuEnd, true);
+  addEventListener('keydown', function (e) {
+    if (!kb || menu.length || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var t = document.activeElement, typing = t && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && /^(text|search|email|url|password|number)$/.test(t.type)));
+    if (e.key === 'Enter') {
+      if (!t || !t.hasAttribute('data-lfk') || typing || t.tagName === 'SELECT') return;
+      e.preventDefault(); e.stopImmediatePropagation(); t.click(); return;
+    }
+    if (!/^Arrow/.test(e.key)) return;
+    var side = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (side && t && (typing || t.tagName === 'SELECT' || t.type === 'range')) return;
+    if (t && t.tagName === 'TEXTAREA') return;
+    if (move(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  addEventListener('pointerdown', function () { menuEnd(); keyboard(false); }, true);
+
+  /* setelah memakai pintasan: panah pindah ke pilihan terdekat (termasuk di jendela tema, deck, dll), Enter memilih */
+  var kb = false; try { kb = sessionStorage.getItem('lf:kb') === '1'; } catch (e) {}
+  function keyboard(on) { kb = on; try { sessionStorage.setItem('lf:kb', on ? '1' : ''); } catch (e) {} }
+  function mark(e) {
+    all('[data-lfk]').forEach(function (x) { x.style.outline = ''; x.removeAttribute('data-lfk'); });
+    e.setAttribute('data-lfk', ''); e.style.outline = '3px solid #FFB000';
+    e.focus({ preventScroll: true, focusVisible: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function move(k) {
+    var open = all('dialog[open]'), box = open.length ? open[open.length - 1] : null;
+    var items = visible().filter(function (e) { return (!box || box.contains(e)) && !e.closest('[inert]'); });
+    if (!items.length) return false;
+    var cur = document.querySelector('[data-lfk]') || document.activeElement;
+    if (items.indexOf(cur) < 0) {
+      mark(items.filter(function (e) { var r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })[0] || items[0]); return true;
+    }
+    var a = cur.getBoundingClientRect(), best = null, score = Infinity, side = k === 'ArrowLeft' || k === 'ArrowRight', sign = k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1;
+    items.forEach(function (e) {
+      if (e === cur) return;
+      var b = e.getBoundingClientRect(), dx = (b.left + b.right - a.left - a.right) / 2, dy = (b.top + b.bottom - a.top - a.bottom) / 2;
+      var main = (side ? dx : dy) * sign, cross = side ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right);
+      if (main <= 4) return;
+      var v = main + cross * 3 + Math.abs(side ? dy : dx) * 0.2;
+      if (v < score) { score = v; best = e; }
+    });
+    if (best) mark(best); else if (!side) scrollBy(0, sign * 200);
+    return true;
+  }
 
   function press(el, kosong) { if (el) el.click(); else note(kosong); }
   /* Langganan dan tag ada di Beranda: dari halaman lain, pindah dulu lalu pencet otomatis */
@@ -351,6 +393,6 @@
     PLAYER.forEach(function (r) { var b = !act && k === keyOf(r[0]) && shown(r[2]); if (b) act = function () { b.click(); }; });
     KEYS.forEach(function (r) { if (!act && k === keyOf(r[0])) act = r[2]; });
     prefs().tambah.forEach(function (c) { if (!act && k === c.key) act = go(c.url); });
-    if (act) { e.preventDefault(); act(); }
+    if (act) { e.preventDefault(); if (!PLAYER.some(function (r) { return k === keyOf(r[0]); })) keyboard(true); act(); }
   });
 })();
