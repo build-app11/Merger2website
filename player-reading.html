@@ -2640,7 +2640,7 @@ function setPanel(open){
   $('setp').hidden=!open;$('bSet').setAttribute('aria-expanded',String(open));
 }
 $('bSet').onclick=()=>setPanel($('setp').hidden);
-document.addEventListener('click',e=>{if(!$('setp').hidden&&!e.target.closest('#setp,#bSet,.mbg'))setPanel(false)},true);
+document.addEventListener('click',e=>{if(!$('setp').hidden&&!e.target.closest('#setp,#bSet,.mbg,#lfPT,#lfP'))setPanel(false)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setp').hidden){setPanel(false);$('bSet').focus()}});
 $('bAnn').onclick=()=>{setPanel(false);$('atray').hidden?openTray():closeTray()};
 $('atx').onclick=closeTray;
@@ -4258,6 +4258,7 @@ html #setp #spGo{width:100%;min-height:50px;flex:none;border:0;border-radius:14p
 html #ctl #bPlay{display:grid;place-items:center;padding:0;border:0;width:62px;height:52px;border-radius:18px;background:var(--lf-grad);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
 </style>
 <script src="lf-tour.js" defer></script>
+<script src="lf-player.js" defer></script>
 <script src="lf-coach.js" defer></script>
 </body>
 </html>

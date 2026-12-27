@@ -23,14 +23,11 @@
   document.head.appendChild(css);
   var box, shownStep;
   function clear() { Array.prototype.forEach.call(document.querySelectorAll('.lfc-target'), function (e) { e.classList.remove('lfc-target'); }); }
-  function stop() { set(null); clear(); if (box) box.remove(); box = null; shownStep = undefined; }
+  function stop() { set(null); try { localStorage.setItem('lf:onboarded', '1'); } catch (e) {} clear(); if (box) box.remove(); box = null; shownStep = undefined; }
   function next() { var i = get(); if (i === null) return; if (i >= STEPS.length - 1) stop(); else { set(i + 1); draw(); } }
   function draw() {
-    var i = get(), start = document.getElementById('lfCoachStart');
-    if (page === 'index') {
-      if (!start) { start = make('button', '▶ Coba praktik'); start.id = 'lfCoachStart'; start.type = 'button'; start.onclick = function () { set(0); draw(); }; document.body.appendChild(start); }
-      start.hidden = i !== null;
-    }
+    var i = get();
+    if (window.lfPlayerTour) { if (box) box.remove(); box = null; shownStep = undefined; clear(); return; }
     if (i === null || !STEPS[i]) return;
     var s = STEPS[i], here = s.p.test(page);
     var saved = ''; try { saved = localStorage.getItem('lf:starred') || ''; if (i < 3 && localStorage.getItem('lf:coach-base') === null || i === 0) localStorage.setItem('lf:coach-base', saved); } catch (e) {}
