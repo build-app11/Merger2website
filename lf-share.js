@@ -75,9 +75,9 @@
   var last = document.getElementById('dash');
   if (!last) return;
   var el = function (t, x) { var e = document.createElement(t); if (x) e.textContent = x; return e; };
-  var link = el('a', 'Kredit: daftar pendukung aplikasi ini');
-  link.id = 'credits'; link.href = '#'; link.setAttribute('aria-haspopup', 'dialog');
-  link.style.cssText = 'display:block;width:fit-content;margin:24px auto 12px;padding:8px;color:#1a73e8;text-decoration:underline;font-weight:600';
+  var link = el('a', 'Powered by open source');
+  link.id = 'credits'; link.setAttribute('data-no-i18n', ''); link.href = '#'; link.setAttribute('aria-haspopup', 'dialog');
+  link.style.cssText = 'display:block;width:fit-content;margin:0 auto;padding:8px;color:#1a73e8;text-decoration:underline;font-weight:600';
 
   var dlg = el('dialog'); dlg.setAttribute('aria-labelledby', 'crT');
   dlg.style.cssText = 'width:min(440px,calc(100vw - 32px));max-height:80vh;overflow:auto;box-sizing:border-box;border:1px solid #8886;border-radius:16px;padding:18px;background:Canvas;color:CanvasText;font:14px/1.5 system-ui,sans-serif';
@@ -100,6 +100,7 @@
   dlg.appendChild(close);
   dlg.addEventListener('click', function (e) { if (e.target !== dlg) return; var r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); });
   link.onclick = function (e) { e.preventDefault(); dlg.showModal(); };
-  last.parentNode.appendChild(link);
+  var foot = el('footer'); foot.style.cssText = 'text-align:center;padding:16px 16px 24px;font-size:13px';
+  foot.appendChild(link); document.body.appendChild(foot);
   document.body.appendChild(dlg);
 })();

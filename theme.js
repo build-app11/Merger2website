@@ -171,16 +171,97 @@
     }
     return all(sel).filter(function (b) { var r = b.getBoundingClientRect(); return r.height && r.top >= 0 && r.bottom <= innerHeight; })[0];
   }
+  /* buka filter lalu gulir ke deretan tag */
+  function tag(name) {
+    var c = chip(name); if (!c) return false;
+    c.click();
+    setTimeout(function () { var n = chip(name); if (n) { n.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); n.focus({ preventScroll: true }); } }, 150);
+    return true;
+  }
+
+  /* menu Latihan / Pengaturan: atas-bawah pilih, kanan masuk sub, kiri kembali, Enter jalankan, Esc tutup */
+  var menu = [];
+  var ITEM = 'button,a[href],input:not([type=hidden]):not([type=file]),select,summary,[role=button],[role=menuitem],[role=tab]';
+  function visible() { return all(ITEM).filter(function (e) { return !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; }); }
+  function focusItem() {
+    var lv = menu[menu.length - 1]; if (!lv) return;
+    var e = lv.items[lv.i]; e.focus({ focusVisible: true }); e.scrollIntoView({ block: 'nearest' });
+    all('[data-lfk]').forEach(function (x) { x.style.outline = ''; x.removeAttribute('data-lfk'); });
+    e.setAttribute('data-lfk', ''); e.style.outline = '3px solid #FFB000';
+  }
+  function menuEnd() { menu = []; all('[data-lfk]').forEach(function (x) { x.style.outline = ''; x.removeAttribute('data-lfk'); }); }
+  function openMenu(btn, atLeast) {
+    var before = visible(); btn.click();
+    setTimeout(function () {
+      var fresh = visible().filter(function (e) { return before.indexOf(e) < 0; });
+      if (fresh.length >= atLeast) { menu.push({ items: fresh, i: 0, opener: btn }); focusItem(); return; }
+      /* tidak ada sub menu: buang tingkat yang isinya sudah tertutup */
+      var shownNow = visible();
+      while (menu.length) {
+        var lv = menu[menu.length - 1], cur = lv.items[lv.i];
+        lv.items = lv.items.filter(function (e) { return shownNow.indexOf(e) >= 0; });
+        if (lv.items.length) { lv.i = Math.max(0, lv.items.indexOf(cur)); focusItem(); return; }
+        menu.pop();
+      }
+      menuEnd();
+    }, 200);
+  }
+  /* panel bertab (Read dan Audio): buka panel, pindah ke tab yang diminta, lalu siap dinavigasi dengan panah */
+  function openTab(opener, tabSel) {
+    menuEnd();
+    if (!shown(tabSel)) opener.click();
+    setTimeout(function () {
+      var tab = shown(tabSel); if (!tab) return;
+      tab.click();
+      setTimeout(function () {
+        var panel = tab.closest('[role="tablist"]').parentElement;
+        var items = visible().filter(function (e) { return panel.contains(e); });
+        var first = items.filter(function (e) { return e.getAttribute('role') !== 'tab'; })[0];
+        menu = [{ items: items, i: Math.max(0, items.indexOf(first || tab)), opener: opener }]; focusItem();
+      }, 150);
+    }, 150);
+  }
+  function practice() {
+    var v = shown('#bPractice'); if (v) return openMenu(v, 1);
+    var b = shown('#bSet, [data-a="pmenu"]');
+    if (b) openTab(b, b.id === 'bSet' ? '.sptab[data-sp="prac"]' : '.ptab[data-v="pprac"]'); else note('Buka satu pelajaran dulu untuk latihan.');
+  }
+  /* Shift + titik: keluar dari navigasi keyboard, kembali pakai mouse */
+  addEventListener('keydown', function (e) {
+    if (!e.shiftKey || e.code !== 'Period' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = document.activeElement;
+    if (!menu.length && (!t || t === document.body || t.isContentEditable || /^(TEXTAREA)$/.test(t.tagName) || (t.tagName === 'INPUT' && /^(text|search|email|url|password)$/.test(t.type)))) return;
+    e.preventDefault(); e.stopImmediatePropagation(); menuEnd(); if (t && t.blur) t.blur(); note('Kembali ke mouse');
+  }, true);
+  addEventListener('keydown', function (e) {
+    if (!menu.length || e.ctrlKey || e.metaKey || e.altKey) return;
+    var lv = menu[menu.length - 1], it = lv.items[lv.i], k = e.key;
+    if (!it.isConnected || !it.getClientRects().length) return menuEnd();
+    var adjust = it.tagName === 'SELECT' || (it.tagName === 'INPUT' && /^(range|number|text|search)$/.test(it.type));
+    if (adjust && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.stopImmediatePropagation(); return; }
+    if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].indexOf(k) < 0) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (k === 'ArrowDown' || k === 'ArrowUp') { lv.i = (lv.i + (k === 'ArrowDown' ? 1 : lv.items.length - 1)) % lv.items.length; focusItem(); }
+    else if (k === 'ArrowRight' || k === 'Enter') openMenu(it, 1);
+    else {
+      var gone = menu.pop();
+      if (k === 'Escape') { gone = menu[0] || gone; menu = []; }
+      if (gone.items[0].getClientRects().length) gone.opener.click();
+      if (menu.length) focusItem(); else menuEnd();
+    }
+  }, true);
+  addEventListener('pointerdown', menuEnd, true);
+
   function press(el, kosong) { if (el) el.click(); else note(kosong); }
   /* Langganan dan tag ada di Beranda: dari halaman lain, pindah dulu lalu pencet otomatis */
   function chip(name) {
     if (name === 'subs') return document.querySelector('[data-view="subs"]');
     var re = new RegExp({ audio: 'audio', video: 'video', read: 'read|baca', music: 'music|musik', podcast: 'podcast' }[name], 'i');
-    return all('.tagchip[data-type], .tagchip[data-tag]').filter(function (b) { return re.test((b.dataset.type || b.dataset.tag || '') + ' ' + b.textContent); })[0];
+    return all('.tagchip').filter(function (b) { return re.test((b.dataset.type || b.dataset.tag || '') + ' ' + b.textContent); })[0];
   }
   function home(name) {
     return function () {
-      if (isHome) return press(chip(name), 'Filter ini belum ada di Beranda.');
+      if (isHome) { if (name === 'subs') return press(chip(name), 'Langganan belum ada.'); if (!tag(name)) note('Tag ini belum ada di Beranda.'); return; }
       try { sessionStorage.setItem('lf:keyGo', name); } catch (e) {}
       location.href = './';
     };
@@ -188,7 +269,7 @@
   var wait = null; try { wait = sessionStorage.getItem('lf:keyGo'); } catch (e) {}
   if (wait && isHome) {
     sessionStorage.removeItem('lf:keyGo');
-    var n = 0, timer = setInterval(function () { var c = chip(wait); if (c) c.click(); if (c || ++n > 40) clearInterval(timer); }, 200);
+    var n = 0, timer = setInterval(function () { var ok = wait === 'subs' ? chip(wait) && (chip(wait).click(), true) : tag(wait); if (ok || ++n > 40) clearInterval(timer); }, 200);
   }
 
   function dark() {
@@ -203,14 +284,14 @@
     var s = shown('#tl, #trLang, #mainLang, select[data-r="tl2"]'); if (s) return s.focus();
     location.href = './';
   }
-  function settings() { var b = shown('#bSet, #bView, [data-a="pmenu"]'); if (b) b.click(); else location.href = 'akun'; }
+  function settings() { var b = shown('#bSet, #bView, [data-a="pmenu"]'); if (!b) location.href = 'akun'; else if (b.id === 'bView') openMenu(b, 1); else openTab(b, b.id === 'bSet' ? '.sptab[data-sp="set"]' : '.ptab[data-v="pset"]'); }
   function search() { var i = shown('input[type="search"]'); if (i) i.focus(); else location.href = './'; }
   function download() {
     var b = qa('off') || any('#dl, [data-fx="dl"], #fixDl');
     if (b) b.click(); else deck();
   }
   function deck() { var b = shown('[data-v="deck"], [data-a="deck"]'); if (b) b.click(); else location.href = 'kosakata?auto=deck'; }
-  function notion() { var b = shown('[data-v="notion"]'); if (b) b.click(); else location.href = 'kosakata'; }
+  function notion() { var b = document.querySelector('#b-notion, #c-mode [data-v="notion"]'); if (b) b.click(); else location.href = 'kosakata#notion'; }
 
   /* [tombol, keterangan, aksi]. Huruf besar = Shift + huruf. */
   var KEYS = [
@@ -218,7 +299,7 @@
     ['d', 'Download (kalau tidak ada: Deck)', download],
     ['p', 'Playlist / simpan ke playlist', function () { press(qa('list'), 'Tombol Playlist ada di kartu pelajaran (Beranda).'); }],
     ['P', 'Simpan untuk nanti', function () { press(qa('later'), 'Tombol Simpan ada di kartu pelajaran (Beranda).'); }],
-    ['l', 'Buka latihan (practice)', function () { press(shown('#bPractice, [data-a="pmenu"]'), 'Buka satu pelajaran dulu untuk latihan.'); }],
+    ['l', 'Buka latihan (practice)', practice],
     ['g', 'Pengaturan', settings], ['i', 'Beranda', go('./')], ['c', 'PlayPhrase', go('playphrase')], ['k', 'Kosa Kata', go('kosakata')],
     ['j', 'Path', go('path')], ['a', 'Akun', go('akun')], ['t', 'Pomodoro', go('pomodoro')],
     ['y', 'Tema gelap / terang', dark], ['Y', 'Tema warna', function () { window.lfSkin.open(); }], ['b', 'Bahasa', language], ['/', 'Cari', search],
@@ -227,6 +308,7 @@
   /* khusus pemutar: hanya berlaku bila tombolnya ada di layar */
   var PLAYER = [['q', 'Kalimat sebelumnya', '[data-a="prevs"], #bP, #prev'], ['e', 'Kalimat berikutnya', '[data-a="nexts"], #bN, #next'],
     ['u', 'Ulang', '#dAgain, #replay'], [',', 'Mundur 10 detik', '[data-a="back"]'], ['.', 'Maju 10 detik', '[data-a="fwd"]'],
+    ['V', 'PlayPhrase: mode video', '#mVideo'], ['B', 'PlayPhrase: mode baca', '#mRead'], ['N', 'PlayPhrase: mode jaring', '#mWeb'],
     ['[', 'Perkecil teks', '#fsDown, #fMinus'], [']', 'Perbesar teks', '#fsUp, #fPlus']];
 
   /* pilihan pengguna (diatur di halaman Akun): ganti = {tombolBawaan: tombolBaru}, tambah = [{key, url}] */
@@ -248,7 +330,7 @@
       help = document.createElement('dialog'); help.setAttribute('aria-label', 'Pintasan keyboard');
       help.style.cssText = 'width:min(400px,calc(100vw - 32px));max-height:85vh;overflow:auto;border:1px solid #8886;border-radius:16px;padding:18px;background:Canvas;color:CanvasText;font:15px/1.6 system-ui,sans-serif';
       var h = document.createElement('b'); h.textContent = 'Pintasan keyboard'; help.appendChild(h);
-      KEYS.map(function (r) { return [label(keyOf(r[0])), r[1]]; }).concat(prefs().tambah.map(function (c) { return [label(c.key), 'Buka ' + c.url]; })).concat([['Spasi', 'Putar / jeda']], PLAYER.map(function (r) { return [label(keyOf(r[0])), r[1] + ' (pemutar)']; }), [['?', 'Daftar ini'], ['Esc', 'Tutup']]).forEach(function (r) {
+      KEYS.map(function (r) { return [label(keyOf(r[0])), r[1]]; }).concat(prefs().tambah.map(function (c) { return [label(c.key), 'Buka ' + c.url]; })).concat([['Spasi', 'Putar / jeda'], ['Shift+.', 'Kembali ke mouse']], PLAYER.map(function (r) { return [label(keyOf(r[0])), r[1] + ' (pemutar)']; }), [['?', 'Daftar ini'], ['Esc', 'Tutup']]).forEach(function (r) {
         var d = document.createElement('div'), k = document.createElement('kbd');
         k.textContent = r[0]; k.style.cssText = 'display:inline-block;min-width:66px;margin:4px 10px 0 0;text-align:center;border:1px solid #8888;border-radius:6px';
         d.append(k, r[1]); help.appendChild(d);
