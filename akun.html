@@ -424,6 +424,19 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 
   <progress id="prog" max="100" value="0" hidden></progress>
   <div id="status" role="status"></div>
+  <section class="card" id="keys" aria-labelledby="keysT">
+    <h2 id="keysT">Pintasan keyboard</h2>
+    <p>Ketuk "Ubah", lalu tekan tombol baru. Tersimpan di perangkat ini.</p>
+    <p id="keyMsg" role="status" style="font-weight:600"></p>
+    <details><summary>Lihat dan ubah pintasan</summary><div id="keyList"></div></details>
+    <h3>Tambah pintasan</h3>
+    <select id="keyUrl" aria-label="Halaman tujuan">
+      <option value="sesi">Sesi 5 menit</option><option value="latihan-bunyi">Latihan bunyi</option><option value="pomodoro">Pomodoro</option>
+      <option value="./">Beranda</option><option value="path">Path</option><option value="playphrase">PlayPhrase</option><option value="kosakata">Kosa Kata</option>
+    </select>
+    <button class="btn pri" id="keyAdd" type="button">Tambah, lalu tekan tombolnya</button>
+    <button class="btn" id="keyReset" type="button">Kembalikan ke bawaan</button>
+  </section>
 </main>
 <div class="ov" id="delOv" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="delTtl">
@@ -1926,6 +1939,41 @@ document.getElementById('dTabs').addEventListener('change', function (e) {
     document.getElementById(i.value).hidden = !i.checked;
     i.parentNode.classList.toggle('on', i.checked);
   });
+});
+</script>
+<script>
+addEventListener('DOMContentLoaded', function () {
+  var K = window.LFKeys, list = document.getElementById('keyList'), msg = document.getElementById('keyMsg'), wait = null;
+  function el(t, x) { var e = document.createElement(t); if (x) e.textContent = x; return e; }
+  function row(nama, key, teks, fn) {
+    var d = el('div'), b = el('button', teks); d.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:8px';
+    var n = el('span', nama); n.style.flex = '1'; b.type = 'button'; b.className = 'btn'; b.style.cssText = 'width:auto;margin:0';
+    b.setAttribute('aria-label', teks + ' ' + nama); b.onclick = function () { fn(); };
+    d.append(n, el('kbd', K.label(key)), b); list.appendChild(d);
+  }
+  function paint() {
+    var p = K.get(); list.textContent = '';
+    K.list().forEach(function (r) { row(r.nama, r.key, 'Ubah', function () { ask(r.nama, function (k) { var q = K.get(); if (k === r.id) delete q.ganti[r.id]; else q.ganti[r.id] = k; return q; }, r.key); }); });
+    p.tambah.forEach(function (c, i) { row('Buka ' + c.url, c.key, 'Hapus', function () { var q = K.get(); q.tambah.splice(i, 1); K.set(q); paint(); }); });
+  }
+  function ask(nama, make, lama) { wait = { make: make, lama: lama }; msg.textContent = 'Tekan tombol baru untuk "' + nama + '" (Esc untuk batal).'; msg.scrollIntoView({ block: 'nearest' }); }
+  addEventListener('keydown', function (e) {
+    if (!wait) return;
+    if (e.key === 'Shift') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.key === 'Escape') { wait = null; msg.textContent = 'Dibatalkan.'; return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || e.key === '?') { msg.textContent = 'Pakai satu huruf, angka, atau tanda baca (boleh dengan Shift).'; return; }
+    var k = /[a-z]/i.test(e.key) ? (e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase()) : e.key;
+    var p = K.get(), dipakai = K.list().filter(function (r) { return r.key === k; })[0] || p.tambah.filter(function (c) { return c.key === k; })[0];
+    if (dipakai && k !== wait.lama) { msg.textContent = K.label(k) + ' sudah dipakai untuk "' + (dipakai.nama || 'Buka ' + dipakai.url) + '". Tekan tombol lain.'; return; }
+    var ok = K.set(wait.make(k)); wait = null; msg.textContent = ok ? 'Tersimpan: ' + K.label(k) : 'Gagal menyimpan di browser ini.'; paint();
+  }, true);
+  document.getElementById('keyAdd').onclick = function () {
+    var s = document.getElementById('keyUrl'), url = s.value; this.blur();
+    ask(s.options[s.selectedIndex].text, function (k) { var q = K.get(); q.tambah.push({ key: k, url: url }); return q; });
+  };
+  document.getElementById('keyReset').onclick = function () { wait = null; K.set({ ganti: {}, tambah: [] }); msg.textContent = 'Pintasan kembali ke bawaan.'; paint(); };
+  paint();
 });
 </script>
 </body>

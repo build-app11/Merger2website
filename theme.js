@@ -147,111 +147,128 @@
   } catch (e) {}
 })();
 
-/* Pintasan keyboard semua halaman. Tekan ? untuk melihat daftarnya.
-   Mati saat sedang mengetik atau ada jendela terbuka. R, Z, F, spasi, dan panah tetap milik latihan dan pemutar. */
+/* Pintasan keyboard semua halaman: satu tombol, langsung aktif. Tekan ? untuk daftarnya.
+   Mati saat sedang mengetik atau ada jendela terbuka. Spasi (putar/jeda) diatur pemutar sendiri. */
 (function () {
   'use strict';
-  var PAGES = { '1': ['./', 'Beranda'], '2': ['path', 'Path'], '3': ['playphrase', 'PlayPhrase'], '4': ['kosakata', 'Kosa Kata'], '5': ['akun', 'Akun'] };
-  var LIST = [['D', 'Ganti mode gelap / terang'], ['W', 'Pilih tema warna'], ['L', 'Bahasa (tampilan atau terjemahan)'], ['P', 'Pengaturan (di pemutar), selain itu halaman Akun']]
-    .concat(Object.keys(PAGES).map(function (k) { return [k, 'Buka ' + PAGES[k][1]]; }), [['.', 'Beri huruf pada semua tombol di layar, lalu ketik hurufnya'], ['?', 'Tampilkan daftar ini'], ['Esc', 'Tutup jendela']]);
-  /* pintasan langsung untuk pemutar: hanya berlaku bila tombolnya ada di layar */
-  var DETAIL = [['q', 'Kalimat sebelumnya', '[data-a="prevs"], #bP, #prev'], ['e', 'Kalimat berikutnya', '[data-a="nexts"], #bN, #next'],
-    ['s', 'Ulang', '#dAgain, #replay'], [',', 'Mundur 10 detik', '[data-a="back"]'], ['/', 'Maju 10 detik', '[data-a="fwd"]'],
-    ['[', 'Perkecil teks', '#fsDown, #fMinus'], [']', 'Perbesar teks', '#fsUp, #fPlus']];
-  var help, root = document.documentElement, hint = null;
-
-  /* mode label: semua tombol, tautan, dan isian yang terlihat diberi huruf */
-  var ABC = 'asdfghjklqwertyuiopzxcvbnm';
-  var CLICKABLE = 'a[href],button,input:not([type=hidden]):not([type=file]),select,textarea,summary,label,[role=button],[role=tab],[role=menuitem],[onclick],[tabindex]:not([tabindex="-1"])';
-  function onTop(e) {
-    var r = e.getBoundingClientRect();
-    if (!r.width || !r.height || e.disabled || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) return false;
-    var x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), a = document.elementFromPoint(x, y);
-    return !!a && (e === a || e.contains(a) || (e.labels && [].some.call(e.labels, function (l) { return l.contains(a); })));
+  var root = document.documentElement, help, last = null;
+  var isHome = !!document.querySelector && /(\/|\/index(\.html)?)$/.test(location.pathname);
+  function all(s) { return [].slice.call(document.querySelectorAll(s)); }
+  function shown(s) { return all(s).filter(function (e) { return !e.disabled && e.getClientRects().length; })[0]; }
+  function any(s) { return shown(s) || all(s).filter(function (e) { return !e.disabled; })[0]; }
+  function go(u) { return function () { location.href = u; }; }
+  function note(t) {
+    var n = document.createElement('div'); n.setAttribute('role', 'status'); n.textContent = t;
+    n.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:90px;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:12px;background:#14162B;color:#fff;font:14px system-ui,sans-serif';
+    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 2500);
   }
-  function hintOff() { if (hint) { hint.box.remove(); hint = null; removeEventListener('scroll', hintOff, true); } }
-  function hintOn() {
-    var open = document.querySelectorAll('dialog[open]'), host = open.length ? open[open.length - 1] : document.body;
-    var els = [].filter.call((open.length ? host : document).querySelectorAll(CLICKABLE), function (e) {
-      return !(e.tagName === 'LABEL' && e.querySelector('input,select,textarea')) && onTop(e);
-    });
-    if (!els.length) return;
-    var len = 1; while (Math.pow(ABC.length, len) < els.length) len++;
-    var box = document.createElement('div');
-    hint = { box: box, typed: '', items: els.map(function (e, i) {
-      var code = '', n = i; for (var j = 0; j < len; j++) { code = ABC[n % ABC.length] + code; n = Math.floor(n / ABC.length); }
-      var r = e.getBoundingClientRect(), tag = document.createElement('kbd');
-      tag.textContent = code.toUpperCase();
-      tag.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;padding:1px 5px;border-radius:5px;border:1px solid #14162B;background:#FFD23F;color:#14162B;font:700 12px/1.4 monospace;left:' + Math.max(0, r.left) + 'px;top:' + Math.max(0, r.top) + 'px';
-      box.appendChild(tag);
-      return { el: e, code: code, tag: tag };
-    }) };
-    host.appendChild(box);
-    addEventListener('scroll', hintOff, true);
-  }
-  addEventListener('keydown', function (e) {
-    if (!hint) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return hintOff();
-    e.preventDefault(); e.stopImmediatePropagation();
-    var k = e.key.toLowerCase();
-    if (k.length !== 1 || ABC.indexOf(k) < 0) return hintOff();
-    hint.typed += k;
-    var left = hint.items.filter(function (h) { var ok = h.code.indexOf(hint.typed) === 0; h.tag.hidden = !ok; return ok; });
-    if (!left.length) return hintOff();
-    if (left.length === 1 && left[0].code === hint.typed) {
-      var el = left[0].el; hintOff();
-      if (/^(SELECT|TEXTAREA)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(el.type))) el.focus(); else el.click();
+  /* tombol aksi pada kartu yang sedang disorot; kalau tidak ada, kartu teratas yang terlihat */
+  addEventListener('pointerover', function (e) { last = e.target; }, true);
+  function qa(name) {
+    var sel = '[data-qa="' + name + '"]';
+    for (var el = document.activeElement !== document.body ? document.activeElement : last; el && el !== document.body; el = el.parentElement) {
+      var f = el.querySelectorAll(sel); if (f.length === 1) return f[0]; if (f.length > 1) break;
     }
-  }, true);
-  addEventListener('pointerdown', hintOff, true);
-  function $(s) { return [].filter.call(document.querySelectorAll(s), function (e) { return !e.disabled && e.getClientRects().length; })[0]; }
+    return all(sel).filter(function (b) { var r = b.getBoundingClientRect(); return r.height && r.top >= 0 && r.bottom <= innerHeight; })[0];
+  }
+  function press(el, kosong) { if (el) el.click(); else note(kosong); }
+  /* Langganan dan tag ada di Beranda: dari halaman lain, pindah dulu lalu pencet otomatis */
+  function chip(name) {
+    if (name === 'subs') return document.querySelector('[data-view="subs"]');
+    var re = new RegExp({ audio: 'audio', video: 'video', read: 'read|baca', music: 'music|musik', podcast: 'podcast' }[name], 'i');
+    return all('.tagchip[data-type], .tagchip[data-tag]').filter(function (b) { return re.test((b.dataset.type || b.dataset.tag || '') + ' ' + b.textContent); })[0];
+  }
+  function home(name) {
+    return function () {
+      if (isHome) return press(chip(name), 'Filter ini belum ada di Beranda.');
+      try { sessionStorage.setItem('lf:keyGo', name); } catch (e) {}
+      location.href = './';
+    };
+  }
+  var wait = null; try { wait = sessionStorage.getItem('lf:keyGo'); } catch (e) {}
+  if (wait && isHome) {
+    sessionStorage.removeItem('lf:keyGo');
+    var n = 0, timer = setInterval(function () { var c = chip(wait); if (c) c.click(); if (c || ++n > 40) clearInterval(timer); }, 200);
+  }
+
   function dark() {
     var b = document.getElementById('theme');
-    if (b) return b.click();   /* Beranda punya tombolnya sendiri */
+    if (b) return b.click();
     var cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('lf:theme', JSON.stringify(root.dataset.theme)); } catch (e) {}
   }
   function language() {
-    var b = $('.lfl-btn'); if (b) return b.click();
-    var s = $('#tl, #trLang, #mainLang, select[data-r="tl2"]'); if (s) return s.focus();
+    var b = shown('.lfl-btn'); if (b) return b.click();
+    var s = shown('#tl, #trLang, #mainLang, select[data-r="tl2"]'); if (s) return s.focus();
     location.href = './';
   }
-  function settings() {
-    var b = $('#bSet, #bView, [data-a="pmenu"]');
-    if (b) b.click(); else if (!/\/akun(\.html)?$/.test(location.pathname)) location.href = 'akun';
+  function settings() { var b = shown('#bSet, #bView, [data-a="pmenu"]'); if (b) b.click(); else location.href = 'akun'; }
+  function search() { var i = shown('input[type="search"]'); if (i) i.focus(); else location.href = './'; }
+  function download() {
+    var b = qa('off') || any('#dl, [data-fx="dl"], #fixDl');
+    if (b) b.click(); else deck();
   }
+  function deck() { var b = shown('[data-v="deck"], [data-a="deck"]'); if (b) b.click(); else location.href = 'kosakata?auto=deck'; }
+  function notion() { var b = shown('[data-v="notion"]'); if (b) b.click(); else location.href = 'kosakata'; }
+
+  /* [tombol, keterangan, aksi]. Huruf besar = Shift + huruf. */
+  var KEYS = [
+    ['s', 'Suka', function () { press(qa('like'), 'Tombol Suka ada di kartu pelajaran (Beranda).'); }],
+    ['d', 'Download (kalau tidak ada: Deck)', download],
+    ['p', 'Playlist / simpan ke playlist', function () { press(qa('list'), 'Tombol Playlist ada di kartu pelajaran (Beranda).'); }],
+    ['P', 'Simpan untuk nanti', function () { press(qa('later'), 'Tombol Simpan ada di kartu pelajaran (Beranda).'); }],
+    ['l', 'Buka latihan (practice)', function () { press(shown('#bPractice, [data-a="pmenu"]'), 'Buka satu pelajaran dulu untuk latihan.'); }],
+    ['g', 'Pengaturan', settings], ['i', 'Beranda', go('./')], ['c', 'PlayPhrase', go('playphrase')], ['k', 'Kosa Kata', go('kosakata')],
+    ['j', 'Path', go('path')], ['a', 'Akun', go('akun')], ['t', 'Pomodoro', go('pomodoro')],
+    ['y', 'Tema gelap / terang', dark], ['Y', 'Tema warna', function () { window.lfSkin.open(); }], ['b', 'Bahasa', language], ['/', 'Cari', search],
+    ['A', 'Tag Audio', home('audio')], ['v', 'Tag Video', home('video')], ['r', 'Tag Read', home('read')], ['m', 'Tag Musik', home('music')], ['w', 'Tag Podcast', home('podcast')],
+    ['f', 'Langganan', home('subs')], ['D', 'Deck', deck], ['n', 'Notion', notion]];
+  /* khusus pemutar: hanya berlaku bila tombolnya ada di layar */
+  var PLAYER = [['q', 'Kalimat sebelumnya', '[data-a="prevs"], #bP, #prev'], ['e', 'Kalimat berikutnya', '[data-a="nexts"], #bN, #next'],
+    ['u', 'Ulang', '#dAgain, #replay'], [',', 'Mundur 10 detik', '[data-a="back"]'], ['.', 'Maju 10 detik', '[data-a="fwd"]'],
+    ['[', 'Perkecil teks', '#fsDown, #fMinus'], [']', 'Perbesar teks', '#fsUp, #fPlus']];
+
+  /* pilihan pengguna (diatur di halaman Akun): ganti = {tombolBawaan: tombolBaru}, tambah = [{key, url}] */
+  function prefs() {
+    var p = null; try { p = JSON.parse(localStorage.getItem('lf:keys')); } catch (e) {}
+    return { ganti: (p && p.ganti) || {}, tambah: (p && p.tambah) || [] };
+  }
+  function keyOf(id) { return prefs().ganti[id] || id; }
+  window.LFKeys = {
+    get: prefs,
+    set: function (p) { try { localStorage.setItem('lf:keys', JSON.stringify(p)); } catch (e) { return false; } if (help) { help.remove(); help = null; } return true; },
+    label: function (k) { return label(k); },
+    list: function () { return KEYS.concat(PLAYER).map(function (r) { return { id: r[0], key: keyOf(r[0]), nama: r[1] }; }); }
+  };
+
+  function label(k) { return k.length === 1 && k !== k.toLowerCase() ? 'Shift+' + k : k.toUpperCase(); }
   function show() {
     if (!help) {
       help = document.createElement('dialog'); help.setAttribute('aria-label', 'Pintasan keyboard');
-      help.style.cssText = 'width:min(380px,calc(100vw - 32px));border:1px solid #8886;border-radius:16px;padding:18px;background:Canvas;color:CanvasText;font:15px/1.6 system-ui,sans-serif';
+      help.style.cssText = 'width:min(400px,calc(100vw - 32px));max-height:85vh;overflow:auto;border:1px solid #8886;border-radius:16px;padding:18px;background:Canvas;color:CanvasText;font:15px/1.6 system-ui,sans-serif';
       var h = document.createElement('b'); h.textContent = 'Pintasan keyboard'; help.appendChild(h);
-      var body = document.createElement('div'); help.appendChild(body);
-      help.fill = function () {
-        body.textContent = '';
-        LIST.concat(DETAIL.filter(function (r) { return $(r[2]); })).forEach(function (r) {
+      KEYS.map(function (r) { return [label(keyOf(r[0])), r[1]]; }).concat(prefs().tambah.map(function (c) { return [label(c.key), 'Buka ' + c.url]; })).concat([['Spasi', 'Putar / jeda']], PLAYER.map(function (r) { return [label(keyOf(r[0])), r[1] + ' (pemutar)']; }), [['?', 'Daftar ini'], ['Esc', 'Tutup']]).forEach(function (r) {
         var d = document.createElement('div'), k = document.createElement('kbd');
-        k.textContent = r[0]; k.style.cssText = 'display:inline-block;min-width:34px;margin:4px 10px 0 0;text-align:center;border:1px solid #8888;border-radius:6px';
-        d.append(k, r[1]); body.appendChild(d);
-        });
-        var tip = document.createElement('p'); tip.textContent = 'Di kolom isian, tekan Esc dulu untuk memakai pintasan lagi.'; body.appendChild(tip);
-      };
+        k.textContent = r[0]; k.style.cssText = 'display:inline-block;min-width:66px;margin:4px 10px 0 0;text-align:center;border:1px solid #8888;border-radius:6px';
+        d.append(k, r[1]); help.appendChild(d);
+      });
       help.addEventListener('click', function () { help.close(); });
       help.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === '?') help.close(); });
       document.body.appendChild(help);
     }
-    help.fill();
     help.showModal();
   }
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     var t = e.target;
     if (e.key === 'Escape' && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return t.blur();
-    if (e.key === '.' && !t.isContentEditable && !/^(TEXTAREA|SELECT)$/.test(t.tagName) && !(t.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type))) { e.preventDefault(); return hintOn(); }
     if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector('dialog[open]')) return;
-    var k = e.key.toLowerCase(), act = k === 'd' ? dark : k === 'w' ? function () { window.lfSkin.open(); } : k === 'l' ? language : k === 'p' ? settings : k === '?' ? show
-      : PAGES[k] ? function () { location.href = PAGES[k][0]; } : null;
-    if (!act) DETAIL.forEach(function (r) { var b = k === r[0] && $(r[2]); if (b) act = function () { b.click(); }; });
+    var k = e.key.length === 1 && /[a-z]/i.test(e.key) ? (e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase()) : e.key, act = k === '?' ? show : null;
+    if (/^[rf]$/i.test(k) && shown('#x')) return;   /* saat latihan kosakata, R dan F milik latihan */
+    PLAYER.forEach(function (r) { var b = !act && k === keyOf(r[0]) && shown(r[2]); if (b) act = function () { b.click(); }; });
+    KEYS.forEach(function (r) { if (!act && k === keyOf(r[0])) act = r[2]; });
+    prefs().tambah.forEach(function (c) { if (!act && k === c.key) act = go(c.url); });
     if (act) { e.preventDefault(); act(); }
   });
 })();
