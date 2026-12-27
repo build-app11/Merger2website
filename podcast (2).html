@@ -88,19 +88,61 @@ h2 { font-size: 1.05rem; }
 #now-line .w i { font: 400 .8rem/1.3 "Charis SIL", "Doulos SIL", "Noto Sans", system-ui, sans-serif; color: var(--muted); }
 #now-line .w i.ubah { color: var(--accent); font-weight: 700; }
 #now-line .link { color: var(--accent); align-self: center; }
-#catatan { font-size: .8rem; color: var(--muted); max-height: 6em; overflow-y: auto; }
+#catatan { margin-top: 10px; font-size: .8rem; color: var(--muted); max-height: 6em; overflow-y: auto; }
 #dict { position: fixed; z-index: 100000; left: 0; right: 0; bottom: 0; max-width: 600px; max-height: 65vh; overflow-y: auto; margin: auto; text-align: left; background: var(--card); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 32px #0006; padding: 16px 16px max(20px, env(safe-area-inset-bottom)); }
 #dict .kepala { display: flex; align-items: center; gap: 8px; }
 #dict h2 { flex: 1; min-width: 0; font-size: 1.4rem; overflow-wrap: anywhere; }
 #dict button { background: var(--bg); min-width: 44px; height: 44px; padding: 0 10px; }
 #dArti { font-weight: 700; margin: 8px 0; }
 #dDef h3 { font-size: .9rem; margin-top: 10px; color: var(--accent); }
-#dDef ol { padding: 0; }
-#dArti { color: var(--ink); }
 #dDef li { margin: 6px 0 0 18px; list-style: decimal; }
 #dDef li small { display: block; color: var(--muted); }
+
+#dDef ol { padding: 0; }
+#dArti { color: var(--ink); }
+#dDeck { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+#dDeck p { width: 100%; font-size: .85rem; }
+#dict #dDeck button.terakhir { background: var(--accent); color: #fff; }
+/* ---------- perapian, tetap tema awal ---------- */
+#tengah { background: var(--card); border-radius: 20px; padding: 10px; margin-top: 10px; box-shadow: 0 8px 24px #6c3df41f; }
+#now-line .w:hover, #now-line .w:focus-visible { background: var(--bg); }
+.alat button, .ctl button { box-shadow: 0 4px 12px #6c3df426; }
+.ctl #play { box-shadow: 0 8px 20px #6c3df466; }
+.ctl svg { width: 20px; fill: currentColor; vertical-align: middle; }
+.jalur { position: relative; margin-top: 12px; }
+.jalur .wave { margin: 0; justify-content: space-between; gap: 0; height: 40px; }
+.jalur .wave i { width: 4px; opacity: .25; }
+.jalur .wave i.lewat { opacity: 1; }
+#seek { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.jalur:focus-within { outline: 2px solid var(--accent); border-radius: 8px; }
+@media (orientation: portrait) and (max-height: 640px) { .jalur .wave { height: 24px; } }
+/* IPA biru, connected speech oranye */
+:root { --ipa: #1667d9; --cs: #c85400; }
+@media (prefers-color-scheme: dark) { :root { --ipa: #74b2ff; --cs: #ff9d4d; } }
+#now-line { align-items: flex-start; }
+#now-line .grup { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; margin: 0 2px; }
+#now-line .grup > span { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+#now-line .w i { color: var(--ipa); }
+#now-line .gabung { font: 700 .85rem/1.3 "Charis SIL", "Noto Sans", system-ui, sans-serif; color: var(--cs); }
+.alat #bIpa[aria-pressed="true"] { background: var(--ipa); color: var(--card); }
+.alat #bCs[aria-pressed="true"] { background: var(--cs); color: var(--card); }
+/* popup kamus */
+#dict .kepala > div { flex: 1; min-width: 0; }
+#dict .kepala button { padding: 0; width: 42px; min-width: 42px; }
+#dict [aria-pressed="true"] { background: var(--accent); color: #fff; }
+#dIpa { color: var(--ipa); }
+.kotak { background: var(--bg); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+.dua { display: flex; gap: 8px; margin-top: 8px; }
+.dua button { flex: 1; }
+#dBahasa { width: 100%; margin-top: 8px; background: var(--bg); }
+#dSkor { border: 2px solid var(--accent); border-radius: 14px; padding: 10px; margin-top: 10px; }
+#dSkor b { font-size: 1.6rem; }
+#dSkor table { width: 100%; font-size: .85rem; border-collapse: collapse; margin: 6px 0; }
+#dSkor td, #dSkor th { text-align: left; padding: 3px; border-bottom: 1px solid var(--bg); }
+.good { color: #15803d; } .mid { color: #b45309; } .low { color: #dc2626; }
 </style>
 <script src="lf-pomodoro.js" defer></script>
+<script src="lf-api.js" defer></script>
 </head>
 <body>
 <main>
@@ -112,25 +154,27 @@ h2 { font-size: 1.05rem; }
     <button type="button" id="make">Buat transkrip</button>
     <p id="trNote" role="status">Mencari…</p>
   </div>
-  <p id="catatan" hidden></p>
-  <div class="alat"><button type="button" id="bIpa" aria-pressed="true">IPA</button><button type="button" id="bCs" aria-pressed="false">‿ Connected speech</button></div>
-  <div class="wave" id="wave" aria-hidden="true"></div>
-  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi audio">
+  <div class="alat"><button type="button" id="bIpa" aria-pressed="true">IPA</button><button type="button" id="bCs" aria-pressed="false">Connected speech</button></div>
+  <div class="jalur"><div class="wave" id="wave" aria-hidden="true"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi audio"></div>
   <div class="time"><span id="now">0:00</span><span id="dur">0:00</span></div>
   <div class="ctl">
-    <button id="prev" aria-label="Episode sebelumnya">⏮</button>
+    <button id="prev" aria-label="Episode sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
     <button id="min" aria-label="Mundur 10 detik">−10</button>
     <button id="play" aria-label="Putar">▶</button>
     <button id="plus" aria-label="Maju 10 detik">+10</button>
-    <button id="next" aria-label="Episode berikutnya">⏭</button>
+    <button id="next" aria-label="Episode berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5l11 7-11 7z"/></svg></button>
   </div>
   <div id="lines" hidden></div>
   <audio id="audio" preload="metadata"></audio>
 </main>
 <div id="dict" role="dialog" aria-labelledby="dKata" hidden>
-  <div class="kepala"><h2 id="dKata"></h2><button type="button" id="dSuara" aria-label="Dengarkan">🔊</button><button type="button" id="dSimpan">☆ Simpan</button><button type="button" id="dTutup" aria-label="Tutup kamus">✕</button></div>
-  <p id="dIpa"></p>
-  <p id="dArti" role="status"></p>
+  <div class="kepala"><div><h2 id="dKata"></h2><span id="dIpa"></span></div><button type="button" id="dSimpan" aria-label="Simpan ke deck">☆</button><button type="button" id="dRekam" aria-label="Latih ucapan" aria-pressed="false">🎤</button><button type="button" id="dSuara" aria-label="Dengarkan">🔊</button><button type="button" id="dTutup" aria-label="Tutup kamus">✕</button></div>
+  <div id="dDeck" hidden></div>
+  <div id="dSkor" role="status" hidden></div>
+  <div class="kotak"><small>Arti</small><p id="dArti" role="status"></p></div>
+  <div class="dua"><button type="button" id="vK">✓ Sudah tahu</button><button type="button" id="vL">📚 Sedang belajar</button></div>
+  <div class="dua"><button type="button" id="tEn">EN</button><button type="button" id="tTr">Terjemah</button></div>
+  <select id="dBahasa" aria-label="Bahasa terjemahan"></select>
   <div id="dDef"></div>
 </div>
 <script>
@@ -138,7 +182,8 @@ h2 { font-size: 1.05rem; }
   const $ = id => document.getElementById(id), audio = $('audio'), q = new URLSearchParams(location.search);
   const id = Number(q.get('id'));
   let eps = [], i = 0;
-  for (let n = 0; n < 28; n++) { const b = document.createElement('i'); b.style.animationDelay = -((n * 7) % 12) / 10 + 's'; $('wave').append(b); }
+  for (let n = 0; n < 48; n++) { const b = document.createElement('i'); b.style.animationDelay = -((n * 7) % 12) / 10 + 's'; $('wave').append(b); }
+  const isiGelombang = () => { const x = $('seek').value / 1000 * 48; [...$('wave').children].forEach((b, n) => b.classList.toggle('lewat', n < x)); };
   const fmt = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   const toggle = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
 
@@ -212,7 +257,7 @@ h2 { font-size: 1.05rem; }
       const f = lanjut && FRASA[a.w + ' ' + b.w];
       // "going to the shop" tidak menjadi gonna
       if (f && !(a.w === 'going' && /^(the|a|an|my|your|his|her|their|our|this|that)$/.test(tok[k + 2]?.w || ''))) {
-        ubah(a, f); ubah(b, ''); a.gabung = b.sudah = true;
+        ubah(a, f); ubah(b, ''); a.gabung = b.sudah = a.link = true;
         catat.push(`${a.w} ${b.w} → ${f} (dilebur)`);
         k++; continue;
       }
@@ -225,7 +270,7 @@ h2 { font-size: 1.05rem; }
       const a = tok[k], b = tok[k + 1];
       if (a.putus || a.gabung || b.sudah || !a.ip) continue;
       const x = akhirB(a), y = awal(b), pasang = a.w + ' ' + b.w;
-      const ganti = (ip, ket) => { ubah(a, ip); catat.push(`${pasang}: ${ket}`); };
+      const ganti = (ip, ket) => { ubah(a, ip); a.link = true; catat.push(`${pasang}: ${ket}`); };
       const buang = () => a.ip.replace(/.[)\u0300-\u036f]*$/u, '');
       const gabung = { t: 'tʃ', d: 'dʒ', s: 'ʃ', z: 'ʒ' }[x];
       if (y === 'j' && gabung && b.ip) {
@@ -245,7 +290,7 @@ h2 { font-size: 1.05rem; }
       } else if (VOKAL.includes(y) && x) {
         a.link = true;
         const luncur = !VOKAL.includes(x) ? '' : 'iɪ'.includes(x) ? 'ʲ' : 'uʊ'.includes(x) ? 'ʷ' : '';
-        catat.push(`${pasang}: disambung${luncur ? ' dengan ' + luncur : ''}`);
+        if (luncur) a.ip += luncur;
       }
     }
     return catat;
@@ -255,19 +300,31 @@ h2 { font-size: 1.05rem; }
   function gambarKata() {
     const kotak = $('now-line');
     const tok = kalimatKini.split(/\s+/).filter(Boolean).map(raw => ({ raw, w: bersih(raw), ip: '', putus: /[.,!?;:…—]["'”’)\]]*$/.test(raw) }));
-    tok.forEach(t => { t.ip = IPA[t.w] || ''; });
-    const catat = pakaiCs ? sambung(tok) : [];
+    tok.forEach(t => { t.ip = t.asli = IPA[t.w] || ''; });
+    if (pakaiCs) sambung(tok);
     const fokus = [...kotak.querySelectorAll('.w')].indexOf(document.activeElement);
-    kotak.replaceChildren(...tok.flatMap(t => {
-      const b = el('button', null, 'w'); b.type = 'button';
-      b.append(el('span', t.raw));
-      if ((pakaiIpa || pakaiCs) && t.ip) b.append(el('i', t.ip, t.ubah ? 'ubah' : ''));
-      b.onclick = () => bukaKamus(t.w);
-      return t.link ? [b, el('span', '‿', 'link')] : [b, document.createTextNode(' ')];
+    // kata yang tersambung dikumpulkan (maks. 3) supaya bunyinya bisa ditulis menyatu
+    const grup = [];
+    let g = [];
+    for (const t of tok) {
+      g.push(t);
+      if (!t.link || (g.length >= 3 && !t.gabung)) { grup.push(g); g = []; }
+    }
+    if (g.length) grup.push(g);
+    kotak.replaceChildren(...grup.map(isi => {
+      const kolom = el('div', null, 'grup'), baris = el('span');
+      baris.append(...isi.map(t => {
+        const b = el('button', null, 'w'); b.type = 'button';
+        b.append(el('span', t.raw));
+        if (pakaiIpa && t.asli) b.append(el('i', t.asli));
+        b.onclick = () => bukaKamus(t.w);
+        return b;
+      }));
+      kolom.append(baris);
+      if (pakaiCs && (isi.length > 1 || isi[0].ubah) && isi.every(t => t.asli || t.sudah)) kolom.append(el('span', isi.map(t => t.ip).join('').replace(/[ˈˌ.\s]/g, ''), 'gabung'));
+      return kolom;
     }));
     if (fokus >= 0) kotak.querySelectorAll('.w')[fokus]?.focus();
-    $('catatan').textContent = catat.join(' · ');
-    $('catatan').hidden = !catat.length;
   }
   function tulisKalimat(teks) {
     if (teks === kalimatKini) return;
@@ -287,48 +344,179 @@ h2 { font-size: 1.05rem; }
     };
   }
 
-  async function terjemah(t) {
+  const LANGS = [['id', 'Indonesia'], ['ms', 'Melayu'], ['jv', 'Jawa'], ['su', 'Sunda'], ['es', 'Spanyol'], ['fr', 'Prancis'], ['de', 'Jerman'], ['ar', 'Arab'], ['ja', 'Jepang'], ['ko', 'Korea'], ['zh-CN', 'Mandarin']];
+  const teksLs = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+  const simpanLs = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let bahasa = teksLs('uk-dlang', 'id'), tab = 'en';
+  if (!LANGS.some(l => l[0] === bahasa)) bahasa = 'id';
+  $('dBahasa').append(...LANGS.map(l => new Option(l[1], l[0])));
+  $('dBahasa').value = bahasa;
+  const TR = {};
+  async function terjemah(t, tl) {
+    const k = tl + ':' + t;
+    if (TR[k]) return TR[k];
     try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=' + encodeURIComponent(t));
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' + tl + '&dt=t&q=' + encodeURIComponent(t));
       if (!r.ok) throw 0;
-      return (await r.json())[0].map(x => x[0]).join('');
-    } catch { return ''; }
+      return (TR[k] = (await r.json())[0].map(x => x[0]).join(''));
+    } catch {
+      try {
+        const j = await (await fetch('https://api.mymemory.translated.net/get?langpair=en|' + tl + '&q=' + encodeURIComponent(t))).json();
+        const h = j.responseData?.translatedText || '';
+        return /MYMEMORY WARNING/i.test(h) ? '' : h;
+      } catch { return ''; }
+    }
   }
-  let kata = null, lanjutkan = false, nomor = 0;
+  let kata = null, hasil = null, lanjutkan = false, nomor = 0;
   const bintang = () => lsAmbil('lf:starred', []);
-  const tandai = () => { $('dSimpan').textContent = bintang().some(x => x.w === kata?.w) ? '★ Tersimpan' : '☆ Simpan'; };
-  async function bukaKamus(q) {
-    if (!q) return;
-    const my = ++nomor;
-    if ($('dict').hidden) lanjutkan = !audio.paused;
-    audio.pause();
-    kata = { w: q, ipa: '', id: '', en: '' };
-    $('dict').hidden = false; $('dict').scrollTop = 0;
-    $('dKata').textContent = q; $('dIpa').textContent = ''; $('dArti').textContent = 'Memuat…'; $('dDef').replaceChildren(); tandai();
-    $('dTutup').focus();
-    const arti = terjemah(q);
-    let res = null, galat = '';
-    try { res = await cariKata(q); } catch (e) { galat = e.message; }
-    const otomatis = await arti;
-    if (my !== nomor) return;
-    const kamus = [...new Set((res?.entries || []).flatMap(e => e.senses || []).flatMap(s => s.translations || []).filter(t => t.language?.code === 'id').map(t => t.word))].slice(0, 6).join(', ');
-    const ipa = ipaDari(res);
-    kata = { w: res?.word || q, ipa: ipa ? '/' + ipa + '/' : '', id: kamus || otomatis, en: res?.entries[0]?.senses?.[0]?.definition || '' };
-    $('dKata').textContent = kata.w; $('dIpa').textContent = kata.ipa; tandai();
-    $('dArti').textContent = kata.id || galat || 'Arti tidak ditemukan.';
-    for (const e of (res?.entries || []).slice(0, 3)) {
+  const tandai = () => { const ada = bintang().some(x => x.w === kata?.w); $('dDeck').hidden = true; $('dSimpan').textContent = ada ? '★' : '☆'; $('dSimpan').setAttribute('aria-pressed', ada); };
+  const vocab = () => { const v = lsAmbil('lf:vocab:en', {}); return { k: v.k || {}, l: v.l || {} }; };
+  const tandaiVocab = () => { const v = vocab(); $('vK').setAttribute('aria-pressed', !!v.k[kata.w]); $('vL').setAttribute('aria-pressed', !!v.l[kata.w]); };
+  for (const [id, jenis] of [['vK', 'k'], ['vL', 'l']]) $(id).onclick = () => {
+    const v = vocab(), aktifKini = v[jenis][kata.w];
+    delete v.k[kata.w]; delete v.l[kata.w];
+    if (!aktifKini) v[jenis][kata.w] = 1;
+    lsIsi('lf:vocab:en', v); tandaiVocab();
+  };
+  function isiDefinisi() {
+    const my = nomor, tl = bahasa;
+    $('tEn').setAttribute('aria-pressed', tab === 'en'); $('tTr').setAttribute('aria-pressed', tab === 'tr');
+    $('dBahasa').hidden = tab !== 'tr';
+    $('dDef').replaceChildren();
+    for (const e of (hasil?.entries || []).slice(0, 3)) {
       const ol = el('ol');
-      for (const s of (e.senses || []).filter(s => s.definition).slice(0, 3)) {
-        const li = el('li', s.definition), kecil = el('small');
-        li.append(kecil); ol.append(li);
-        terjemah(s.definition).then(t => { kecil.textContent = t; });
+      for (const s of (e.senses || []).filter(s => s.definition).slice(0, 4)) {
+        const li = el('li', s.definition);
+        if (tab === 'tr') { const kecil = el('small', 'Menerjemahkan…'); li.append(kecil); terjemah(s.definition, tl).then(t => { if (my === nomor) kecil.textContent = t || 'Gagal menerjemahkan.'; }); }
+        ol.append(li);
       }
       $('dDef').append(el('h3', e.partOfSpeech || ''), ol);
     }
   }
+  async function isiArti(my) {
+    $('dArti').textContent = 'Memuat…';
+    const tl = bahasa, kode = tl === 'zh-CN' ? ['cmn', 'zh'] : [tl];
+    const kamus = [...new Set((hasil?.entries || []).flatMap(e => e.senses || []).flatMap(s => s.translations || []).filter(t => kode.includes(t.language?.code)).map(t => t.word))].slice(0, 8).join(', ');
+    const arti = kamus || await terjemah(kata.w, tl);
+    if (my !== nomor || tl !== bahasa) return;
+    kata.id = arti; kata.lg = tl;
+    $('dArti').textContent = arti || 'Arti tidak ditemukan.';
+  }
+  async function bukaKamus(q) {
+    if (!q) return;
+    const my = ++nomor;
+    if ($('dict').hidden) lanjutkan = !audio.paused;
+    audio.pause(); hentiRekam();
+    kata = { w: q, ipa: '', id: '', en: '', lg: bahasa }; hasil = null;
+    $('dict').hidden = false; $('dict').scrollTop = 0; $('dSkor').hidden = true;
+    $('dKata').textContent = q; $('dIpa').textContent = ''; $('dArti').textContent = 'Memuat…'; $('dDef').replaceChildren(); tandai(); tandaiVocab();
+    $('dTutup').focus();
+    let galat = '';
+    try { const r = await cariKata(q); if (my !== nomor) return; hasil = r; } catch (e) { galat = e.message; }
+    if (my !== nomor) return;
+    const ipa = ipaDari(hasil);
+    kata.w = hasil?.word || q; kata.ipa = ipa ? '/' + ipa + '/' : ''; kata.en = hasil?.entries[0]?.senses?.[0]?.definition || '';
+    $('dKata').textContent = kata.w; $('dIpa').textContent = kata.ipa; tandai(); tandaiVocab(); isiDefinisi();
+    if (galat) $('dDef').append(el('p', galat));
+    isiArti(my);
+  }
+  $('tEn').onclick = () => { tab = 'en'; isiDefinisi(); };
+  $('tTr').onclick = () => { tab = 'tr'; isiDefinisi(); };
+  $('dBahasa').onchange = () => { bahasa = $('dBahasa').value; simpanLs('uk-dlang', bahasa); isiDefinisi(); isiArti(nomor); };
+
+  // ---------- Latihan ucapan (server pronunciada, alamat sama dengan player video) ----------
+  let rekaman = null, urlRekam = '';
+  const pesan = t => { $('dSkor').hidden = false; $('dSkor').replaceChildren(el('p', t)); };
+  function hentiRekam() { if (rekaman?.state === 'recording') { rekaman.batal = true; rekaman.stop(); } }
+  async function server() {
+    const q = new URLSearchParams(location.search).get('pron');
+    if (q) simpanLs('uk-pron', q === 'off' ? 'off' : q.replace(/\/+$/, ''));
+    const set = teksLs('uk-pron', '');
+    if (set === 'off') return '';
+    const daftar = set ? [set] : [];
+    if (!set) { if (window.LF) { await LF.ready; if (LF.up) daftar.push(LF.base); } daftar.push('http://127.0.0.1:8765'); }
+    for (const d of daftar) { try { if ((await fetch(d + '/healthz', { signal: AbortSignal.timeout(3000), cache: 'no-store' })).ok) return d; } catch {} }
+    return '';
+  }
+  async function keWav(blob) {
+    const ac = new AudioContext();
+    let dec;
+    try { dec = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
+    const oc = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000), src = oc.createBufferSource();
+    src.buffer = dec; src.connect(oc.destination); src.start();
+    const pcm = (await oc.startRendering()).getChannelData(0), dv = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+    const tulis = (o, t) => { for (let k = 0; k < t.length; k++) dv.setUint8(o + k, t.charCodeAt(k)); };
+    tulis(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); tulis(8, 'WAVEfmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    tulis(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+    pcm.forEach((x, k) => { const v = Math.max(-1, Math.min(1, x)); dv.setInt16(44 + k * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); });
+    return new Blob([dv], { type: 'audio/wav' });
+  }
+  const angka = (o, ks) => { for (const k of ks) if (o?.[k] != null && !isNaN(+o[k])) return +o[k]; return null; };
+  const persen = v => v == null ? null : Math.round(v <= 1 ? v * 100 : v);
+  const warna = p => p == null ? '' : p >= 80 ? 'good' : p >= 50 ? 'mid' : 'low';
+  function dengar() {
+    const b = el('button', '▶ Dengar rekamanmu'); b.type = 'button';
+    b.onclick = () => new Audio(urlRekam).play().catch(() => {});
+    $('dSkor').append(b);
+  }
+  async function nilai(blob, teks, my) {
+    pesan('Menilai…');
+    let wav = blob;
+    try { wav = await keWav(blob); } catch {}
+    if (urlRekam) URL.revokeObjectURL(urlRekam);
+    urlRekam = URL.createObjectURL(wav);
+    try {
+      const alamat = await server();
+      if (!alamat) throw new Error('Server pronunciada belum aktif, jadi skor tidak tersedia.');
+      const fd = new FormData();
+      fd.append('audio', wav, 'rec.wav'); fd.append('text', teks); fd.append('lang', 'en');
+      const r = await fetch(alamat + '/v1/score', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Gagal menilai (HTTP ' + r.status + ').');
+      if (my !== nomor) return;
+      const p = persen(angka(j, ['prob']));
+      pesan('');
+      $('dSkor').replaceChildren(el('b', p == null ? '—' : p + '%', warna(p)));
+      const met = [['Accuracy', angka(j, ['accuracy', 'acc', 'prob'])], ['Fluency', angka(j, ['fluency'])]].filter(m => m[1] != null);
+      $('dSkor').append(el('p', met.map(([n, v]) => n + ' ' + (v <= 1 ? v * 10 : v).toFixed(1) + '/10').join(', ')));
+      const bunyi = (j.words || []).flatMap(w => { const a = w.phones || w.phonemes || w.sounds || w.syllables; return Array.isArray(a) ? a : []; });
+      if (bunyi.length) {
+        const t = el('table'), kepala = el('tr');
+        kepala.append(el('th', 'Bunyi'), el('th', 'Benar'));
+        t.append(kepala, ...bunyi.map(x => {
+          const tr = el('tr'), s = persen(angka(x, ['prob', 'score', 'accuracy']));
+          tr.append(el('td', x.ipa || x.phoneme || x.phone || x.text || '?'), el('td', s == null ? '—' : s + '%', warna(s)));
+          return tr;
+        }));
+        $('dSkor').append(t);
+      }
+    } catch (e) {
+      if (my !== nomor) return;
+      pesan(e.name === 'TypeError' ? 'Server pronunciada tidak terjangkau.' : e.message);
+    }
+    dengar();
+  }
+  $('dRekam').onclick = async () => {
+    if (rekaman?.state === 'recording') return rekaman.stop();
+    const my = nomor, teks = kata.w;
+    let aliran;
+    try { aliran = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return pesan('Mikrofon tidak diizinkan atau tidak didukung.'); }
+    if (my !== nomor || $('dict').hidden || rekaman?.state === 'recording') return aliran.getTracks().forEach(t => t.stop());
+    const mr = rekaman = new MediaRecorder(aliran), potong = [];
+    mr.ondataavailable = e => potong.push(e.data);
+    mr.onstop = () => {
+      clearTimeout(mr.waktu); aliran.getTracks().forEach(t => t.stop()); $('dRekam').setAttribute('aria-pressed', 'false');
+      if (!mr.batal && my === nomor) nilai(new Blob(potong, { type: mr.mimeType }), teks, my);
+    };
+    mr.start(); mr.waktu = setTimeout(() => mr.stop(), 4000);
+    $('dRekam').setAttribute('aria-pressed', 'true');
+    pesan('Merekam… ucapkan "' + teks + '". Ketuk 🎤 lagi kalau sudah selesai.');
+  };
+
   function tutupKamus() {
     if ($('dict').hidden) return;
-    nomor++; $('dict').hidden = true;
+    nomor++; hentiRekam(); $('dict').hidden = true;
     if (lanjutkan) audio.play().catch(() => {});
   }
   $('dTutup').onclick = tutupKamus;
@@ -339,10 +527,24 @@ h2 { font-size: 1.05rem; }
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   };
   $('dSimpan').onclick = () => {
+    if ($('dArti').textContent === 'Memuat…') return;
     const a = bintang(), k = a.findIndex(x => x.w === kata.w);
-    if (k >= 0) a.splice(k, 1);
-    else a.unshift({ ...kata, lg: 'id', sl: 'en', at: Date.now(), deck: localStorage.getItem('lf:lastdeck') || undefined });
-    lsIsi('lf:starred', a); tandai();
+    if (k >= 0) { a.splice(k, 1); lsIsi('lf:starred', a); return tandai(); }
+    if (!$('dDeck').hidden) { $('dDeck').hidden = true; return; }
+    let decks = lsAmbil('lf:decks', []);
+    if (!Array.isArray(decks)) decks = [];
+    if (!decks.some(d => d.id === '__star')) decks.unshift({ id: '__star', name: 'Kata Berbintang' });
+    const terakhir = teksLs('lf:lastdeck', '__star');
+    $('dDeck').replaceChildren(el('p', 'Simpan ke deck:'), ...decks.map(d => {
+      const t = el('button', d.name, d.id === terakhir ? 'terakhir' : ''); t.type = 'button';
+      t.onclick = () => {
+        const isi = bintang();
+        isi.unshift({ ...kata, sl: 'en', at: Date.now(), deck: d.id });
+        lsIsi('lf:starred', isi); simpanLs('lf:lastdeck', d.id); tandai();
+      };
+      return t;
+    }), ...(decks.length < 2 ? [el('p', 'Buat deck lain di Kosakata (＋ Deck) supaya muncul di sini.')] : []));
+    $('dDeck').hidden = false;
   };
 
   // ---------- Transkrip ----------
@@ -630,10 +832,10 @@ h2 { font-size: 1.05rem; }
   $('next').onclick = () => show(i + 1, true);
   $('rate').onchange = () => { audio.playbackRate = audio.defaultPlaybackRate = Number($('rate').value); };
   $('seek').oninput = () => { if (audio.duration) audio.currentTime = $('seek').value / 1000 * audio.duration; };
-  audio.ontimeupdate = () => { $('now').textContent = fmt(audio.currentTime); if (audio.duration) $('seek').value = audio.currentTime / audio.duration * 1000; };
+  audio.ontimeupdate = () => { $('now').textContent = fmt(audio.currentTime); if (audio.duration) $('seek').value = audio.currentTime / audio.duration * 1000; isiGelombang(); };
   audio.addEventListener('timeupdate', () => { if (audio.currentTime > 1 && eps[i]) try { localStorage.setItem('lf:pos:' + eps[i].trackId, Math.floor(audio.currentTime)); } catch {} });
   audio.onloadedmetadata = () => { $('dur').textContent = fmt(audio.duration); };
-  audio.onemptied = () => { $('now').textContent = $('dur').textContent = '0:00'; $('seek').value = 0; };
+  audio.onemptied = () => { $('now').textContent = $('dur').textContent = '0:00'; $('seek').value = 0; isiGelombang(); };
   const state = on => { document.body.classList.toggle('main', on); };
   audio.onplaying = () => state(true);
   audio.onpause = audio.onwaiting = () => state(false);
