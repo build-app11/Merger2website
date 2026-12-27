@@ -218,30 +218,34 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   <section class="card" id="dash" aria-labelledby="dashT">
     <h2 id="dashT">Dashboard belajar</h2>
     <p id="dashSub">Memuat statistik…</p>
-    <h3>Total sejak awal</h3>
+    <div class="seg" id="dTabs" role="radiogroup" aria-label="Rentang data">
+      <label class="on"><input type="radio" name="dview" value="weekly" checked> Minggu ini</label>
+      <label><input type="radio" name="dview" value="dTotal"> Sejak awal</label>
+    </div>
+    <div id="weekly">
+    <h3>Laporan 7 hari terakhir</h3>
+    <p>Dibanding 7 hari sebelumnya.</p>
+    <div class="dgrid" id="wrGrid"></div>
+    <h3>Mendengarkan 7 hari terakhir</h3>
+    <p id="dSum"></p>
+    <div class="wk" id="dWeek" role="img" aria-label="Grafik waktu mendengarkan 7 hari terakhir"></div>
+    <p id="wrTip" style="margin-top:12px;font-weight:600"></p>
+    <a class="btn pri" href="sesi">Mulai sesi 5 menit</a>
+    <a class="btn" href="pomodoro">🍅 Timer Pomodoro</a>
+    <a class="btn" href="latihan-bunyi">Latihan bunyi yang sering salah</a>
+    </div>
+    <div id="dTotal" hidden>
     <div class="dgrid" aria-live="polite">
       <div class="dt c-blue"><i aria-hidden="true">📚</i><b id="dWords">…</b><span>kata dipelajari</span></div>
       <div class="dt c-mint"><i aria-hidden="true">🎧</i><b id="dListen">…</b><span>waktu mendengarkan</span></div>
       <div class="dt c-purple"><i aria-hidden="true">📖</i><b id="dReads">…</b><span>bacaan selesai</span></div>
       <div class="dt c-yellow"><i aria-hidden="true">🔥</i><b id="dStreak">…</b><span id="dStreakSub">streak harian</span></div>
     </div>
-    <h3>Mendengarkan 7 hari terakhir</h3>
-    <p id="dSum"></p>
-    <div class="wk" id="dWeek" role="img" aria-label="Grafik waktu mendengarkan 7 hari terakhir"></div>
     <h3>Perkembangan tiap bahasa</h3>
     <div id="dLangs"></div>
+    </div>
     <p id="dEmpty" hidden>Belum ada aktivitas. Putar audio atau video, selesaikan bacaan, atau review kosa kata, lalu statistiknya muncul di sini.</p>
     <p class="note" id="dNote"></p>
-  </section>
-
-  <section class="card" id="weekly" aria-labelledby="wkT">
-    <h2 id="wkT">Laporan minggu ini</h2>
-    <p>7 hari terakhir dibanding 7 hari sebelumnya.</p>
-    <div class="dgrid" id="wrGrid"></div>
-    <p id="wrTip" style="margin-top:12px;font-weight:600"></p>
-    <a class="btn pri" href="sesi">Mulai sesi 5 menit</a>
-    <a class="btn" href="pomodoro">🍅 Timer Pomodoro</a>
-    <a class="btn" href="latihan-bunyi">Latihan bunyi yang sering salah</a>
   </section>
 
   <section class="card" id="reminder" aria-labelledby="rmT">
@@ -1913,7 +1917,16 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 })();
 </script>
 <script src="navbar.js"></script>
+<script src="lf-share.js" defer></script>
 <script src="lf-tour.js" defer></script>
 <script src="lf-coach.js" defer></script>
+<script>
+document.getElementById('dTabs').addEventListener('change', function (e) {
+  this.querySelectorAll('input').forEach(function (i) {
+    document.getElementById(i.value).hidden = !i.checked;
+    i.parentNode.classList.toggle('on', i.checked);
+  });
+});
+</script>
 </body>
 </html>
