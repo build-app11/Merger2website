@@ -14,7 +14,7 @@
    LFW.merge(a, b)             gabung dua catatan (dipakai saat impor cadangan) */
 (function () {
   'use strict';
-  var KEY = 'lf:weak', GOOD = 80, MAXW = 300, MAXD = 120;
+  var KEY = 'lf:weak', GOOD = 80, MAXW = 300, MAXD = 3650;
   var isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
   function norm(v) {
     v = isObj(v) ? v : {};

@@ -219,44 +219,89 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     <h1>Akun</h1>
     <p class="lead">Pantau progres belajarmu, kelola koleksi, dan cadangkan datamu.</p>
     <div class="stats" id="stats" aria-live="polite">
-      <div class="stat"><b id="sPath">…</b><span>latihan selesai</span></div>
+      <div class="stat"><b id="sPath">…</b><span>pelajaran selesai</span></div>
       <div class="stat"><b id="sSubs">…</b><span>channel diikuti</span></div>
-      <div class="stat"><b id="sDecks">…</b><span>deck hafalan</span></div>
-      <div class="stat"><b id="sCards">…</b><span>kartu dipelajari</span></div>
+      <div class="stat" style="grid-column:1/-1"><b id="sDecks">…</b><span>deck hafalan</span></div>
+      <div class="stat" hidden style="display:none"><b id="sCards">…</b><span>kartu dipelajari</span></div>
     </div>
   </section>
 
   <section class="card" id="dash" aria-labelledby="dashT">
     <h2 id="dashT">Dashboard belajar</h2>
     <p id="dashSub">Memuat statistik…</p>
-    <div class="seg" id="dTabs" role="radiogroup" aria-label="Rentang data">
-      <label class="on"><input type="radio" name="dview" value="weekly" checked> Minggu ini</label>
-      <label><input type="radio" name="dview" value="dTotal"> Sejak awal</label>
-    </div>
-    <div id="weekly">
-    <h3>Laporan 7 hari terakhir</h3>
-    <p>Dibanding 7 hari sebelumnya.</p>
+    <div id="sw">
+    <style>
+    #sw{--o:#F28A0C;--y:#F5B400;--b:#9A5B10}
+    #sw .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-radius:12px;padding:4px}
+    #sw button{font:inherit;color:var(--ink);background:none;border:0;border-radius:9px;min-height:40px;cursor:pointer}
+    #sw .tabs [aria-pressed=true]{background:var(--y);color:#1E1B3A;font-weight:700}
+    #sw .nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-top:8px}
+    #sw button:disabled{opacity:.3}
+    #sw .big{text-align:center;font:700 3rem/1.2 var(--font-display);color:var(--o);margin:8px 0 0}
+    #sw .c{text-align:center;color:var(--muted)}
+    #sw .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+    #sw .duo div{border:1px solid var(--line);border-radius:14px;padding:12px}
+    #sw .duo b{display:block;font-size:1.35rem}
+    #sw small{color:var(--muted)}
+    #sw h3{margin:20px 0 8px}
+    #sw .bar{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--line)}
+    #sw .leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+    #sw .leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+    #sw .heat{display:grid;grid-template-columns:2.4em repeat(24,1fr);gap:2px;font-size:.65rem;color:var(--muted)}
+    #sw .heat i{aspect-ratio:1;border-radius:2px;background:var(--line)}
+    #dash{padding-inline:clamp(12px,4vw,24px)}
+    #sw .tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:3px}
+    #sw .tabs button{min-height:36px;padding:0 2px;white-space:nowrap;font-size:clamp(.8rem,3.6vw,.95rem)}
+    #sw .nav{margin-top:2px;font-size:.9rem;color:var(--muted)}
+    #sw .nav button{min-height:36px;font-size:1.4rem}
+    #sw .big{font-size:clamp(2rem,10vw,2.6rem);margin:2px 0 0}
+    #sw .c{margin:0;font-size:.85rem}
+    #sw .duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    #sw .duo>div{padding:8px 10px;font-size:.85rem;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+    #sw .duo b{font-size:1.2rem}
+    #sw .duo small{display:block;font-size:.75rem}
+    #sw h3{margin:14px 0 6px;font-size:1rem}
+    #sw .heat{grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:1px}
+    #sw .heat i{min-width:0}
+    @media(min-width:640px){#sw .duo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    </style>
+    <div class="tabs" id="swTabs"><button type="button" data-v="d" aria-pressed="true">Hari</button><button type="button" data-v="w" aria-pressed="false">Minggu</button><button type="button" data-v="m" aria-pressed="false">Bulan</button><button type="button" data-v="a" aria-pressed="false">Semua</button></div>
+    <div class="nav"><button type="button" id="swPrev" aria-label="Sebelumnya">‹</button><span id="swDate" aria-live="polite"></span><button type="button" id="swNext" aria-label="Berikutnya">›</button></div>
+    <p class="big" id="swTotal">…</p><p class="c">total waktu belajar</p>
+    <div class="duo" aria-live="polite"><div style="grid-column:1/-1">⏱️ Waktu paling banyak<b id="swTop">…</b><small id="swTopSub"></small></div>
+      <div>✅ Sudah hafal<b id="swKnown">…</b><small>kartu, jarak ulang 21 hari atau lebih</small></div><div>🌱 Masih dipelajari<b id="swLearn">…</b><small>kartu</small></div></div>
+    <h3>Kartu yang sering lupa</h3><div id="swBad"></div>
+    <div id="swSpeak"><h3>Latihan dan pengucapan</h3>
+      <div class="duo"><div>📝 Latihan soal<b id="swPrac">…</b><small>kali dikerjakan, sejak awal</small></div><div>🗣️ Latihan ucapan<b id="swSay">…</b><small>rekaman dinilai di periode ini</small></div><div>🎤 Skor pengucapan<b id="swScore">…</b><small id="swScoreSub"></small></div></div>
+      <h3>Kata yang pengucapannya masih salah</h3><div id="swWord"></div><a href="latihan-bunyi">Latih ulang kata dan bunyi ini</a>
+      <h3>Bunyi yang perlu ditingkatkan</h3><div id="swSound"></div></div>
+    <h3>Rincian waktu per alat</h3>
+    <div class="duo"><div>🍅 Pomodoro<b id="swPomo">…</b><small id="swPomoSub"></small></div><div>🗂️ Anki<b id="swAnki">…</b><small id="swAnkiSub"></small></div><div>🎧 Mendengarkan<b id="swEar">…</b><small id="swEarSub"></small></div><div>🔥 Streak<b id="dStreak">…</b><small id="dStreakSub"></small></div></div>
+    <h3>Fokus per kegiatan</h3><div class="bar" id="swBar"></div><div class="leg" id="swLeg"></div>
+    <h3>Progres kartu Anki</h3><p id="swProg"></p><div class="bar" id="swPbar"></div><div class="leg" id="swCards"></div>
+    <div id="swPer"><h3>Per deck</h3><div id="swList"></div></div>
+    <h3>Jam belajarmu</h3><div class="heat" id="swHeat" role="img" aria-label="Peta aktivitas per hari dan jam pada periode ini"></div>
+  </div>
+    <div id="weekly" hidden>
+    <h3>Target dan ucapan, 7 hari terakhir</h3>
     <div class="dgrid" id="wrGrid"></div>
-    <h3>Mendengarkan 7 hari terakhir</h3>
-    <p id="dSum"></p>
-    <div class="wk" id="dWeek" role="img" aria-label="Grafik waktu mendengarkan 7 hari terakhir"></div>
-    <p id="wrTip" style="margin-top:12px;font-weight:600"></p>
+    </div>
+    <div id="dTotal" hidden>
+    <h3>Pencapaian sejak awal</h3>
+    <div class="dgrid">
+      <div class="dt c-blue" hidden style="display:none"><i aria-hidden="true">📚</i><b id="dWords">…</b><span>kata dipelajari</span></div>
+      <div class="dt c-purple"><i aria-hidden="true">📖</i><b id="dReads">…</b><span>bacaan selesai</span></div>
+    </div>
+    <h3>Perkembangan tiap bahasa</h3>
+    <div id="dLangs"></div>
+    </div>
+    <p id="wrTip" style="margin-top:16px;font-weight:600"></p>
     <div class="qk">
       <a class="btn pri" href="sesi"><i aria-hidden="true">▶️</i><span>Mulai sesi 5 menit</span></a>
       <a class="btn" href="pomodoro"><i aria-hidden="true">🍅</i><span>Timer Pomodoro</span></a>
       <a class="btn" href="latihan-bunyi"><i aria-hidden="true">🎤</i><span>Latihan bunyi yang sering salah</span></a>
     </div>
-    </div>
-    <div id="dTotal" hidden>
-    <div class="dgrid" aria-live="polite">
-      <div class="dt c-blue"><i aria-hidden="true">📚</i><b id="dWords">…</b><span>kata dipelajari</span></div>
-      <div class="dt c-mint"><i aria-hidden="true">🎧</i><b id="dListen">…</b><span>waktu mendengarkan</span></div>
-      <div class="dt c-purple"><i aria-hidden="true">📖</i><b id="dReads">…</b><span>bacaan selesai</span></div>
-      <div class="dt c-yellow"><i aria-hidden="true">🔥</i><b id="dStreak">…</b><span id="dStreakSub">streak harian</span></div>
-    </div>
-    <h3>Perkembangan tiap bahasa</h3>
-    <div id="dLangs"></div>
-    </div>
+    <div hidden><div id="dWeek"></div><p id="dSum"></p><b id="dListen"></b></div>
     <p id="dEmpty" hidden>Belum ada aktivitas. Putar audio atau video, selesaikan bacaan, atau review kosa kata, lalu statistiknya muncul di sini.</p>
     <p class="note" id="dNote"></p>
   </section>
@@ -1000,7 +1045,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   /* ---------- ekspor: zip = akun.json + media.json + media/ ---------- */
   const GROUPS = { path: 'Progres path dan statistik', hafalan: 'Hafalan dan latihan soal', channel: 'Channel dan kata berbintang', koleksi: 'Suka, simpan nanti, riwayat, playlist', setting: 'Pengaturan', notion: 'Catatan Notion', media: 'Media' };
   // pengelompokan kunci localStorage; kunci yang tidak dikenal masuk "Pengaturan"
-  const catOf = k => (k === 'lf:path' || k === 'lf:weak' || k === 'lf:salah' || k === 'lf:practice' || k === 'lf:stats' || k === 'lf:goals' || k === 'lf:daily') ? 'path' : (k === 'lf:subs' || k === 'lf:starred') ? 'channel' : /^lf:(likes|later|hist|lists|pos)$/.test(k) ? 'koleksi' : /^(kosakata\.|lf:decks$|lf:types$|lf:soalsets$|lf:soalsel$)/.test(k) ? 'hafalan' : 'setting';
+  const catOf = k => (k === 'lf:path' || k === 'lf:weak' || k === 'lf:salah' || k === 'lf:practice' || k === 'lf:stats' || k === 'lf:goals' || k === 'lf:daily' || k === 'lf:pomolog') ? 'path' : (k === 'lf:subs' || k === 'lf:starred') ? 'channel' : /^lf:(likes|later|hist|lists|pos)$/.test(k) ? 'koleksi' : /^(kosakata\.|lf:decks$|lf:types$|lf:soalsets$|lf:soalsel$)/.test(k) ? 'hafalan' : 'setting';
   const picked = () => [...document.querySelectorAll('input[name=part]:checked')].map(i => i.value);
   const canShare = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.zip', { type: 'application/zip' })] })); } catch (e) { return false; } })();
   const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -1894,8 +1939,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   function paint() {
     const a = week(0), b = week(7), grid = $('#wrGrid'); grid.textContent = '';
     const diff = (x, y, unit) => { if (x == null || y == null) return ''; const d = Math.round(x - y); return d === 0 ? ' · sama' : ' · ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + unit; };
-    [['🎧', 'c-mint', Math.round(a.listen) + ' mnt', 'mendengarkan' + diff(a.listen, b.listen, ' mnt')],
-     ['📚', 'c-blue', String(a.words), 'kata baru' + diff(a.words, b.words, '')],
+    [['📚', 'c-blue', String(a.words), 'kata baru' + diff(a.words, b.words, '')],
      ['🎤', 'c-purple', a.score == null ? '—' : a.score + '%', 'skor ucapan' + diff(a.score, b.score, ' poin')],
      ['🎯', 'c-yellow', a.met + ' dari 7', 'hari target tercapai' + diff(a.met, b.met, '')]
     ].forEach(([ic, c, v, t]) => {
@@ -1949,14 +1993,6 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 <script src="lf-share.js" defer></script>
 <script src="lf-tour.js" defer></script>
 <script src="lf-coach.js" defer></script>
-<script>
-document.getElementById('dTabs').addEventListener('change', function (e) {
-  this.querySelectorAll('input').forEach(function (i) {
-    document.getElementById(i.value).hidden = !i.checked;
-    i.parentNode.classList.toggle('on', i.checked);
-  });
-});
-</script>
 <script>
 addEventListener('DOMContentLoaded', function () {
   var K = window.LFKeys, list = document.getElementById('keyList'), msg = document.getElementById('keyMsg'), wait = null;
@@ -2018,6 +2054,172 @@ addEventListener('DOMContentLoaded', function () {
   addEventListener('lf:pin', paint);
   paint();
 });
+</script>
+<script>
+/* Waktu belajar: review Anki (IndexedDB 'kosakata-anki') + sesi Pomodoro.
+   Sesi Pomodoro dibaca dari localStorage 'lf:pomolog' = [{t: waktu selesai (ms), m: menit fokus, s: 'nama kegiatan'}] */
+(() => {
+  const $ = q => document.querySelector(q), H = 36e5;
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const cfg = read('kosakata.cfg', {}), start = cfg.dayStart != null ? +cfg.dayStart : 4;
+  const sday = t => { const d = new Date(t - start * H); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const getAll = (db, n) => new Promise(res => { try { const r = db.transaction(n).objectStore(n).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); } catch (e) { res([]); } });
+  const load = () => new Promise(res => {
+    const r = indexedDB.open('kosakata-anki', 3);
+    r.onupgradeneeded = () => [['packs','id'],['media','k'],['cards','k'],['revlog','k']].forEach(([n,k]) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: k }); });
+    r.onsuccess = async () => { const db = r.result; res([await getAll(db,'revlog'), await getAll(db,'cards'), await getAll(db,'packs')]); db.close(); };
+    r.onerror = () => res([[], [], []]);
+  });
+  let mode = 'd', off = 0, rev = [], cards = [], decks = new Map(), deck = '', words = new Map();
+  const range = o => {
+    const n = sday(Date.now()); let a, b;
+    if (mode === 'a') { const ts = rev.map(e => e.t).concat(read('lf:pomolog', []).map(e => e.t), Object.keys(read('lf:stats', {}).days || {}).map(k => Date.parse(k + 'T12:00:00'))).filter(t => t > 0); a = sday(ts.reduce((x, y) => Math.min(x, y), Date.now())); b = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 2); }
+    else if (mode === 'd') { a = new Date(n.getFullYear(), n.getMonth(), n.getDate() + o); b = new Date(a); b.setDate(a.getDate() + 1); }
+    else if (mode === 'w') { a = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7 + o * 7); b = new Date(a); b.setDate(a.getDate() + 7); }
+    else { a = new Date(n.getFullYear(), n.getMonth() + o, 1); b = new Date(n.getFullYear(), n.getMonth() + o + 1, 1); }
+    return [a, b];
+  };
+  const fmt = ms => { const m = Math.round(ms / 6e4); if (ms > 0 && !m) return '<1m'; return m < 60 ? m + 'm' : Math.floor(m / 60) + 'j ' + m % 60 + 'm'; };
+  const slice = o => {
+    const [a, b] = range(o), inside = t => { const d = sday(t); return d >= a && d < b; };
+    const r = rev.filter(e => e && (!deck || e.pid === deck) && inside(e.t)), p = deck ? [] : read('lf:pomolog', []).filter(e => e && e.m > 0 && inside(e.t));
+    const am = r.reduce((x, e) => x + (+e.ms || 0), 0), pm = p.reduce((x, e) => x + e.m * 6e4, 0);
+    const days = deck ? [] : Object.entries(read('lf:stats', {}).days || {}).filter(([k, d]) => { const x = new Date(k + 'T00:00:00'); return d && x >= a && x < b; });
+    const lm = days.reduce((x, [, d]) => x + (+d.listen || 0) * 1000, 0);
+    return { a, b, r, p, am, pm, lm };
+  };
+  const bar = (box, leg, rows, f) => {
+    const tot = rows.reduce((x, r) => x + r[1], 0); box.textContent = leg.textContent = '';
+    rows.forEach(([name, v, col]) => {
+      const i = document.createElement('span'); i.style.cssText = 'width:' + (tot ? v / tot * 100 : 0) + '%;background:' + col; box.append(i);
+      const s = document.createElement('small'), dot = document.createElement('i'); dot.style.background = col; s.append(dot, name + ' ' + f(v)); leg.append(s);
+    });
+  };
+  function paint() {
+    const c = slice(off), prev = slice(off - 1), tot = c.am + c.pm + c.lm;
+    const tgl = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    $('#swDate').textContent = mode === 'a' ? 'Sejak ' + tgl(c.a) + ' ' + c.a.getFullYear() : mode === 'd' ? c.a.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+      : mode === 'w' ? tgl(c.a) + ' – ' + tgl(new Date(c.b - 1)) : c.a.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    $('#swPrev').disabled = mode === 'a';
+    $('#swNext').disabled = mode === 'a' || off >= 0;
+    $('#weekly').hidden = !(mode === 'w' && off === 0 && !deck);
+    $('#dTotal').hidden = !(mode === 'a' && !deck);
+    $('#swEar').textContent = deck ? '–' : fmt(c.lm);
+    $('#swTotal').textContent = fmt(tot);
+    const diff = (x, y, f) => mode === 'a' ? 'sepanjang waktu' : x === y ? 'sama seperti sebelumnya' : (x > y ? '↑ ' : '↓ ') + f(Math.abs(x - y)) + ' dari sebelumnya';
+    $('#swPomo').textContent = deck ? '–' : fmt(c.pm);
+    $('#swPomoSub').textContent = deck ? 'tidak dicatat per deck' : c.p.length + ' sesi, ' + diff(c.p.length, prev.p.length, v => v + ' sesi');
+    $('#swEarSub').textContent = deck ? 'tidak dicatat per deck' : diff(Math.round(c.lm / 6e4), Math.round(prev.lm / 6e4), v => v + ' mnt');
+    $('#swAnki').textContent = fmt(c.am);
+    $('#swAnkiSub').textContent = c.r.length + ' jawaban, ' + diff(c.r.length, prev.r.length, v => v);
+    const by = {}; c.p.forEach(e => { const k = e.s || 'Pomodoro'; by[k] = (by[k] || 0) + e.m * 6e4; });
+    const cols = ['#F5B400', '#F28A0C', '#9A5B10', '#C9B8A0'], list = Object.entries(by).sort((x, y) => y[1] - x[1]);
+    const rows = list.slice(0, 3); const rest = list.slice(3).reduce((x, r) => x + r[1], 0); if (rest) rows.push(['Lainnya', rest]);
+    if (c.am) rows.push(['Anki', c.am]);
+    if (c.lm) rows.push(['Mendengarkan', c.lm]);
+    bar($('#swBar'), $('#swLeg'), rows.map((r, i) => [r[0], r[1], r[0] === 'Anki' ? '#4C84FF' : r[0] === 'Mendengarkan' ? '#19C37D' : cols[i]]), fmt);
+    if (!rows.length) $('#swLeg').textContent = 'Belum ada sesi di periode ini.';
+    const done = new Set(c.r.map(e => e.pid + '|' + e.cid)), live = cards.filter(x => x && !x.susp && x.state !== 'new' && (!deck || x.pid === deck));
+    const today = sday(Date.now()), due = live.filter(x => x.due && sday(x.due) <= today && !done.has(x.k)).length;
+    const old = c.r.filter(e => e.s === 'review'), ret = old.length ? Math.round(old.filter(e => e.r > 1).length / old.length * 100) + '%' : 'belum ada';
+    if (mode === 'd' && off === 0) {
+      const all = done.size + due, pct = all ? Math.round(done.size / all * 100) : 0;
+      $('#swProg').textContent = done.size + ' / ' + all + ' kartu diulas (' + pct + '%). Retensi: ' + ret + '.';
+      bar($('#swPbar'), $('#swCards'), [['Sudah', done.size, '#F28A0C'], ['Sisa', due, 'var(--line)']], v => v);
+    } else {
+      $('#swProg').textContent = done.size + ' kartu diulas. Retensi: ' + ret + '.';
+      $('#swPbar').textContent = $('#swCards').textContent = '';
+    }
+    $('#swPer').hidden = !!deck;
+    const list2 = $('#swList'); list2.textContent = '';
+    [...decks].forEach(([id, name]) => {
+      const r = c.r.filter(e => e.pid === id), seen = new Set(rev.filter(e => e.pid === id && sday(e.t) >= today).map(e => e.pid + '|' + e.cid));
+      const left = live.filter(x => x.pid === id && x.due && sday(x.due) <= today && !seen.has(x.k)).length;
+      if (!r.length && !left) return;
+      const b = document.createElement('div');
+      b.style.cssText = 'border-bottom:1px solid var(--line);padding:8px 0';
+      b.append(Object.assign(document.createElement('strong'), { textContent: name }), document.createElement('br'),
+        Object.assign(document.createElement('small'), { textContent: new Set(r.map(e => e.cid)).size + ' kartu diulas, ' + fmt(r.reduce((a, e) => a + (+e.ms || 0), 0)) + ', ' + left + ' jatuh tempo' }));
+      list2.append(b);
+    });
+    if (!list2.children.length) list2.textContent = 'Belum ada review atau kartu jatuh tempo.';
+    const known = live.filter(x => x.state === 'review' && x.ivl >= 21).length;
+    const salah = c.r.filter(e => e.r === 1);
+    $('#swKnown').textContent = known;
+    $('#swLearn').textContent = live.length - known;
+    const miss = {}; salah.forEach(e => { const k = e.pid + '|' + e.cid; miss[k] = (miss[k] || 0) + 1; });
+    const worst = Object.entries(miss).filter(x => x[1] >= 2).sort((x, y) => y[1] - x[1]);
+    const bad = $('#swBad'); bad.textContent = '';
+    worst.slice(0, 5).forEach(([k, v]) => {
+      const row = document.createElement('p'), pid = k.split('|')[0];
+      row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)';
+      row.append(Object.assign(document.createElement('span'), { textContent: words.get(k.slice(0, k.lastIndexOf('|'))) || 'Kartu di ' + (decks.get(pid) || 'deck') }),
+        Object.assign(document.createElement('strong'), { textContent: v + '×' }));
+      bad.append(row);
+    });
+    if (!worst.length) bad.textContent = c.r.length ? 'Tidak ada kartu yang sering lupa di periode ini.' : 'Belum ada review di periode ini.';
+    const top = [['Pomodoro', c.pm], ['Anki', c.am], ['Mendengarkan', c.lm]].sort((x, y) => y[1] - x[1])[0];
+    $('#swTop').textContent = top[1] ? top[0] + ', ' + fmt(top[1]) : 'Belum ada';
+    $('#swTopSub').textContent = top[1] ? Math.round(top[1] / tot * 100) + '% dari total waktu belajar' : 'Belum ada waktu tercatat di periode ini';
+    $('#swSpeak').hidden = !!deck;
+    $('#swPrac').textContent = Object.values(read('lf:practice', {})).reduce((x, l) => x + Object.values(l || {}).reduce((y, t) => y + (+(t && t.n) || 0), 0), 0);
+    let sum = 0, count = 0, sounds = [];
+    try {
+      Object.entries(window.LFW ? LFW.days() : {}).forEach(([k, v]) => { const d = new Date(k + 'T00:00:00'); if (d >= c.a && d < c.b) { sum += +v.sum || 0; count += +v.n || 0; } });
+      sounds = window.LFW ? LFW.sounds((window.LFL && LFL.code) || 'en') : [];
+    } catch (e) {}
+    $('#swScore').textContent = count ? Math.round(sum / count) + '%' : '–';
+    $('#swScoreSub').textContent = count ? 'rata-rata dari ' + count + ' penilaian di periode ini' : 'belum ada penilaian di periode ini';
+    $('#swSay').textContent = count;
+    let salahUcap = [];
+    try { salahUcap = window.LFW ? LFW.words((window.LFL && LFL.code) || 'en') : []; } catch (e) {}
+    const wb = $('#swWord'); wb.textContent = '';
+    salahUcap.slice(0, 10).forEach(x => {
+      const row = document.createElement('p');
+      row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)';
+      row.append(Object.assign(document.createElement('span'), { textContent: x.t }), Object.assign(document.createElement('strong'), { textContent: x.p + '%, ' + x.n + '× dicoba' }));
+      wb.append(row);
+    });
+    if (!salahUcap.length) wb.textContent = 'Tidak ada kata yang perlu diulang.';
+    else if (salahUcap.length > 10) wb.append(Object.assign(document.createElement('small'), { textContent: 'dan ' + (salahUcap.length - 10) + ' kata lagi' }));
+    const sb = $('#swSound'); sb.textContent = '';
+    sounds.slice(0, 5).forEach(x => {
+      const row = document.createElement('p');
+      row.style.cssText = 'display:flex;justify-content:space-between;margin:0;padding:8px 0;border-bottom:1px solid var(--line)';
+      row.append(Object.assign(document.createElement('span'), { textContent: '/' + x.ipa + '/' }), Object.assign(document.createElement('strong'), { textContent: 'rata-rata ' + x.avg + '%' }));
+      sb.append(row);
+    });
+    if (!sounds.length) sb.textContent = 'Belum ada data pengucapan.';
+    const g = Array.from({ length: 7 }, () => Array(24).fill(0));
+    c.r.concat(c.p).forEach(e => { g[(sday(e.t).getDay() + 6) % 7][new Date(e.t).getHours()]++; });
+    const max = Math.max(1, ...g.flat()), heat = $('#swHeat'); heat.textContent = '';
+    ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach((d, y) => {
+      heat.append(Object.assign(document.createElement('span'), { textContent: d }));
+      g[y].forEach(v => { const i = document.createElement('i'); if (v) i.style.background = 'rgba(242,138,12,' + (.25 + .75 * v / max) + ')'; heat.append(i); });
+    });
+    heat.append(document.createElement('span'));
+    [0, 6, 12, 18].forEach(h => heat.append(Object.assign(document.createElement('span'), { textContent: h, style: 'grid-column:span 6' })));
+  }
+  const refresh = () => load().then(x => {
+    const packs = x[2]; [rev, cards] = x;
+    const bersih = h => (new DOMParser().parseFromString(String(h || '').replace(/\[sound:[^\]]*\]/g, ''), 'text/html').body.textContent || '').trim();
+    words = new Map();
+    packs.forEach(p => (p.groups || []).forEach(g => (g.notes || []).forEach(n => {
+      const t = [n.q].concat(Object.values(n.f || {})).map(bersih).find(Boolean);
+      if (t) words.set(p.id + '|' + n.id, t.slice(0, 60));
+    })));
+    decks = new Map(read('lf:decks', []).concat(packs).map(p => [p.id, p.name]));
+    cards.concat(rev).forEach(e => { if (e && e.pid && !decks.has(e.pid)) decks.set(e.pid, e.pid === '__star' ? 'Kata Berbintang' : 'Deck tanpa nama'); });
+    paint();
+  });
+  $('#swTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; off = 0; $('#swTabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); paint(); });
+  $('#swPrev').onclick = () => { off--; paint(); };
+  $('#swNext').onclick = () => { off++; paint(); };
+  addEventListener('pageshow', refresh);
+  addEventListener('storage', paint);
+  addEventListener('lfp:change', paint);
+  addEventListener('lfw:change', paint);
+})();
 </script>
 </body>
 </html>

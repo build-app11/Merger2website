@@ -48,6 +48,11 @@ input{min-height:48px;font-size:1.2rem;text-align:center}
 main{max-width:68rem;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:start;align-items:start;min-height:0}
 main>div{grid-column:1/-1}
 }
+#sounds{margin-top:10px}
+.snd{display:flex;gap:8px;margin-top:6px}
+.snd button:first-child{flex:none;width:52px}
+.snd button+button{flex:1;justify-content:space-between;padding:8px 14px}
+.snd button[aria-pressed=true]{border:2px solid var(--pri);font-weight:700}
 </style>
 <script src="lf-pintasan.js" defer></script>
 </head>
@@ -58,6 +63,7 @@ main>div{grid-column:1/-1}
     <h2 id="phase"></h2>
     <div id="time" role="timer"></div>
     <p id="count"></p>
+    <label>Kegiatan<input id="what" maxlength="30" placeholder="mis. Listening" autocomplete="off"></label>
     <div class="row">
       <button class="pri" id="go" type="button"></button>
       <button id="skip" type="button">⏭ Lewati</button>
@@ -74,6 +80,11 @@ main>div{grid-column:1/-1}
       <label>Istirahat panjang<input type="number" id="long" min="1" max="60" inputmode="numeric"></label>
       <label>Panjang tiap … sesi<input type="number" id="every" min="1" max="12" inputmode="numeric"></label>
     </div>
+  </section>
+  <section class="card">
+    <h2>Bunyi saat sesi selesai</h2>
+    <p>Ketuk ▶ untuk mendengar, ketuk namanya untuk memilih.</p>
+    <div id="sounds"></div>
   </section>
 </main>
 <script>
@@ -92,6 +103,26 @@ main>div{grid-column:1/-1}
   $('#skip').onclick = () => { LFPomo.skip(); paint(); };
   $('#reset').onclick = () => { LFPomo.reset(); paint(); };
   ids.forEach(k => $('#' + k).addEventListener('change', () => { LFPomo.setConfig(Object.fromEntries(ids.map(i => [i, $('#' + i).value]))); fill(); paint(); }));
+  try { $('#what').value = localStorage.getItem('lf:pomo-label') || ''; } catch (e) {}
+  $('#what').addEventListener('input', e => { try { localStorage.setItem('lf:pomo-label', e.target.value); } catch (x) {} });
+  let playing = null, timer = 0;
+  const stopPreview = () => { clearTimeout(timer); LFPomo.silence(); if (playing) { playing.textContent = '▶'; playing = null; } };
+  const picks = [];
+  const mark = () => picks.forEach(([id, b]) => { const on = LFPomo.sound() === id; b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? '✓' : ''; });
+  Object.entries(LFPomo.SOUNDS).forEach(([id, d]) => {
+    const row = document.createElement('div'), play = document.createElement('button'), pick = document.createElement('button');
+    row.className = 'snd'; play.type = pick.type = 'button';
+    play.textContent = '▶'; play.setAttribute('aria-label', 'Dengarkan ' + d[0]);
+    pick.append(Object.assign(document.createElement('span'), { textContent: d[0] }), document.createElement('span'));
+    play.onclick = () => {
+      const same = playing === play; stopPreview();
+      if (same) return;
+      playing = play; play.textContent = '⏸'; timer = setTimeout(stopPreview, LFPomo.ring(id));
+    };
+    pick.onclick = () => { LFPomo.setSound(id); mark(); };
+    row.append(play, pick); $('#sounds').append(row); picks.push([id, pick]);
+  });
+  mark();
   fill(); paint(); setInterval(paint, 250);
 })();
 </script>

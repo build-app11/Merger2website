@@ -30,22 +30,59 @@
 
   var audio = null;
   function unlock() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {} }
-  function alarm(text) {
-    try {
-      unlock();
-      [0, 0.35, 0.7].forEach(function (t) {
+  /* bunyi tanda dibuat dengan Web Audio: [nama, frekuensi dasar, rasio nada atas, lama gema (dtk), jeda tiap pukulan] */
+  var SKEY = 'lf:pomo-bunyi', BELL = [1, 2.76, 5.4], SOUNDS = {
+    beep: ['Bip (bawaan)', 880, [1], 0.25, [0, 0.35, 0.7]],
+    glass: ['Glass', 1568, [1, 2.32, 4.25], 1.4, [0]],
+    desk: ['Desk Bell', 2093, BELL, 1.6, [0]],
+    call: ['Call Bell', 1760, BELL, 1, [0, 0.3]],
+    bright: ['Bright Ding', 2637, [1, 2], 0.9, [0]],
+    echo: ['Echo Ding', 1319, [1, 2.76], 0.7, [0, 0.4, 0.8, 1.2], 0.55],
+    ring: ['Ring Bell', 1047, BELL, 0.5, [0, 0.12, 0.24, 0.36, 0.48, 0.6]],
+    ship: ["Ship's Bell", 660, [1, 2, 2.4, 3], 1.8, [0, 0.28, 0.9, 1.18]],
+    bike: ['Bicycle', 2349, [1, 1.5, 2.76], 0.2, [0, 0.07, 0.14, 0.4, 0.47, 0.54]],
+    service: ['Service Bell', 1397, BELL, 2, [0]],
+    oven: ['Oven Ding', 1245, [1, 3], 1.2, [0]]
+  };
+  var sounding = null;
+  function sound() { try { var v = localStorage.getItem(SKEY); if (SOUNDS[v]) return v; } catch (e) {} return 'beep'; }
+  function silence() { if (sounding) { try { sounding.disconnect(); } catch (e) {} sounding = null; } }
+  function ring(id) {   /* mengembalikan lama bunyi dalam ms */
+    var d = SOUNDS[id] || SOUNDS.beep, end = 0;
+    unlock(); silence();
+    if (!audio) return 0;
+    var out = sounding = audio.createGain(); out.connect(audio.destination);
+    d[4].forEach(function (t, hit) {
+      d[2].forEach(function (ratio, i) {
         var o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + t;
-        o.frequency.value = 880; g.gain.setValueAtTime(0.25, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
-        o.connect(g); g.connect(audio.destination); o.start(at); o.stop(at + 0.3);
+        o.frequency.value = d[1] * ratio;
+        g.gain.setValueAtTime(0.25 / (i + 1) * Math.pow(d[5] || 1, hit), at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + d[3] / (i + 1));
+        o.connect(g); g.connect(out); o.start(at); o.stop(at + d[3]);
       });
-    } catch (e) {}
+      end = t + d[3];
+    });
+    return end * 1000;
+  }
+  function alarm(text) {
+    try { ring(sound()); } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
     try { if (window.Notification && Notification.permission === 'granted') new Notification('Pomodoro', { body: text, tag: 'lf-pomo' }); } catch (e) {}
+  }
+  /* riwayat sesi fokus yang tuntas, dibaca dashboard di akun.html */
+  function record(t, m) {
+    try {
+      var log = JSON.parse(localStorage.getItem('lf:pomolog')) || [];
+      if (log.some(function (e) { return e.t === t; })) return;
+      log.push({ t: t, m: m, s: (localStorage.getItem('lf:pomo-label') || '').trim() || 'Pomodoro' });
+      localStorage.setItem('lf:pomolog', JSON.stringify(log.slice(-5000)));
+    } catch (e) {}
   }
   function check() {
     var s = load();
     if (s.end && Date.now() >= s.end) {
       var ended = s.end, was = s.phase;
+      if (was === 'focus') record(ended, s.cfg.focus);
       advance(s, true);
       if (was === 'focus') {
         s.end = ended + s.left;                                   /* istirahat mulai otomatis */
@@ -58,6 +95,11 @@
 
   var api = window.LFPomo = {
     NAMES: NAMES,
+    SOUNDS: SOUNDS,
+    sound: sound,
+    setSound: function (id) { try { localStorage.setItem(SKEY, id); } catch (e) {} },
+    ring: ring,
+    silence: silence,
     state: function () { var s = load(); return { phase: s.phase, running: !!s.end, left: s.end ? Math.max(0, s.end - Date.now()) : s.left, done: s.done, cfg: s.cfg }; },
     start: function () {
       unlock();
