@@ -265,22 +265,23 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     #sw .heat i{min-width:0}
     @media(min-width:640px){#sw .duo{grid-template-columns:repeat(4,minmax(0,1fr))}}
     </style>
-    <div class="tabs" id="swTabs"><button type="button" data-v="d" aria-pressed="true">Hari</button><button type="button" data-v="w" aria-pressed="false">Minggu</button><button type="button" data-v="m" aria-pressed="false">Bulan</button><button type="button" data-v="a" aria-pressed="false">Semua</button></div>
+    <div class="top"><div class="tabs" id="swTabs"><button type="button" data-v="d" aria-pressed="true">Hari</button><button type="button" data-v="w" aria-pressed="false">Minggu</button><button type="button" data-v="m" aria-pressed="false">Bulan</button><button type="button" data-v="a" aria-pressed="false">Semua</button></div>
     <div class="nav"><button type="button" id="swPrev" aria-label="Sebelumnya">‹</button><span id="swDate" aria-live="polite"></span><button type="button" id="swNext" aria-label="Berikutnya">›</button></div>
     <p class="big" id="swTotal">…</p><p class="c">total waktu belajar</p>
-    <div class="duo" aria-live="polite"><div style="grid-column:1/-1">⏱️ Waktu paling banyak<b id="swTop">…</b><small id="swTopSub"></small></div>
-      <div>✅ Sudah hafal<b id="swKnown">…</b><small>kartu, jarak ulang 21 hari atau lebih</small></div><div>🌱 Masih dipelajari<b id="swLearn">…</b><small>kartu</small></div></div>
-    <h3>Kartu yang sering lupa</h3><div id="swBad"></div>
+    </div><div class="duo sum" aria-live="polite"><div style="grid-column:1/-1">Waktu paling banyak<b id="swTop">…</b><small id="swTopSub"></small></div>
+      <div>Sudah hafal<b id="swKnown">…</b><small>kartu, jarak ulang 21 hari atau lebih</small></div><div>Masih dipelajari<b id="swLearn">…</b><small>kartu</small></div></div>
+    <div class="pg"><section><h3>Kartu yang sering lupa</h3><div id="swBad"></div></section>
     <div id="swSpeak"><h3>Latihan dan pengucapan</h3>
-      <div class="duo"><div>📝 Latihan soal<b id="swPrac">…</b><small>kali dikerjakan, sejak awal</small></div><div>🗣️ Latihan ucapan<b id="swSay">…</b><small>rekaman dinilai di periode ini</small></div><div>🎤 Skor pengucapan<b id="swScore">…</b><small id="swScoreSub"></small></div></div>
+      <div class="duo"><div>Latihan soal<b id="swPrac">…</b><small>kali dikerjakan, sejak awal</small></div><div>Latihan ucapan<b id="swSay">…</b><small>rekaman dinilai di periode ini</small></div><div>Skor pengucapan<b id="swScore">…</b><small id="swScoreSub"></small></div></div>
       <h3>Kata yang pengucapannya masih salah</h3><div id="swWord"></div><a href="latihan-bunyi">Latih ulang kata dan bunyi ini</a>
       <h3>Bunyi yang perlu ditingkatkan</h3><div id="swSound"></div></div>
-    <h3>Rincian waktu per alat</h3>
-    <div class="duo"><div>🍅 Pomodoro<b id="swPomo">…</b><small id="swPomoSub"></small></div><div>🗂️ Anki<b id="swAnki">…</b><small id="swAnkiSub"></small></div><div>🎧 Mendengarkan<b id="swEar">…</b><small id="swEarSub"></small></div><div>🔥 Streak<b id="dStreak">…</b><small id="dStreakSub"></small></div></div>
-    <h3>Fokus per kegiatan</h3><div class="bar" id="swBar"></div><div class="leg" id="swLeg"></div>
-    <h3>Progres kartu Anki</h3><p id="swProg"></p><div class="bar" id="swPbar"></div><div class="leg" id="swCards"></div>
-    <div id="swPer"><h3>Per deck</h3><div id="swList"></div></div>
-    <h3>Jam belajarmu</h3><div class="heat" id="swHeat" role="img" aria-label="Peta aktivitas per hari dan jam pada periode ini"></div>
+    <section class="full"><h3>Rincian waktu per alat</h3>
+    <div class="duo"><div>Pomodoro<b id="swPomo">…</b><small id="swPomoSub"></small></div><div>Anki<b id="swAnki">…</b><small id="swAnkiSub"></small></div><div>Mendengarkan<b id="swEar">…</b><small id="swEarSub"></small></div><div>Streak<b id="dStreak">…</b><small id="dStreakSub"></small></div></div>
+    </section><section><h3>Fokus per kegiatan</h3><div class="bar" id="swBar"></div><div class="leg" id="swLeg"></div>
+    </section><section><h3>Progres kartu Anki</h3><p id="swProg"></p><div class="bar" id="swPbar"></div><div class="leg" id="swCards"></div>
+    </section><section id="swPer"><h3>Per deck</h3><div id="swList"></div></section>
+    <section class="full"><h3>Jam belajarmu</h3><div class="heat" id="swHeat" role="img" aria-label="Peta aktivitas per hari dan jam pada periode ini"></div>
+  </section></div>
   </div>
     <div id="weekly" hidden>
     <h3>Target dan ucapan, 7 hari terakhir</h3>
@@ -498,6 +499,37 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     <button class="btn" id="keyReset" type="button">Kembalikan ke bawaan</button>
   </section>
   <div id="status" role="status"></div>
+<style>
+#dash{--o:var(--lf-pri);--y:var(--lf-pri);--b:var(--lf-pri);--soft:color-mix(in srgb,var(--lf-pri) 7%,var(--surface));--edge:color-mix(in srgb,var(--lf-pri) 16%,var(--surface));padding:clamp(14px,3vw,28px)}
+#dash h2{font-size:1.35rem}
+#sw .top{margin-top:14px;padding:8px 8px 22px;border-radius:22px;background:linear-gradient(135deg,var(--lf-pri),color-mix(in srgb,var(--lf-pri) 70%,#1E1B3A));color:#fff}
+#sw .top .tabs{background:rgba(255,255,255,.16);max-width:30rem;margin:0 auto;border-radius:14px}
+#sw .top button{color:#fff}
+#sw .top .tabs [aria-pressed=true]{background:#fff;color:#2B1A73}
+#sw .top .nav,#sw .top .c,#sw .top .big{color:#fff}
+#sw .top .big{font-size:clamp(2.8rem,9vw,4.2rem);line-height:1.1}
+#sw .duo{gap:10px}
+#sw .duo>div{border:0;border-radius:16px;background:var(--soft);padding:14px 16px}
+#sw .duo b{font-size:1.5rem;color:var(--ink)}
+#sw .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sw .pg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#sw section,#sw #swSpeak{border:1px solid var(--edge);border-radius:20px;padding:16px;min-width:0}
+#sw h3{margin:0 0 10px}
+#sw #swSpeak h3:not(:first-child){margin-top:18px}
+#sw #swSpeak a{color:var(--lf-pri);font-weight:600}
+#sw .bar{background:var(--edge)}
+#sw .heat{gap:3px;align-items:center}
+#sw .heat i{aspect-ratio:auto;height:20px;border-radius:5px;background:var(--edge)}
+#dash .dgrid>*{background:var(--soft);box-shadow:none}
+#dash .qk{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:10px}
+#dash .qk .btn{opacity:1;margin:0;background:var(--soft);color:var(--ink);border:1px solid var(--edge)}
+#dash .qk .btn.pri{background:var(--lf-pri);color:#fff;border:0}
+#stats{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+#stats .stat{grid-column:auto!important}
+@media(min-width:800px){#sw .sum{grid-template-columns:2fr 1fr 1fr}#sw .sum>div:first-child{grid-column:auto!important}#sw .pg{grid-template-columns:repeat(2,minmax(0,1fr))}#sw .full,#sw #swSpeak{grid-column:1/-1}}
+@media(max-width:420px){#sw .heat{gap:1px}#sw .heat i{border-radius:2px;height:16px}}
+</style>
+<style>#sw .lv-low{color:color-mix(in srgb,#D92D4A 80%,var(--ink))}#sw .lv-mid{color:color-mix(in srgb,#B26A00 75%,var(--ink))}</style>
 </main>
 <div class="ov" id="delOv" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="delTtl">
@@ -2113,7 +2145,7 @@ addEventListener('DOMContentLoaded', function () {
     $('#swAnki').textContent = fmt(c.am);
     $('#swAnkiSub').textContent = c.r.length + ' jawaban, ' + diff(c.r.length, prev.r.length, v => v);
     const by = {}; c.p.forEach(e => { const k = e.s || 'Pomodoro'; by[k] = (by[k] || 0) + e.m * 6e4; });
-    const cols = ['#F5B400', '#F28A0C', '#9A5B10', '#C9B8A0'], list = Object.entries(by).sort((x, y) => y[1] - x[1]);
+    const cols = ['#6C3BF5', '#9B6DFF', '#C4AEFF', '#FF6B6B'], list = Object.entries(by).sort((x, y) => y[1] - x[1]);
     const rows = list.slice(0, 3); const rest = list.slice(3).reduce((x, r) => x + r[1], 0); if (rest) rows.push(['Lainnya', rest]);
     if (c.am) rows.push(['Anki', c.am]);
     if (c.lm) rows.push(['Mendengarkan', c.lm]);
@@ -2125,7 +2157,7 @@ addEventListener('DOMContentLoaded', function () {
     if (mode === 'd' && off === 0) {
       const all = done.size + due, pct = all ? Math.round(done.size / all * 100) : 0;
       $('#swProg').textContent = done.size + ' / ' + all + ' kartu diulas (' + pct + '%). Retensi: ' + ret + '.';
-      bar($('#swPbar'), $('#swCards'), [['Sudah', done.size, '#F28A0C'], ['Sisa', due, 'var(--line)']], v => v);
+      bar($('#swPbar'), $('#swCards'), [['Sudah', done.size, 'var(--lf-pri)'], ['Sisa', due, 'var(--line)']], v => v);
     } else {
       $('#swProg').textContent = done.size + ' kartu diulas. Retensi: ' + ret + '.';
       $('#swPbar').textContent = $('#swCards').textContent = '';
@@ -2177,7 +2209,7 @@ addEventListener('DOMContentLoaded', function () {
     salahUcap.slice(0, 10).forEach(x => {
       const row = document.createElement('p');
       row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:1px solid var(--line)';
-      row.append(Object.assign(document.createElement('span'), { textContent: x.t }), Object.assign(document.createElement('strong'), { textContent: x.p + '%, ' + x.n + '× dicoba' }));
+      row.append(Object.assign(document.createElement('span'), { textContent: x.t }), Object.assign(document.createElement('strong'), { textContent: (x.p < 50 ? 'Perlu dilatih' : 'Hampir pas') + ' · ' + x.p + '%, ' + x.n + '× dicoba', className: x.p < 50 ? 'lv-low' : 'lv-mid' }));
       wb.append(row);
     });
     if (!salahUcap.length) wb.textContent = 'Tidak ada kata yang perlu diulang.';
@@ -2186,7 +2218,7 @@ addEventListener('DOMContentLoaded', function () {
     sounds.slice(0, 5).forEach(x => {
       const row = document.createElement('p');
       row.style.cssText = 'display:flex;justify-content:space-between;margin:0;padding:8px 0;border-bottom:1px solid var(--line)';
-      row.append(Object.assign(document.createElement('span'), { textContent: '/' + x.ipa + '/' }), Object.assign(document.createElement('strong'), { textContent: 'rata-rata ' + x.avg + '%' }));
+      row.append(Object.assign(document.createElement('span'), { textContent: '/' + x.ipa + '/' }), Object.assign(document.createElement('strong'), { textContent: (x.avg < 50 ? 'Perlu dilatih' : 'Hampir pas') + ' · rata-rata ' + x.avg + '%', className: x.avg < 50 ? 'lv-low' : 'lv-mid' }));
       sb.append(row);
     });
     if (!sounds.length) sb.textContent = 'Belum ada data pengucapan.';
@@ -2195,7 +2227,7 @@ addEventListener('DOMContentLoaded', function () {
     const max = Math.max(1, ...g.flat()), heat = $('#swHeat'); heat.textContent = '';
     ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach((d, y) => {
       heat.append(Object.assign(document.createElement('span'), { textContent: d }));
-      g[y].forEach(v => { const i = document.createElement('i'); if (v) i.style.background = 'rgba(242,138,12,' + (.25 + .75 * v / max) + ')'; heat.append(i); });
+      g[y].forEach(v => { const i = document.createElement('i'); if (v) i.style.background = 'color-mix(in srgb,var(--lf-pri) ' + Math.round(35 + 65 * v / max) + '%,var(--surface))'; heat.append(i); });
     });
     heat.append(document.createElement('span'));
     [0, 6, 12, 18].forEach(h => heat.append(Object.assign(document.createElement('span'), { textContent: h, style: 'grid-column:span 6' })));
