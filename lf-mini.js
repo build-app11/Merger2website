@@ -2,11 +2,17 @@
    Saat kecil: isi player tetap bisa diketuk/digulir, bisa digeser, diubah ukurannya, dan diperbesar penuh lagi. */
 (function () {
   if (window.top !== window) return;
+  if (window.lfMiniAda) return;   // jangan jalan dua kali
+  window.lfMiniAda = 1;
   var PLAYER = /^(\.\/)?(player-(video|audio|reading)|podcast)(\.html)?\?/;
+  // halaman yang juga bisa dikecilkan (tambahkan nama halaman latihan di sini)
+  var HALAMAN = /\/(playphrase|latihan-bunyi|sesi|salah)(\.html)?$/;
+  function halaman(url) { return HALAMAN.test(new URL(url, location.href).pathname); }
   var KEY = 'lf:mini';
   var BAR = 26, EDGE = 14, BORDER = 1, BASE = 360;   // BASE = lebar "layar" player saat diperkecil
   var MIN_W = 180, MIN_H = 180, GAP = 6;
-  var box, frame;
+  var box, frame, page;
+  var LAST = 'lf:mini:url';   // player yang sedang terbuka, untuk dipulihkan
 
   // w,h = ukuran; r,b = jarak dari tepi kanan dan bawah
   var pos = { w: 230, h: 360, r: 10, b: 10 };
@@ -46,10 +52,101 @@
     '#lfm .h[data-d=sw]::after,#lfm .h[data-d=se]::after{content:"";position:absolute;bottom:3px;width:8px;height:8px;border-bottom:3px solid #6B6890}' +
     '#lfm .h[data-d=sw]::after{left:3px;border-left:3px solid #6B6890;border-radius:0 0 0 6px}' +
     '#lfm .h[data-d=se]::after{right:3px;border-right:3px solid #6B6890;border-radius:0 0 6px 0}' +
-    '#lfm.drag iframe{pointer-events:none}';
+    '#lfm.drag iframe{pointer-events:none}' +
+    // halaman lain dibuka di bawah mini player supaya player tidak dimuat ulang
+    '#lfp{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:2147482000}';
+  css.textContent += 'body:has(#lfm) #lfm-go{display:none!important}';
   document.head.appendChild(css);
 
+  // Latihan soal, flashcard (#quiz) dan catatan (#notes) di Kosa Kata dikecilkan
+  // tanpa dimuat ulang: elemennya dipindah ke jendela kecil, lalu dikembalikan.
+  var view = null;
+  css.textContent +=
+    '#lfm .isi{position:absolute;overflow:auto;background:var(--bg,#fff)}' +
+    '#lfm.mini .isi{left:' + EDGE + 'px;top:' + BAR + 'px;border-radius:8px;transform-origin:0 0}' +
+    '#lfm.drag .isi{pointer-events:none}';
+
+  function viewAktif() {
+    var n = document.getElementById('notes'), q = document.getElementById('quiz');
+    return n && !n.hidden ? n : q && !q.hidden ? q : null;
+  }
+
+  function kecilkanView() {
+    var el = viewAktif();
+    if (!el || box) return;
+    var v = view = { el: el, induk: el.parentNode, sesudah: el.nextSibling, url: location.href, state: history.state };
+    // saat catatan terbuka, bagian lain halaman dikunci (inert): buka dulu
+    v.kunci = [].filter.call(document.body.children, function (x) { return x.inert; });
+    v.kunci.forEach(function (x) { x.inert = false; });
+
+    box = document.createElement('div');
+    box.id = 'lfm';
+    box.className = 'mini';
+    box.innerHTML = '<div class="isi"></div><div class="bar">' +
+      '<button type="button" class="t" aria-label="Perbesar penuh" title="Perbesar penuh">⤢</button>' +
+      '<button type="button" class="x" aria-label="Tutup" title="Tutup">×</button></div>' +
+      ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map(function (d) { return '<div class="h" data-d="' + d + '"></div>'; }).join('');
+    frame = box.querySelector('.isi');
+    frame.style.setProperty('--lfb', '0px');
+    frame.appendChild(el);
+    document.body.appendChild(box);
+    box.querySelector('.t').onclick = perbesarView;
+    box.querySelector('.x').onclick = function () {
+      putBack();
+      var tombol = el.querySelector(el.id === 'notes' ? '#n-close' : '#x');
+      if (tombol) tombol.click();
+    };
+    pegang();
+    layout();
+    openPage('./');
+
+    // kalau latihan ditutup dari dalam jendela kecil, jendelanya ikut hilang
+    v.pantau = new MutationObserver(function () { if (el.hidden) putBack(); });
+    v.pantau.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  // kembalikan elemen ke tempat asalnya dan buang jendela kecil
+  function putBack() {
+    var v = view;
+    if (!v) return;
+    view = null;
+    if (v.pantau) v.pantau.disconnect();
+    v.induk.insertBefore(v.el, v.sesudah && v.sesudah.parentNode === v.induk ? v.sesudah : null);
+    if (!v.el.hidden) v.kunci.forEach(function (x) { x.inert = true; });
+    box.remove(); box = null;
+  }
+
+  function perbesarView() {
+    var v = view;
+    putBack();
+    if (page) { page.remove(); page = null; }
+    history.replaceState(v.state, '', v.url);
+  }
+
+  // tombol kecilkan hanya muncul saat latihan, flashcard, atau catatan terbuka
+  function pasangTombolView() {
+    var els = ['quiz', 'notes'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!els.length) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = '⌄';
+    b.title = 'Kecilkan (Shift + M)'; b.setAttribute('aria-label', 'Kecilkan tampilan');
+    b.style.cssText = 'position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147481000;width:24px;height:60px;padding:0;border:0;border-radius:14px 0 0 14px;background:#6C3BF5;color:#fff;font:700 18px/1 sans-serif;cursor:pointer';
+    b.onclick = kecilkanView;
+    // dipasang di luar body supaya tidak ikut terkunci saat catatan terbuka
+    document.documentElement.appendChild(b);
+    function atur() { b.hidden = !!box || !viewAktif(); }
+    var mo = new MutationObserver(atur);
+    els.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+    new MutationObserver(atur).observe(document.body, { childList: true });
+    atur();
+  }
+
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(v, hi)); }
+  function remember(url) {
+    try {
+      if (url) sessionStorage.setItem(LAST, url); else sessionStorage.removeItem(LAST);
+    } catch (e) {}
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {} }
 
   // terapkan ukuran dan posisi player kecil, selalu di dalam layar
@@ -59,7 +156,10 @@
     pos.w = clamp(pos.w, MIN_W, Math.max(MIN_W, vw - 2 * GAP));
     pos.h = clamp(pos.h, MIN_H, Math.max(MIN_H, vh - 2 * GAP));
     pos.r = clamp(pos.r, GAP, Math.max(GAP, vw - pos.w - GAP));
-    pos.b = clamp(pos.b, GAP, Math.max(GAP, vh - pos.h - GAP));
+    // sisakan tempat untuk menu bawah (navbar.js mengisi --lfb; 0 di desktop)
+    var bawah = GAP + (parseFloat(document.documentElement.style.getPropertyValue('--lfb')) || 0);
+    pos.h = Math.min(pos.h, Math.max(MIN_H, vh - bawah - GAP));
+    pos.b = clamp(pos.b, bawah, Math.max(bawah, vh - pos.h - GAP));
     box.style.width = pos.w + 'px';
     box.style.height = pos.h + 'px';
     box.style.right = pos.r + 'px';
@@ -107,7 +207,8 @@
     box.removeAttribute('style');
     frame.removeAttribute('style');
     document.documentElement.style.overflow = 'hidden';
-    if (!(history.state && history.state.lfMini)) history.pushState({ lfMini: 1 }, '');
+    var st = history.state || {};
+    if (!st.lfMini) history.pushState({ lfMini: 1, lfPage: st.lfPage }, '');
   }
   function mini() {
     box.classList.add('mini');
@@ -116,6 +217,7 @@
   }
   function close() {
     box.remove(); box = null;
+    remember(null);
     document.documentElement.style.overflow = '';
   }
   function back() {
@@ -124,8 +226,37 @@
     if (pushed) history.back();
   }
 
-  window.lfOpen = function (url) {
-    if (!PLAYER.test(url)) { location.href = url; return; }
+  // Shift + M: kecilkan, tekan lagi untuk memperbesar
+  function onKey(e) {
+    if ((!box && !viewAktif() && !halaman(location.href)) || e.repeat || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || String(e.key).toLowerCase() !== 'm') return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;   // sedang mengetik
+    e.preventDefault(); e.stopPropagation();
+    if (view) perbesarView();
+    else if (!box && viewAktif()) kecilkanView();
+    else if (!box) kecilkanHalaman();
+    else if (box.classList.contains('mini')) full(); else mini();
+  }
+  // pindah ke Beranda; halaman ini muncul lagi sebagai jendela kecil
+  function kecilkanHalaman() {
+    remember(location.href);
+    location.href = './';
+  }
+  window.addEventListener('keydown', onKey, true);
+
+  function pegang() {
+    // geser lewat bilah atas
+    draggable(box.querySelector('.bar'), function (a, dx, dy) { pos.r = a.r - dx; pos.b = a.b - dy; });
+    // ubah ukuran lewat sisi dan sudut
+    [].forEach.call(box.querySelectorAll('.h'), function (el) {
+      var d = el.getAttribute('data-d');
+      draggable(el, function (a, dx, dy) { resize(d, a, dx, dy); });
+    });
+  }
+
+  window.lfOpen = function (url, kecil) {
+    if (!PLAYER.test(url) && !halaman(url)) { location.href = url; return; }
+    putBack();
     if (box) box.remove();
     box = document.createElement('div');
     box.id = 'lfm';
@@ -141,15 +272,16 @@
     box.querySelector('.t').onclick = full;
     box.querySelector('.x').onclick = close;
 
-    // geser lewat bilah atas
-    draggable(box.querySelector('.bar'), function (a, dx, dy) { pos.r = a.r - dx; pos.b = a.b - dy; });
-    // ubah ukuran lewat sisi dan sudut
-    [].forEach.call(box.querySelectorAll('.h'), function (el) {
-      var d = el.getAttribute('data-d');
-      draggable(el, function (a, dx, dy) { resize(d, a, dx, dy); });
-    });
+    pegang();
 
     frame.onload = function () {
+      try { frame.contentWindow.addEventListener('keydown', onKey, true); } catch (err) {}
+      // di dalam jendela kecil, menu bawah halaman disembunyikan
+      try {
+        var gaya = frame.contentDocument.createElement('style');
+        gaya.textContent = '#lfnav{display:none!important}body{padding-bottom:0!important;padding-left:0!important}';
+        frame.contentDocument.head.appendChild(gaya);
+      } catch (err) {}
       // tombol kembali di dalam player menutup player
       try {
         frame.contentDocument.addEventListener('click', function (e) {
@@ -164,18 +296,70 @@
     };
     frame.src = url;
     document.body.appendChild(box);
-    full();
+    remember(url);
+    if (kecil) mini(); else full();
   };
 
-  document.addEventListener('click', function (e) {
+  // buka halaman biasa di bawah mini player
+  function openPage(url) {
+    history.pushState({ lfPage: 1 }, '', url);
+    if (page) page.remove();
+    page = document.createElement('iframe');
+    page.id = 'lfp';
+    page.allow = 'autoplay; fullscreen; microphone; clipboard-write';
+    page.onload = function () {
+      try {
+        var w = page.contentWindow, d = page.contentDocument;
+        w.lfOpen = window.lfOpen;
+        w.addEventListener('keydown', onKey, true);
+        d.addEventListener('click', function (e) { onClick(e, true); });
+        document.title = d.title;
+        history.replaceState(history.state, '', w.location.href);
+      } catch (e) {}
+    };
+    page.src = url;
+    document.body.appendChild(page);
+  }
+
+  function onClick(e, dalamHalaman) {
     if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
-    if (a && PLAYER.test(a.getAttribute('href'))) { e.preventDefault(); window.lfOpen(a.getAttribute('href')); }
-  });
+    if (!a) return;
+    var h = a.getAttribute('href');
+    if (PLAYER.test(h)) { e.preventDefault(); window.lfOpen(h); return; }
+    // di dalam iframe halaman, link biasa berjalan normal
+    if (dalamHalaman || !box || !box.classList.contains('mini')) return;
+    if (h.charAt(0) === '#' || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    if (a.origin !== location.origin) return;
+    e.preventDefault();
+    openPage(a.href);
+  }
+  document.addEventListener('click', function (e) { onClick(e, false); });
   window.addEventListener('popstate', function (e) {
+    // kembali ke halaman awal: tutup halaman yang menumpuk
+    if (page && !(e.state && e.state.lfPage)) { page.remove(); page = null; }
     if (!box) return;
     // Back menutup player yang sedang penuh; player kecil tetap jalan
     if (!box.classList.contains('mini') && !(e.state && e.state.lfMini)) close();
   });
   window.addEventListener('resize', layout);
+
+  // kalau halaman benar-benar berpindah atau dimuat ulang, munculkan lagi dalam ukuran kecil
+  function restore() {
+    var url;
+    try { url = sessionStorage.getItem(LAST); } catch (e) {}
+    if (url && (PLAYER.test(url) || halaman(url)) && !box) window.lfOpen(url, true);
+    // tombol kecilkan di halaman latihan, hanya bila belum ada jendela kecil
+    if (!box && halaman(location.href)) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'lfm-go'; b.textContent = '⌄';
+      b.title = 'Kecilkan (Shift + M)'; b.setAttribute('aria-label', 'Kecilkan halaman');
+      b.style.cssText = 'position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147481000;width:24px;height:60px;padding:0;border:0;border-radius:14px 0 0 14px;background:#6C3BF5;color:#fff;font:700 18px/1 sans-serif;cursor:pointer';
+      b.onclick = kecilkanHalaman;
+      document.body.appendChild(b);
+    }
+  }
+  function mulai() { restore(); pasangTombolView(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai);
+  else mulai();
 })();

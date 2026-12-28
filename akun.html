@@ -2021,6 +2021,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   addEventListener('pageshow', paint);
 })();
 </script>
+<script src="lf-mini.js"></script>
 <script src="navbar.js"></script>
 <script src="lf-share.js" defer></script>
 <script src="lf-tour.js" defer></script>
@@ -2038,6 +2039,8 @@ addEventListener('DOMContentLoaded', function () {
   function paint() {
     var p = K.get(); list.textContent = '';
     K.list().forEach(function (r) { row(r.nama, r.key, 'Ubah', function () { ask(r.nama, function (k) { var q = K.get(); if (k === r.id) delete q.ganti[r.id]; else q.ganti[r.id] = k; return q; }, r.key); }); });
+    var m = el('div'), mn = el('span', 'Kecilkan / perbesar player'); m.style.cssText = 'display:flex;gap:10px;align-items:center;margin-top:8px'; mn.style.flex = '1';
+    m.append(mn, el('kbd', K.label('M'))); list.appendChild(m);
     p.tambah.forEach(function (c, i) { row('Buka ' + c.url, c.key, 'Hapus', function () { var q = K.get(); q.tambah.splice(i, 1); K.set(q); paint(); }); });
   }
   function ask(nama, make, lama) { wait = { make: make, lama: lama }; msg.textContent = 'Tekan tombol baru untuk "' + nama + '" (Esc untuk batal).'; msg.scrollIntoView({ block: 'nearest' }); }
@@ -2048,6 +2051,7 @@ addEventListener('DOMContentLoaded', function () {
     if (e.key === 'Escape') { wait = null; msg.textContent = 'Dibatalkan.'; return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === ' ' || e.key === '?') { msg.textContent = 'Pakai satu huruf, angka, atau tanda baca (boleh dengan Shift).'; return; }
     var k = /[a-z]/i.test(e.key) ? (e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase()) : e.key;
+    if (k === 'M') { msg.textContent = K.label(k) + ' sudah dipakai untuk "Kecilkan / perbesar player". Tekan tombol lain.'; return; }
     var p = K.get(), dipakai = K.list().filter(function (r) { return r.key === k; })[0] || p.tambah.filter(function (c) { return c.key === k; })[0] || (window.LFPin && LFPin.get().filter(function (c) { return c.key === k; }).map(function (c) { return { nama: c.label }; })[0]);
     if (dipakai && k !== wait.lama) { msg.textContent = K.label(k) + ' sudah dipakai untuk "' + (dipakai.nama || 'Buka ' + dipakai.url) + '". Tekan tombol lain.'; return; }
     var ok = K.set(wait.make(k)); wait = null; msg.textContent = ok ? 'Tersimpan: ' + K.label(k) : 'Gagal menyimpan di browser ini.'; paint();
@@ -2072,6 +2076,7 @@ addEventListener('DOMContentLoaded', function () {
     var label = $('pinLabel').value.trim(), key = $('pinKey').value, msg = $('pinMsg');
     if (!label) { msg.textContent = 'Isi nama tombolnya dulu.'; return; }
     if (key.length !== 1 || key === ' ' || key === '?') { msg.textContent = 'Isi satu huruf, angka, atau tanda baca.'; return; }
+    if (key === 'M') { msg.textContent = '"M" sudah dipakai untuk "Kecilkan / perbesar player". Pilih yang lain.'; return; }
     var K = window.LFKeys, bentrok = LFPin.get().filter(function (x) { return x.key === key; }).map(function (x) { return x.label; })[0];
     if (!bentrok && K) {
       bentrok = K.list().filter(function (x) { return x.key === key; }).map(function (x) { return x.nama; })[0]
