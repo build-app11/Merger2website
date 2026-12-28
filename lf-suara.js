@@ -175,7 +175,7 @@
     var d = dokumen(), tinggi = d.defaultView.innerHeight, lebar = d.defaultView.innerWidth, n = 0;
     d.querySelectorAll('a.card[data-path]').forEach(function (k) {
       var r = k.getBoundingClientRect(), tengah = r.top + r.height / 2;
-      var tampak = nyala && r.width && tengah > 0 && tengah < tinggi && r.right > 40 && r.left < lebar - 40 && n < ANGKA.length;
+      var tampak = nyala && !nomorSemua && r.width && tengah > 0 && tengah < tinggi && r.right > 40 && r.left < lebar - 40 && n < ANGKA.length;
       var cap = k.querySelector('.lfn');
       if (!tampak) { if (cap) cap.remove(); return; }
       if (!cap) {
@@ -196,6 +196,46 @@
       if (el && suka) el = el.querySelector('[data-qa=like]');
       if (el) el.click();
       return !!el;
+    };
+  }
+
+  // "numbers": semua tombol yang terlihat diberi nomor, lalu "tap five"
+  var daftar = [], nomorSemua = false;
+  function sebut(n) {
+    var satuan = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    var puluhan = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    return n < 20 ? satuan[n] : (puluhan[Math.floor(n / 10)] + ' ' + satuan[n % 10]).trim();
+  }
+  function tandai() {
+    daftar = [];
+    var d = dokumen();
+    var lama = d.getElementById('lfa');
+    if (lama) lama.remove();
+    if (!nyala || !nomorSemua) return;
+    var w = d.defaultView, lapis = d.createElement('div');
+    lapis.id = 'lfa';
+    var semua = d.querySelectorAll('a[href],button,summary,input,select,textarea,label,[role=button],[role=tab],[onclick]');
+    [].forEach.call(semua, function (x) {
+      if (daftar.length >= 99 || x.disabled || x.id === 'lfs') return;
+      var r = x.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (!r.width || !r.height || cx < 0 || cy < 0 || cx > w.innerWidth || cy > w.innerHeight) return;
+      var atas = d.elementFromPoint(cx, cy);   // lewati yang tertutup lapisan lain
+      if (!atas || !(x === atas || x.contains(atas))) return;
+      daftar.push(x);
+      var cap = d.createElement('span');
+      cap.textContent = daftar.length;
+      cap.style.cssText = 'position:fixed;left:' + Math.max(0, r.left) + 'px;top:' + Math.max(0, r.top) + 'px;z-index:2147483647;padding:1px 5px;border-radius:8px;background:#6C3BF5;color:#fff;font:700 12px/1.4 sans-serif;pointer-events:none';
+      lapis.appendChild(cap);
+    });
+    (d.querySelector('dialog[open]') || d.documentElement).appendChild(lapis);
+  }
+  function tap(n) {
+    return function () {
+      var el = daftar[n - 1];
+      if (!el || !el.isConnected) return false;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.focus();
+      el.click();
+      return true;
     };
   }
 
@@ -232,6 +272,8 @@
   }
 
   var PERINTAH = {
+    numbers: function () { nomorSemua = true; setTimeout(function () { nomori(); tandai(); }, 0); return true; },
+    'hide numbers': function () { nomorSemua = false; tandai(); return true; },
     find: find,
     'clear search': function () { isiCari(''); return true; },
     bigger: besar(0.1),
@@ -287,7 +329,8 @@
     PERINTAH['open ' + kata] = kartu(i + 1);
     PERINTAH['like ' + kata] = kartu(i + 1, true);
   });
-  setInterval(function () { if (nyala) nomori(); }, 700);
+  for (var i = 1; i <= 99; i++) PERINTAH['tap ' + sebut(i)] = tap(i);
+  setInterval(function () { if (nyala) { nomori(); tandai(); } }, 700);
 
   // pintasan suara buatan sendiri (diatur di halaman Akun)
   function muatBuatan() {
@@ -302,7 +345,8 @@
     var ucap = ' ' + String(teks || '') + ' ', kata = '', posisi = -1;
     Object.keys(PERINTAH).forEach(function (k) {
       var i = ucap.lastIndexOf(' ' + k + ' ');
-      if (i > posisi) { posisi = i; kata = k; }
+      var akhir = i + k.length;
+      if (i > -1 && (akhir > posisi || (akhir === posisi && k.length > kata.length))) { posisi = akhir; kata = k; }
     });
     if (kata) pesan(PERINTAH[kata]() ? '✓ ' + kata : kata + ': tidak bisa dipakai di sini');
   }
@@ -322,6 +366,7 @@
     window.lfSuaraNyala = false;
     selesaiCari();
     nomori();
+    tandai();
     if (proses) proses.disconnect();
     if (sumber) sumber.disconnect();
     if (aliran) aliran.getTracks().forEach(function (t) { t.stop(); });
