@@ -321,6 +321,12 @@
     document.body.appendChild(page);
   }
 
+  // dipakai perintah suara
+  window.lfPindah = function (url) {
+    if (box && !box.classList.contains('mini')) mini();
+    openPage(new URL(url, location.href).href);
+  };
+
   function onClick(e, dalamHalaman) {
     if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
@@ -328,7 +334,8 @@
     var h = a.getAttribute('href');
     if (PLAYER.test(h)) { e.preventDefault(); window.lfOpen(h); return; }
     // di dalam iframe halaman, link biasa berjalan normal
-    if (dalamHalaman || !box || !box.classList.contains('mini')) return;
+    // saat suara aktif, pindah halaman tanpa memuat ulang supaya mikrofon tetap menyala
+    if (dalamHalaman || (box ? !box.classList.contains('mini') : !window.lfSuaraNyala)) return;
     if (h.charAt(0) === '#' || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
     if (a.origin !== location.origin) return;
     e.preventDefault();

@@ -498,6 +498,41 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     <p id="pinMsg" role="status"></p>
     <button class="btn" id="keyReset" type="button">Kembalikan ke bawaan</button>
   </section>
+  <section class="card" id="suara" aria-labelledby="suaraT">
+    <h2 id="suaraT">Pintasan suara</h2>
+    <p>Ketuk 🎤 lalu ucapkan dalam bahasa Inggris.</p>
+    <details><summary>Lihat perintah bawaan</summary><p>find, clear search, open one … open ten, like one … like ten, bigger, smaller, normal size, settings, audio, video, read, music, podcast, dark, light, color, language, use english, use indonesian, learn english, learn japanese, learn korean, learn chinese, learn french, learn german, learn spanish, home, search, path, vocabulary, account, back, start, answer, okay, next, previous, again, hard, good, easy, notes, scroll down, scroll up, minimize, maximize, close, practice, shadowing, play, pause</p></details>
+    <h3>Tambah perintah</h3>
+    <div id="vList"></div>
+    <label>Ucapan (bahasa Inggris)<input id="vKata" type="text" maxlength="30" autocomplete="off" autocapitalize="off" placeholder="Contoh: theme"></label>
+    <label>Nama tombol<input id="vLabel" type="text" maxlength="60" autocomplete="off" placeholder="Contoh: Tema"></label>
+    <button class="btn pri" id="vSave" type="button">Simpan</button>
+    <p id="vMsg" role="status"></p>
+  </section>
+  <script>
+  (function () {
+    var $ = function (i) { return document.getElementById(i); };
+    function get() { try { return JSON.parse(localStorage.getItem('lf:suara')) || []; } catch (e) { return []; } }
+    function set(v) { try { localStorage.setItem('lf:suara', JSON.stringify(v)); return true; } catch (e) { return false; } }
+    function paint() {
+      $('vList').textContent = '';
+      get().forEach(function (c, i) {
+        var d = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button');
+        n.textContent = '"' + c.kata + '" → ' + c.label + ' '; b.type = 'button'; b.className = 'btn'; b.textContent = 'Hapus';
+        b.onclick = function () { var v = get(); v.splice(i, 1); set(v); paint(); };
+        d.append(n, b); $('vList').appendChild(d);
+      });
+    }
+    $('vSave').onclick = function () {
+      var kata = $('vKata').value.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/ +/g, ' ').trim(), label = $('vLabel').value.trim();
+      if (!kata || !label) { $('vMsg').textContent = 'Isi ucapan dan nama tombolnya.'; return; }
+      var v = get().filter(function (c) { return c.kata !== kata; }); v.push({ kata: kata, label: label });
+      if (!set(v)) { $('vMsg').textContent = 'Gagal menyimpan di browser ini.'; return; }
+      $('vKata').value = $('vLabel').value = ''; $('vMsg').textContent = 'Tersimpan. Matikan lalu nyalakan 🎤 supaya berlaku.'; paint();
+    };
+    paint();
+  })();
+  </script>
   <div id="status" role="status"></div>
 <style>
 #dash{--o:var(--lf-pri);--y:var(--lf-pri);--b:var(--lf-pri);--soft:color-mix(in srgb,var(--lf-pri) 7%,var(--surface));--edge:color-mix(in srgb,var(--lf-pri) 16%,var(--surface));padding:clamp(14px,3vw,28px)}
@@ -2022,6 +2057,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 })();
 </script>
 <script src="lf-mini.js"></script>
+<script src="lf-suara.js" defer></script>
 <script src="navbar.js"></script>
 <script src="lf-share.js" defer></script>
 <script src="lf-tour.js" defer></script>
