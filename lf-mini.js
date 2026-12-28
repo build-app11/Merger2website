@@ -9,7 +9,7 @@
   var HALAMAN = /\/(playphrase|latihan-bunyi|sesi|salah)(\.html)?$/;
   function halaman(url) { return HALAMAN.test(new URL(url, location.href).pathname); }
   var KEY = 'lf:mini';
-  var BAR = 26, EDGE = 14, BORDER = 1, BASE = 360;   // BASE = lebar "layar" player saat diperkecil
+  var BAR = 34, EDGE = 14, BORDER = 1, BASE = 360;   // BASE = lebar "layar" player saat diperkecil
   var MIN_W = 180, MIN_H = 180, GAP = 6;
   var box, frame, page;
   var LAST = 'lf:mini:url';   // player yang sedang terbuka, untuk dipulihkan
@@ -56,14 +56,27 @@
     // halaman lain dibuka di bawah mini player supaya player tidak dimuat ulang
     '#lfp{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:2147482000}';
   css.textContent += 'body:has(#lfm) #lfm-go{display:none!important}';
+  // bilah atas: tidak ikut gaya .bar / button milik halaman, dan kedua tombol sejajar
+  css.textContent +=
+    '#lfm.mini>.bar{box-sizing:border-box;margin:0;border:0;outline:0;box-shadow:none;border-radius:0;overflow:visible;height:' + BAR + 'px;gap:4px;padding:0 6px}' +
+    '#lfm.mini>.bar::before{top:' + (BAR / 2 - 2) + 'px}' +
+    '#lfm.mini>.bar>button{display:grid;place-items:center;flex:none;width:34px;min-width:0;height:30px;min-height:0;margin:0;padding:0;border:0;border-radius:8px;box-shadow:none;background:transparent;color:inherit}' +
+    '#lfm>.bar>button svg{display:block;width:18px;height:18px;pointer-events:none}';
   document.head.appendChild(css);
+
+  var IKON = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var BESAR = IKON('M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'), TUTUP = IKON('M6 6l12 12M18 6L6 18');
 
   // Latihan soal, flashcard (#quiz) dan catatan (#notes) di Kosa Kata dikecilkan
   // tanpa dimuat ulang: elemennya dipindah ke jendela kecil, lalu dikembalikan.
   var view = null;
   css.textContent +=
     '#lfm .isi{position:absolute;overflow:auto;background:var(--bg,#fff)}' +
-    '#lfm.mini .isi{left:' + EDGE + 'px;top:' + BAR + 'px;border-radius:8px;transform-origin:0 0}' +
+    '#lfm.mini .isi{left:0;top:' + BAR + 'px;transform-origin:0 0}' +
+    // isi penuh: pegangan sisi dibuat tipis dan tanpa garis supaya tidak menutupi tombol
+    '#lfm.view .h[data-d=w],#lfm.view .h[data-d=e]{width:8px}' +
+    '#lfm.view .h[data-d=s]{height:8px}' +
+    '#lfm.view .h[data-d=w]::after,#lfm.view .h[data-d=e]::after,#lfm.view .h[data-d=s]::after{display:none}' +
     '#lfm.drag .isi{pointer-events:none}';
 
   function viewAktif() {
@@ -81,10 +94,10 @@
 
     box = document.createElement('div');
     box.id = 'lfm';
-    box.className = 'mini';
+    box.className = 'mini view';
     box.innerHTML = '<div class="isi"></div><div class="bar">' +
-      '<button type="button" class="t" aria-label="Perbesar penuh" title="Perbesar penuh">⤢</button>' +
-      '<button type="button" class="x" aria-label="Tutup" title="Tutup">×</button></div>' +
+      '<button type="button" class="t" aria-label="Perbesar penuh" title="Perbesar penuh">' + BESAR + '</button>' +
+      '<button type="button" class="x" aria-label="Tutup" title="Tutup">' + TUTUP + '</button></div>' +
       ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map(function (d) { return '<div class="h" data-d="' + d + '"></div>'; }).join('');
     frame = box.querySelector('.isi');
     frame.style.setProperty('--lfb', '0px');
@@ -95,6 +108,8 @@
       putBack();
       var tombol = el.querySelector(el.id === 'notes' ? '#n-close' : '#x');
       if (tombol) tombol.click();
+      // kalau tombol tutup bawaan tidak menutupnya, tutup paksa
+      if (!el.hidden) { el.hidden = true; v.kunci.forEach(function (x) { x.inert = false; }); }
     };
     pegang();
     layout();
@@ -164,7 +179,8 @@
     box.style.height = pos.h + 'px';
     box.style.right = pos.r + 'px';
     box.style.bottom = 'calc(' + pos.b + 'px + env(safe-area-inset-bottom,0px))';
-    var w = pos.w - 2 * (BORDER + EDGE), h = pos.h - 2 * BORDER - BAR - EDGE;
+    var tepi = view ? 0 : EDGE;   // latihan / flashcard / catatan memenuhi jendela
+    var w = pos.w - 2 * (BORDER + tepi), h = pos.h - 2 * BORDER - BAR - tepi;
     var scale = Math.min(1, w / BASE);
     frame.style.width = (w / scale) + 'px';
     frame.style.height = (h / scale) + 'px';
@@ -263,8 +279,8 @@
     box.innerHTML = '<iframe allow="autoplay; fullscreen; microphone; picture-in-picture; clipboard-write; screen-wake-lock" allowfullscreen></iframe>' +
       '<button type="button" class="m" aria-label="Kecilkan" title="Kecilkan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
       '<div class="bar">' +
-      '<button type="button" class="t" aria-label="Perbesar penuh" title="Perbesar penuh">⤢</button>' +
-      '<button type="button" class="x" aria-label="Tutup" title="Tutup">×</button>' +
+      '<button type="button" class="t" aria-label="Perbesar penuh" title="Perbesar penuh">' + BESAR + '</button>' +
+      '<button type="button" class="x" aria-label="Tutup" title="Tutup">' + TUTUP + '</button>' +
       '</div>' +
       ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map(function (d) { return '<div class="h" data-d="' + d + '"></div>'; }).join('');
     frame = box.querySelector('iframe');
