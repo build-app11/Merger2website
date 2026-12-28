@@ -474,22 +474,38 @@
 
   // nomor pada kartu yang sedang terlihat: "open two", "like two"
   var ANGKA = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  // 10 pelajaran dinomori 1-10. Nomor tetap selama kartu di layar masih termasuk di dalamnya;
+  // begitu scroll melewatinya, muncul 1-10 baru dan nomor yang lama hilang
+  var awal = 0;
   function nomori() {
-    var d = dokumen(), tinggi = d.defaultView.innerHeight, lebar = d.defaultView.innerWidth, n = 0;
-    d.querySelectorAll('a.card[data-path]').forEach(function (k) {
-      var r = k.getBoundingClientRect(), tengah = r.top + r.height / 2;
-      var tampak = nyala && r.width && tengah > 0 && tengah < tinggi && r.right > 40 && r.left < lebar - 40 && n < ANGKA.length;
+    var d = dokumen(), tinggi = d.defaultView.innerHeight, lebar = d.defaultView.innerWidth, jml = ANGKA.length;
+    var semua = [].filter.call(d.querySelectorAll('a.card[data-path]'), function (k) { return k.getClientRects().length; });
+    var di = [];
+    semua.forEach(function (k, i) {
+      var r = k.getBoundingClientRect();
+      if (r.bottom > 40 && r.top < tinggi - 40 && r.right > 40 && r.left < lebar - 40) di.push(i);
+    });
+    if (di.length) {
+      var atas = di[0], bawah = di[di.length - 1];
+      if (atas < awal) awal = Math.max(0, bawah - jml + 1); // scroll ke atas
+      else if (bawah >= awal + jml) awal = atas;            // scroll ke bawah
+    }
+    awal = Math.min(awal, Math.max(0, semua.length - 1));
+    d.querySelectorAll('.lfn').forEach(function (cap) {
+      var i = semua.indexOf(cap.parentNode);
+      if (!nyala || i < awal || i >= awal + jml) cap.remove();
+    });
+    if (!nyala) return;
+    semua.slice(awal, awal + jml).forEach(function (k, i) {
       var cap = k.querySelector('.lfn');
-      if (!tampak) { if (cap) cap.remove(); return; }
       if (!cap) {
         cap = d.createElement('span');
         cap.className = 'lfn';
-        cap.style.cssText = 'position:absolute;left:8px;top:8px;z-index:5;min-width:28px;padding:4px 8px;border-radius:14px;background:#6C3BF5;color:#fff;font:700 15px/1.3 sans-serif;text-align:center;pointer-events:none';
+        cap.style.cssText = 'position:absolute;left:8px;top:8px;z-index:5;min-width:28px;padding:4px 8px;border-radius:14px;background:var(--lf-pri,#6C3BF5);color:var(--lf-onp,#fff);font:700 15px/1.3 sans-serif;text-align:center;pointer-events:none';
         if (d.defaultView.getComputedStyle(k).position === 'static') k.style.position = 'relative';
         k.appendChild(cap);
       }
-      n++;
-      if (cap.textContent !== String(n)) cap.textContent = n;
+      if (cap.textContent !== String(i + 1)) cap.textContent = i + 1;
     });
   }
   function kartu(n, suka) {
