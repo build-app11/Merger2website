@@ -169,13 +169,316 @@
     };
   }
 
+  // angka 0-99 dalam ucapan bahasa Inggris
+  function sebut(n) {
+    var satuan = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    var puluhan = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    return n < 20 ? satuan[n] : (puluhan[Math.floor(n / 10)] + ' ' + satuan[n % 10]).trim();
+  }
+
+  // ===== player video: panel dan kontrol memakai tombol asli player-video.html =====
+  var panel = null; // { akar: elemen panel, el: pilihan yang disorot, i, pilih: <select>/slider yang sedang diubah }
+
+  function dok(sel) { return [isiPlayer(), dokumen()].find(function (d) { return d && d.querySelector(sel); }) || null; }
+  function P() { return dok('#ytov'); } // player video
+  function R() { return dok('#bPP'); }  // player reading
+  function $p(sel) { var d = dok(sel); return d && d.querySelector(sel); }
+  function tampak(x) { return x.isConnected && x.getClientRects().length > 0 && !x.disabled && (!x.checkVisibility || x.checkVisibility()); }
+  function tekanP(sel) { var x = $p(sel); if (!x || x.disabled) return false; x.click(); return true; }
+  function nama(x) {
+    var t = x.type === 'number' ? (x.getAttribute('aria-label') || '') + ': ' + x.value : x.type === 'range' ? 'Ukuran font ' + x.value + '%' : x.tagName === 'SELECT' ? (x.getAttribute('aria-label') || '') + ': ' + (x.options[x.selectedIndex] || {}).text : '';
+    if (!t) { var c = (x.type === 'checkbox' && x.closest('label') || x).cloneNode(true); [].forEach.call(c.querySelectorAll('.g,.nun,small,[aria-hidden]'), function (g) { g.remove(); }); t = c.textContent.trim() || x.getAttribute('aria-label') || ''; }
+    return t.replace(/\s+/g, ' ') + (x.getAttribute('aria-pressed') === 'true' || x.getAttribute('aria-selected') === 'true' || x.checked === true ? ' ✓' : '');
+  }
+  function isi() {
+    if (!panel || !tampak(panel.akar)) { akhiri(); return []; }
+    return [].filter.call(panel.akar.querySelectorAll('button,select,input[type=range],input[type=number],input[type=checkbox],input[type=text],summary,a[href],[role=button]'), function (x) {
+      // slider yang punya kotak angka cukup dihitung sekali
+      var kembar = x.type === 'range' && x.dataset.r && panel.akar.querySelector('input[type=number][data-r="' + x.dataset.r + '"]');
+      return tampak(x) && !kembar && (!panel.saring || x.closest(panel.saring));
+    });
+  }
+  function lepas() { if (panel && panel.el) panel.el.style.outline = panel.lama; if (panel) panel.el = null; }
+  function akhiri() { lepas(); panel = null; }
+  function sorot(i) {
+    var el = isi();
+    if (!el.length) return false;
+    lepas();
+    panel.i = (i + el.length) % el.length;
+    var x = el[panel.i];
+    x = panel.el = x.type === 'checkbox' && x.closest('label') || x;
+    panel.lama = x.style.outline;
+    x.style.setProperty('outline', '3px solid #6C3BF5');
+    x.scrollIntoView({ block: 'nearest' });
+    pesan((panel.i + 1) + '/' + el.length + '  ' + nama(x), true);
+    return true;
+  }
+  // buka panel (kalau belum terbuka) lalu sorot pilihan pertama
+  function buka(tombol, akar, awal) {
+    var d = dok(akar), a = d && d.querySelector(akar);
+    if (!a) return false;
+    akhiri();
+    if (a.hidden) tekanP(tombol);
+    if (a.hidden) return false;
+    panel = { akar: a, i: 0 };
+    var x = awal && d.querySelector(awal);
+    return sorot(x ? Math.max(0, isi().indexOf(x)) : 0);
+  }
+  function geser(arah) {
+    return function () {
+      if (!panel) return false;
+      var x = panel.pilih;
+      if (!x) return sorot(panel.i + arah);
+      if (x.classList.contains('grip')) {
+        x.dispatchEvent(new KeyboardEvent('keydown', { key: arah > 0 ? 'ArrowDown' : 'ArrowUp', bubbles: true }));
+        var aktif = x.ownerDocument.activeElement;
+        if (aktif && aktif.classList.contains('grip')) { lepas(); panel.pilih = panel.el = aktif; panel.i = isi().indexOf(aktif); panel.lama = ''; aktif.style.setProperty('outline', '3px solid #6C3BF5'); }
+        pesan(nama(panel.pilih), true);
+        return true;
+      }
+      if (x.tagName === 'SELECT') {
+        x.selectedIndex = Math.max(0, Math.min(x.options.length - 1, x.selectedIndex + arah));
+      } else {
+        if (arah > 0) x.stepDown(); else x.stepUp();
+        x.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      pesan(nama(x), true);
+      return true;
+    };
+  }
+  function pilih(masukSub) {
+    return function () {
+      if (!panel) return false;
+      var v = panel.pilih;
+      if (v) { // selesai mengubah select / slider / urutan paragraf
+        panel.pilih = null;
+        if (v.tagName === 'SELECT') v.dispatchEvent(new Event('input', { bubbles: true }));
+        v.dispatchEvent(new Event('change', { bubbles: true }));
+        return sorot(panel.i);
+      }
+      var x = isi()[panel ? panel.i : 0];
+      if (!x) return false;
+      if (panel.sesudah) { var lanjut = panel.sesudah; x.click(); akhiri(); lanjut(x); return true; }
+      if (x.tagName === 'SELECT' || x.type === 'range' || x.type === 'number' || x.classList.contains('grip')) {
+        panel.pilih = x;
+        pesan('down / up, lalu enter · ' + nama(x), true);
+        return true;
+      }
+      var anak = x.getAttribute('aria-controls'); // Shadowing dan Koreksi transkrip punya sub
+      if (anak) {
+        var sub = x.ownerDocument.getElementById(anak);
+        if (sub.hidden) x.click();
+        var pertama = [].find.call(sub.querySelectorAll('button'), tampak);
+        return sorot(pertama ? isi().indexOf(pertama) : panel.i);
+      }
+      if (masukSub) { pesan('Tidak ada sub di sini', true); return true; }
+      if (x.tagName === 'INPUT' && x.type === 'text') { x.focus(); return true; }
+      x.click();
+      // "Mulai practice" membuka layar latihan: lanjutkan down / up di sana
+      var latih = x.id === 'spGo' && $p('#rotray');
+      if (latih && !latih.hidden) { akhiri(); panel = { akar: latih, i: 0 }; return sorot(Math.max(0, isi().findIndex(function (e) { return !e.closest('.roh, .rotabs'); }))); }
+      if (x.getAttribute('data-a') === 'pstart') return mulaiLatihan();
+      // panel tertutup oleh pilihan itu: isi() akan mengakhirinya
+      var masih = isi().indexOf(x);
+      if (masih > -1) sorot(masih); else if (!panel) pesan('✓ ' + nama(x)); else sorot(panel.i);
+      return true;
+    };
+  }
+  function A() { return dok('[data-a=pmenu]'); } // player audio
+  function tekanA(a) { return function () { return tekanP('[data-a=' + a + ']'); }; }
+  function tabAudio(tab) {
+    var d = A(), a = d && d.querySelector('.rpanel');
+    if (!a) return false;
+    akhiri();
+    if (a.hidden) tekanP('[data-a=pmenu]');
+    tekanP('.ptab[data-v=' + tab + ']');
+    panel = { akar: a, i: 0 };
+    var pertama = isi().filter(function (x) { return !x.classList.contains('ptab'); })[0];
+    return sorot(Math.max(0, isi().indexOf(pertama)));
+  }
+  // setelah "Mulai latihan": down / up di layar latihan
+  function mulaiLatihan() {
+    akhiri();
+    var d = A(), dq = d.querySelector('.dq:not([hidden])'); // susun / pilih kalimat punya layar sendiri (.dq.qz)
+    panel = dq ? { akar: dq, i: 0 } : { akar: d.querySelector('.rd'), saring: '.pbar,.rtxt', i: 0 };
+    return sorot(0);
+  }
+  function tutupAudio() {
+    var d = A(), x = d.querySelector('.dp:not([hidden]) [data-d=x]');
+    akhiri();
+    if (!x && !d.querySelector('.rpanel').hidden) x = d.querySelector('[data-a=pmenu]');
+    if (!x) x = d.querySelector('.dq:not([hidden]) [data-a=dq-x]');
+    if (!x && !d.querySelector('.pbar').hidden) x = d.querySelector('[data-a=pexit]');
+    if (!x) return klik('#lfm .x');
+    x.click();
+    return true;
+  }
+  // isi kotak angka / select seperti diketik
+  function isiNilai(x, v) {
+    if (x.tagName === 'SELECT') {
+      var i = [].findIndex.call(x.options, function (o) { return +o.value === v; });
+      if (i < 0) return false;
+      x.selectedIndex = i;
+    } else {
+      x.value = Math.min(+x.max || v, Math.max(+x.min || 0, v));
+    }
+    x.dispatchEvent(new Event('input', { bubbles: true }));
+    x.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  function aturAudio(r, v) {
+    var x = A() && $p('input[type=number][data-r="' + r + '"]');
+    if (!x || !isiNilai(x, v)) return false;
+    pesan(x.getAttribute('aria-label') + ': ' + x.value);
+    return true;
+  }
+  // angka saja: hanya berlaku kalau pilihan yang disorot memang berupa angka
+  function angka(v) {
+    return function () {
+      var x = panel && (panel.pilih || isi()[panel.i]);
+      if (x && x.tagName === 'LABEL') x = x.control;
+      if (!x || !/^(number|range|select-one)$/.test(x.type) || !isiNilai(x, v)) { diam = true; return true; }
+      panel.pilih = null;
+      return sorot(panel.i);
+    };
+  }
+  var diam = false;
+  function ulangAudio(n) {
+    var s = $p('select[data-r=rep]');
+    if (!s) return false;
+    s.value = n === null ? 'off' : 'sentence';
+    s.dispatchEvent(new Event('input', { bubbles: true }));
+    return n === null || aturAudio('cnt', n);
+  }
+  function pilihAngka(r) { // "font" / "speed": sorot kotaknya, lalu sebut angkanya
+    return function () {
+      if (!A() || !tabAudio('pset')) return false;
+      sorot(isi().indexOf($p('input[type=number][data-r="' + r + '"]')));
+      return pilih()();
+    };
+  }
+
+  // "close": dialog, panel, popup kamus, shadowing, dictation, baru player
+  function tutup() {
+    if (A()) return tutupAudio();
+    var d = P() || R();
+    if (!d) return klik('#lfm .x');
+    var latih = d.querySelector('#rotray:not([hidden]) #roX') || d.querySelector('#atray:not([hidden]) #atx');
+    if (latih) { akhiri(); latih.click(); return true; }
+    var dlg = d.querySelector('dialog[open]');
+    if (dlg) { dlg.close(); return true; }
+    var terbuka = [].some.call(d.querySelectorAll('#vpop,#pmenu,#pop,#lpop,#dp,#setp'), function (x) { return !x.hidden; });
+    if (terbuka) { akhiri(); d.body.click(); return true; } // klik di luar menutup semuanya
+    akhiri();
+    if (d.querySelector('#bPractice.shon')) return tekanP('.psub[aria-pressed=true]');
+    if (d.querySelector('.app.dictation')) return tekanP('#bDict');
+    return klik('#lfm .x');
+  }
+  function pengaturan() { return A() ? tabAudio('pset') : R() ? tabReading('set') : P() ? buka('#bView', '#vpop') : menu('akun')(); }
+  function latihan() { return A() ? tabAudio('pprac') : R() ? tabReading('prac') : P() ? buka('#bPractice', '#pmenu') : practice(); }
+  // player reading: satu panel dengan tab Pengaturan dan Practice
+  function tabReading(tab) {
+    if (!buka('#bSet', '#setp')) return false;
+    tekanP('.sptab[data-sp=' + tab + ']');
+    var isiTab = isi().filter(function (x) { return !x.classList.contains('sptab'); });
+    return sorot(Math.max(0, isi().indexOf(isiTab[0])));
+  }
+  // maju / mundur kalimat dan bagian; di luar player reading pakai perilaku lama
+  function baca(id, lain) {
+    return function () {
+      if (A()) { var maju = id === '#bN' || id === '#bNN'; return tekanP(maju ? '[data-a=nexts]' : '[data-a=prevs]'); }
+      return R() ? tekanP(id) : lain ? lain() : false;
+    };
+  }
+  function bagian(n) {
+    return function () {
+      var s = R() && $p('#part');
+      if (!s || n > s.options.length) return false;
+      s.selectedIndex = n - 1;
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    };
+  }
+  function geserPilihan(id, arah) {
+    var s = $p(id);
+    if (!s) return false;
+    var i = typeof arah === 'number' ? s.selectedIndex + arah : [].findIndex.call(s.options, function (o) { return +o.value === +arah.nilai; });
+    if (i < 0 || i >= s.options.length) return false;
+    s.selectedIndex = i;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  function bayang() {
+    if (!P()) return shadowing();
+    if (!buka('#bPractice', '#pmenu')) return false;
+    var o = $p('#shOpts');
+    if (o.hidden && !tekanP('#bShadow')) { pesan('Shadowing belum siap (tunggu video dimuat)'); return true; }
+    return sorot(isi().indexOf($p('#bShScore')));
+  }
+  function diPlayer(sel) { return function () { return tekanP(sel); }; }
+  function ulang(n) {
+    return function () { akhiri(); return A() ? ulangAudio(n) : tekanP('#lpop [data-n="' + n + '"]'); };
+  }
+  function ulangOff() { if (A()) return ulangAudio(null);
+    var b = $p('#bLoop'); if (!b) return false; if (b.getAttribute('aria-pressed') === 'true') b.click(); return true; }
+  // play / stop mengikuti tombol play player (video YouTube tidak punya elemen <video>)
+  function jalankan(jalan) {
+    return function () {
+      var b = $p('#bPlay') || $p('[data-a=play]');
+      if (!b) return putar(jalan);
+      if (b.disabled) return false;
+      var sedang = /^(jeda|jeda shadowing|stop rekam)$/i.test(b.getAttribute('aria-label') || '');
+      if (sedang !== jalan) b.click();
+      return true;
+    };
+  }
+  // PhraseClip (tab Cari): tekan tombol mode Video / Baca / Jaring bila halaman itu sedang tampil
+  function modeCari(id) {
+    if (document.querySelector('#lfm:not(.mini)')) return false;
+    var d = dokumen(), b = d.getElementById('mWeb') && d.getElementById(id);
+    if (b) b.click();
+    return !!b;
+  }
+  function jaring() {
+    if (modeCari('mWeb')) return true;
+    try { localStorage.setItem('lf:pc-mode', 'web'); } catch (e) {}
+    return menu('playphrase')();
+  }
+  function mode(jenis) {
+    var diBeranda = tag(jenis);
+    return function () {
+      if (modeCari(jenis === 'video' ? 'mVideo' : 'mRead')) return true;
+      // player diperkecil: yang dimaksud adalah tag di Beranda
+      if (document.querySelector('#lfm.mini') || !P()) return diBeranda();
+      return tekanP(jenis === 'video' ? '#mVideo' : '#mAudio');
+    };
+  }
+  function blur() {
+    var d = P();
+    if (!d) return false;
+    var x = d.querySelector('.line.drilled .drb') || d.querySelector('.line.active .drb') || d.querySelector('.line .drb');
+    if (x) x.click();
+    return !!x;
+  }
+  function huruf(ubah, sel) {
+    var biasa = besar(ubah);
+    return function () { if (A()) { var f = $p('input[type=number][data-r=fs]'); return aturAudio('fs', ubah ? +f.value + (ubah > 0 ? 2 : -2) : 22); }
+      return R() ? (ubah ? geserPilihan('#fs', ubah > 0 ? 1 : -1) : geserPilihan('#fs', { nilai: 1.2 })) : P() ? tekanP(sel) : biasa(); };
+  }
+  function gantiTema() {
+    var t = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    return tema(t === 'dark' ? 'light' : 'dark')();
+  }
+  // tombol yang sama tulisannya di Anki dan di player
+  function atau(sel, lain) { return function () { var x = $p(sel); if (x && tampak(x)) { x.click(); return true; } return lain ? lain() : false; }; }
+
   // nomor pada kartu yang sedang terlihat: "open two", "like two"
   var ANGKA = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   function nomori() {
     var d = dokumen(), tinggi = d.defaultView.innerHeight, lebar = d.defaultView.innerWidth, n = 0;
     d.querySelectorAll('a.card[data-path]').forEach(function (k) {
       var r = k.getBoundingClientRect(), tengah = r.top + r.height / 2;
-      var tampak = nyala && !nomorSemua && r.width && tengah > 0 && tengah < tinggi && r.right > 40 && r.left < lebar - 40 && n < ANGKA.length;
+      var tampak = nyala && r.width && tengah > 0 && tengah < tinggi && r.right > 40 && r.left < lebar - 40 && n < ANGKA.length;
       var cap = k.querySelector('.lfn');
       if (!tampak) { if (cap) cap.remove(); return; }
       if (!cap) {
@@ -196,46 +499,6 @@
       if (el && suka) el = el.querySelector('[data-qa=like]');
       if (el) el.click();
       return !!el;
-    };
-  }
-
-  // "numbers": semua tombol yang terlihat diberi nomor, lalu "tap five"
-  var daftar = [], nomorSemua = false;
-  function sebut(n) {
-    var satuan = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-    var puluhan = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-    return n < 20 ? satuan[n] : (puluhan[Math.floor(n / 10)] + ' ' + satuan[n % 10]).trim();
-  }
-  function tandai() {
-    daftar = [];
-    var d = dokumen();
-    var lama = d.getElementById('lfa');
-    if (lama) lama.remove();
-    if (!nyala || !nomorSemua) return;
-    var w = d.defaultView, lapis = d.createElement('div');
-    lapis.id = 'lfa';
-    var semua = d.querySelectorAll('a[href],button,summary,input,select,textarea,label,[role=button],[role=tab],[onclick]');
-    [].forEach.call(semua, function (x) {
-      if (daftar.length >= 99 || x.disabled || x.id === 'lfs') return;
-      var r = x.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      if (!r.width || !r.height || cx < 0 || cy < 0 || cx > w.innerWidth || cy > w.innerHeight) return;
-      var atas = d.elementFromPoint(cx, cy);   // lewati yang tertutup lapisan lain
-      if (!atas || !(x === atas || x.contains(atas))) return;
-      daftar.push(x);
-      var cap = d.createElement('span');
-      cap.textContent = daftar.length;
-      cap.style.cssText = 'position:fixed;left:' + Math.max(0, r.left) + 'px;top:' + Math.max(0, r.top) + 'px;z-index:2147483647;padding:1px 5px;border-radius:8px;background:#6C3BF5;color:#fff;font:700 12px/1.4 sans-serif;pointer-events:none';
-      lapis.appendChild(cap);
-    });
-    (d.querySelector('dialog[open]') || d.documentElement).appendChild(lapis);
-  }
-  function tap(n) {
-    return function () {
-      var el = daftar[n - 1];
-      if (!el || !el.isConnected) return false;
-      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.focus();
-      el.click();
-      return true;
     };
   }
 
@@ -271,23 +534,198 @@
     return true;
   }
 
+  // ===== Kosa Kata (kosakata.html): flashcard, latihan soal, cocokkan, terjemah, pilih pelajaran =====
+  function K() { return dok('#c-mode'); }
+  function diKuis(d) { var q = d && d.getElementById('quiz'); return !!q && !q.hidden; }
+  function tunggu(fn, gagal) {
+    var n = 0;
+    (function ulang() { if (fn()) return; if (++n < 25) setTimeout(ulang, 300); else pesan(gagal); })();
+  }
+  // buka halaman Kosa Kata bila perlu, keluar dari latihan yang sedang jalan, lalu pilih modenya
+  function keMode(v, lanjut) {
+    if (!K()) menu('kosakata')();
+    tunggu(function () {
+      var d = K(); if (!d) return false;
+      akhiri();
+      if (diKuis(d)) d.getElementById('x').click();
+      if (v) d.querySelector('#c-mode [data-v="' + v + '"]').click();
+      lanjut(d);
+      return true;
+    }, 'Halaman Kosa Kata belum siap');
+    return true;
+  }
+  function mulai(d) {
+    tunggu(function () { var g = d.getElementById('go'); if (g.disabled) return false; akhiri(); g.click(); return true; }, 'Belum bisa dimulai, pilih pelajaran dulu');
+  }
+  function panelPilih(d) {
+    var anki = !d.getElementById('g-anki').hidden, akar = anki ? '#als' : '#ls';
+    tunggu(function () {
+      if (!d.querySelector(akar + ' input[type=checkbox]')) return false;
+      var a = d.querySelector(akar);
+      akhiri();
+      if (a.hidden) d.getElementById(anki ? 'adb' : 'ddb').click();
+      panel = { akar: a, saring: 'label', i: 0 };
+      return sorot(0);
+    }, anki ? 'Belum ada deck' : 'Daftar pelajaran belum termuat');
+  }
+  function flashcard() {
+    return keMode('srs', function (d) {
+      tunggu(function () {
+        var semua = d.querySelectorAll('#als input[type=checkbox]');
+        if (!semua.length) return false;
+        // deck yang sudah dicentang dipakai; kalau belum ada, semua deck
+        if (!d.querySelector('#als input:checked')) [].forEach.call(semua, function (c) { c.click(); });
+        mulai(d);
+        return true;
+      }, 'Belum ada deck. Impor dulu.');
+    });
+  }
+  function soal() {
+    return keMode('soal', function (d) {
+      tunggu(function () { var g = d.getElementById('go'); if (g.disabled) return false; g.click(); return true; }, 'Belum ada latihan soal');
+    });
+  }
+  function main(v) {
+    return function () { return keMode(v, function (d) { sesudahMode(d, v); }); };
+  }
+  function sesudahMode(d, v) {
+    if (v === 'srs') return flashcard();
+    if (v === 'soal') return soal();
+    if (v !== 'match' && v !== 'tr') return;
+    if (d.getElementById('go').disabled) panelPilih(d); else mulai(d);
+  }
+  function pilihMode() {
+    return keMode(null, function (d) {
+      panel = { akar: d.getElementById('c-mode'), i: 0, sesudah: function (x) { setTimeout(function () { sesudahMode(d, x.dataset.v); }, 100); } };
+      sorot(0);
+    });
+  }
+  function pelajaran() {
+    return keMode(null, function (d) {
+      var v = d.querySelector('#c-mode [aria-pressed=true]');
+      if (!v || ['match', 'tr', 'srs'].indexOf(v.dataset.v) < 0) d.querySelector('#c-mode [data-v="match"]').click();
+      panelPilih(d);
+    });
+  }
+  // up / down di layar latihan: sorot pilihan jawaban
+  function geserK(arah) {
+    var lama = geser(arah);
+    return function () {
+      var d = K();
+      if (!diKuis(d)) return lama();
+      var a = d.getElementById('body');
+      if (!panel || panel.akar !== a) { akhiri(); panel = { akar: a, saring: '.qzo,.mmc', i: 0 }; return sorot(arah > 0 ? 0 : -1); }
+      return sorot(panel.el && panel.el.isConnected ? panel.i + arah : 0);
+    };
+  }
+  function enterK() {
+    var d = K();
+    if (!d) return pilih(false)();
+    if (diKuis(d)) {
+      var ok = d.getElementById('ok');
+      if (tampak(ok)) { akhiri(); ok.click(); return true; }   // tampilkan jawaban / lanjut
+      var x = panel && panel.el;
+      if (!x || !x.isConnected || x.disabled) return false;
+      x.click();
+      return true;
+    }
+    if (panel) return pilih(false)();
+    var g = d.getElementById('go');
+    if (g.disabled) return false;
+    g.click();
+    return true;
+  }
+  function nilai(r, kata) {
+    var lain = tombol(kata);
+    return function () {
+      var d = K(), b = d && d.querySelector('#rate [data-r="' + r + '"]');
+      if (b && tampak(b)) { b.click(); return true; }
+      return lain();
+    };
+  }
+  function jawab() {
+    var d = K(), ok = d && d.getElementById('ok');
+    if (ok && tampak(ok)) { ok.click(); return true; }
+    return tombol(['tampilkan jawaban', 'sembunyikan jawaban'])();
+  }
+
+  // ===== Pomodoro: "pomodoro" langsung menyalakan timer di halaman mana pun =====
+  function pomo(aksi) {
+    return function () {
+      var coba = 0;
+      function jalan() {
+        var P = window.LFPomo || dokumen().defaultView.LFPomo;
+        if (!P) return false;
+        var aktif = P.state().running;
+        if (aksi === 'start') { if (!aktif) P.start(); pesan('🍅 Pomodoro jalan'); }
+        else if (aksi === 'pause') { if (aktif) P.pause(); pesan('🍅 Pomodoro dijeda'); }
+        else { P.reset(); pesan('🍅 Pomodoro dihentikan'); }
+        return true;
+      }
+      if (jalan()) return true;
+      menu('pomodoro')();   // halaman ini belum memuat timer: buka halamannya dulu
+      (function ulang() { if (!jalan()) { if (++coba < 25) setTimeout(ulang, 300); else pesan('Timer Pomodoro tidak termuat'); } })();
+      return true;
+    };
+  }
+
+  // ===== Pilih tema dengan suara: up / down lalu enter =====
+  // di Beranda lalu jalankan fn; dari halaman lain, buka Beranda dulu
+  function diBeranda(sel, fn) {
+    var coba = 0;
+    if (!dokumen().querySelector(sel)) menu('./')();
+    (function ulang() {
+      var d = dokumen();
+      if (d.querySelector(sel)) fn(d);
+      else if (++coba < 25) setTimeout(ulang, 300);
+      else pesan('Pilihan tema tidak ditemukan');
+    })();
+    return true;
+  }
+  function temaLayout() {
+    return diBeranda('#layoutPick', function () { buka('#layoutBtn', '#layoutPick', '#layoutPick [aria-pressed=true]'); });
+  }
+  // panel warna dibuat oleh theme.js: pilihannya = tombol yang baru muncul setelah tombol palet diketuk
+  function temaWarna() {
+    return diBeranda('[data-skin-open]', function (d) {
+      var semua = function () { return [].filter.call(d.querySelectorAll('button,input[type=radio],[role=button],[role=radio],[role=option]'), tampak); };
+      var lama = semua();
+      akhiri();
+      d.querySelector('[data-skin-open]').click();
+      setTimeout(function () {
+        var baru = semua().filter(function (x) { return lama.indexOf(x) < 0; });
+        if (!baru.length) return pesan('Pilihan warna tidak terbaca');
+        var akar = baru[0].parentElement;
+        while (akar && !baru.every(function (x) { return akar.contains(x); })) akar = akar.parentElement;
+        panel = { akar: akar, i: 0 };
+        sorot(Math.max(0, isi().indexOf(baru[0])));
+      }, 400);
+    });
+  }
+
   var PERINTAH = {
-    numbers: function () { nomorSemua = true; setTimeout(function () { nomori(); tandai(); }, 0); return true; },
-    'hide numbers': function () { nomorSemua = false; tandai(); return true; },
+    layout: temaLayout,
+    pomodoro: pomo('start'),
+    timer: pomo('start'),
+    'pause pomodoro': pomo('pause'),
+    'pause timer': pomo('pause'),
+    'stop pomodoro': pomo('reset'),
+    'stop timer': pomo('reset'),
     find: find,
     'clear search': function () { isiCari(''); return true; },
-    bigger: besar(0.1),
-    smaller: besar(-0.1),
-    'normal size': besar(0),
-    settings: menu('akun'),
-    audio: tag('audio'),
-    video: tag('video'),
-    read: tag('read'),
+    'normal size': huruf(0, '#fsVal'),
+    settings: pengaturan,
+    setting: pengaturan,
+    audio: mode('audio'),
+    video: mode('video'),
+    read: function () { return modeCari('mRead') || tag('read')(); },
+    network: jaring,
+    web: jaring,
     music: tag('music'),
     podcast: tag('podcast'),
     dark: tema('dark'),
     light: tema('light'),
-    color: function () { var b = dokumen().querySelector('[data-skin-open]'); if (b) b.click(); return !!b; },
+    color: temaWarna,
     language: function () { var b = dokumen().querySelector('[data-lang-menu] button, [data-lang-menu] summary, [data-lang-menu] select'); if (b) { b.focus(); b.click(); } return !!b; },
     'use english': bahasa('lf:lang', 'en'),
     'use indonesian': bahasa('lf:lang', 'id'),
@@ -305,32 +743,138 @@
     account: menu('akun'),
     back: function () { history.back(); return true; },
     start: tombol(['mulai', 'start']),
-    answer: tombol(['tampilkan jawaban', 'sembunyikan jawaban']),
+    answer: jawab,
+    'show answer': jawab,
+    flashcard: flashcard,
+    'flash card': flashcard,
+    quiz: soal,
+    exercise: soal,
+    match: main('match'),
+    translate: main('tr'),
+    lesson: pelajaran,
+    lessons: pelajaran,
+    deck: pelajaran,
     okay: tombol(['ok', 'lanjut']),
-    next: tombol(['berikutnya', 'lanjut', 'next']),
-    previous: tombol(['sebelumnya', 'previous']),
-    again: tombol('again'),
-    hard: tombol('hard'),
-    good: tombol('good'),
-    easy: tombol('easy'),
+    next: baca('#bN', atau('.app.dictation #dGo', tombol(['berikutnya', 'lanjut', 'next']))),
+    previous: baca('#bP', tombol(['sebelumnya', 'previous'])),
+    after: baca('#bN'),
+    before: baca('#bP'),
+    forward: baca('#bN'),
+    backward: baca('#bP'),
+    'next part': baca('#bNN'),
+    'part next': baca('#bNN'),
+    'part after': baca('#bNN'),
+    'after part': baca('#bNN'),
+    'previous part': baca('#bPP'),
+    'part previous': baca('#bPP'),
+    'part before': baca('#bPP'),
+    'before part': baca('#bPP'),
+    again: atau('.app.dictation #dAgain', nilai(1, 'again')),
+    hard: nilai(2, 'hard'),
+    good: nilai(3, 'good'),
+    easy: nilai(4, 'easy'),
     notes: tombol('notion'),
     'scroll down': function () { dokumen().defaultView.scrollBy({ top: 400, behavior: 'smooth' }); return true; },
     'scroll up': function () { dokumen().defaultView.scrollBy({ top: -400, behavior: 'smooth' }); return true; },
     minimize: function () { return klik('#lfm:not(.mini) .m') || klik('#lfm-go') || klik('[aria-label="Kecilkan tampilan"]:not([hidden])'); },
     maximize: function () { return klik('#lfm.mini .t'); },
-    close: function () { return klik('#lfm .x'); },
-    practice: practice,
-    shadowing: shadowing,
-    play: function () { return putar(true); },
-    pause: function () { return putar(false); }
+    close: function () { var d = K(); if (diKuis(d)) { akhiri(); d.getElementById('x').click(); return true; } return tutup(); },
+    practice: function () { return K() && !A() && !R() && !P() ? pilihMode() : latihan(); },
+    shadowing: bayang,
+    play: jalankan(true),
+    pause: jalankan(false),
+    stop: jalankan(false),
+    down: geserK(1),
+    up: geserK(-1),
+    sub: pilih(true),
+    enter: enterK,
+    text: function () { return buka('#bView', '#vpop'); },
+    theme: function () { return dokumen().querySelector('#layoutPick') ? temaLayout() : gantiTema(); },
+    score: diPlayer('#bShScore'),
+    scoring: diPlayer('#bShScore'),
+    'shadowing score': diPlayer('#bShScore'),
+    repeated: diPlayer('#bShRepeat'),
+    'shadowing repeat': diPlayer('#bShRepeat'),
+    dictation: diPlayer('#bDict'),
+    check: atau('.app.dictation #dGo'),
+    hint: atau('.app.dictation #dHint'),
+    blur: blur,
+    'blur text': blur,
+    pin: diPlayer('#bPin'),
+    pins: diPlayer('#bOnlyPins'),
+    repeat: function () { var b = $p('#bLoop'); if (b && b.getAttribute('aria-pressed') === 'true') { b.click(); return true; } return buka('#bLoop', '#lpop'); },
+    'repeat one': ulang(1),
+    'repeat two': ulang(2),
+    'repeat three': ulang(3),
+    'repeat forever': ulang(0),
+    'repeat off': ulangOff,
+    speed: function () {
+      if (A()) return pilihAngka('speed')();
+      if (!R()) return buka('#bSpeed', '#pop');
+      if (!tabReading('set')) return false;
+      sorot(isi().indexOf($p('#rate')));
+      return pilih()();
+    }
   };
+
+  [['point five', 0.5], ['zero point five', 0.5], ['point seven five', 0.75], ['zero point seven five', 0.75], ['one', 1], ['normal', 1],
+    ['one point two five', 1.25], ['one point five', 1.5]].forEach(function (s) {
+    PERINTAH['speed ' + s[0]] = kecepatan(s[1]);
+  });
+  [['point seven', 0.7], ['point eight five', 0.85], ['one point one five', 1.15], ['one point three', 1.3]].forEach(function (s) {
+    PERINTAH['speed ' + s[0]] = kecepatan(s[1]);
+  });
+  function kecepatan(v) {
+    return function () {
+      akhiri();
+      if (A()) return aturAudio('speed', v);
+      return R() ? geserPilihan('#rate', { nilai: v }) : tekanP('#pop [data-r="' + v + '"]');
+    };
+  }
+
+  ANGKA.forEach(function (kata, i) { PERINTAH['part ' + kata] = bagian(i + 1); });
+
+  // player audio
+  PERINTAH['plus ten'] = tekanA('fwd');
+  PERINTAH['minus ten'] = tekanA('back');
+  PERINTAH.sentence = PERINTAH['next sentence'] = baca('#bN');
+  PERINTAH['previous sentence'] = baca('#bP');
+  PERINTAH.font = PERINTAH['font size'] = pilihAngka('fs');
+  // angka: "font twenty four", "speed one point two five", atau angkanya saja di dalam panel
+  var satuan = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  function ucapDesimal(v) { // 1.25 -> ["one point two five", "one point twenty five"]
+    var p = v.toFixed(2).replace(/0+$/, '').replace(/\.$/, '').split('.');
+    if (!p[1]) return [satuan[+p[0]]];
+    var digit = p[1].split('').map(function (c) { return satuan[+c]; }).join(' ');
+    var depan = +p[0] ? [satuan[+p[0]] + ' '] : ['', 'zero '];
+    var hasil = [];
+    depan.forEach(function (d) {
+      hasil.push(d + 'point ' + digit);
+      if (p[1].length === 2 && +p[1] >= 20) hasil.push(d + 'point ' + sebut(+p[1]));
+    });
+    return hasil;
+  }
+  for (var k = 10; k <= 40; k++) {
+    var v = k / 20; // 0.5 sampai 2, selang 0.05
+    ucapDesimal(v).forEach(function (kata) {
+      PERINTAH['speed ' + kata] = kecepatan(v);
+      if (v % 1) PERINTAH[kata] = angka(v);
+    });
+  }
+  for (var n = 0; n <= 99; n++) {
+    var kata = n ? sebut(n) : 'zero';
+    PERINTAH[kata] = angka(n);
+    if (n >= 14 && n <= 44) {
+      PERINTAH['font ' + kata] = PERINTAH['font size ' + kata] = PERINTAH['size ' + kata] =
+        (function (px) { return function () { akhiri(); return aturAudio('fs', px); }; })(n);
+    }
+  }
 
   ANGKA.forEach(function (kata, i) {
     PERINTAH['open ' + kata] = kartu(i + 1);
     PERINTAH['like ' + kata] = kartu(i + 1, true);
   });
-  for (var i = 1; i <= 99; i++) PERINTAH['tap ' + sebut(i)] = tap(i);
-  setInterval(function () { if (nyala) { nomori(); tandai(); } }, 700);
+    setInterval(function () { if (nyala) nomori(); }, 700);
 
   // pintasan suara buatan sendiri (diatur di halaman Akun)
   function muatBuatan() {
@@ -348,7 +892,16 @@
       var akhir = i + k.length;
       if (i > -1 && (akhir > posisi || (akhir === posisi && k.length > kata.length))) { posisi = akhir; kata = k; }
     });
-    if (kata) pesan(PERINTAH[kata]() ? '✓ ' + kata : kata + ': tidak bisa dipakai di sini');
+    if (!kata) return;
+    // saat shadowing merekam suaramu, kalimat yang diucapkan jangan dianggap perintah
+    var main = $p('#bPlay');
+    if (main && main.getAttribute('aria-label') === 'Stop rekam' && kata !== 'stop') return;
+    var lama = info.textContent;
+    pesan('✓ ' + kata);
+    diam = false;
+    var ok = PERINTAH[kata]();
+    if (diam) { pesan(lama, !!panel); return; }
+    if (!ok) pesan(kata + ': tidak bisa dipakai di sini');
   }
 
   function muatLib() {
@@ -365,8 +918,8 @@
     nyala = false;
     window.lfSuaraNyala = false;
     selesaiCari();
+    akhiri();
     nomori();
-    tandai();
     if (proses) proses.disconnect();
     if (sumber) sumber.disconnect();
     if (aliran) aliran.getTracks().forEach(function (t) { t.stop(); });
@@ -419,13 +972,28 @@
     sibuk = false;
   };
 
+  // diatur dari halaman Akun: sembunyikan / tampilkan tombol 🎤, dan nyalakan / matikan
+  function ikonTampil() { try { return localStorage.getItem('lf:suara-ikon') !== 'off'; } catch (e) { return true; } }
+  function aturIkon(on) {
+    btn.style.display = info.style.display = on ? '' : 'none';
+    if (!on) {
+      if (nyala) mati();
+      info.textContent = '';
+      try { sessionStorage.removeItem('lf:mic'); } catch (e) {}
+    }
+  }
+  window.lfSuaraIkon = aturIkon;
+  window.lfSuaraAlih = function () { btn.click(); };
+  addEventListener('storage', function (e) { if (e.key === 'lf:suara-ikon') aturIkon(ikonTampil()); });
+  aturIkon(ikonTampil());
+
   // setelah halaman dimuat ulang, nyalakan lagi pada ketukan pertama (syarat browser)
   try {
     if (sessionStorage.getItem('lf:mic')) {
       pesan('Ketuk layar untuk menyalakan suara lagi', true);
       document.addEventListener('click', function (e) {
         info.textContent = '';
-        if (e.target !== btn && !nyala) btn.click();
+        if (e.target !== btn && e.target.id !== 'vAlih' && !nyala && ikonTampil()) btn.click();
       }, { once: true, capture: true });
     }
   } catch (e) {}

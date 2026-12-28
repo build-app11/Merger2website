@@ -766,9 +766,12 @@ let sugT;
 $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t0); clearTimeout(t1); if(mode === 'web'){ wbPick($('q').value); $('q').blur(); return; } search($('q').value); $('q').blur(); });
 let t0, t1;
 $('q').addEventListener('input', () => {
-  if(mode === 'web') return;                                 // Jaring: cari saat Enter, bukan tiap ketikan
   clearTimeout(t0); clearTimeout(t1);
   const v = $('q').value;
+  if(mode === 'web'){                                        // Jaring: langsung cari setelah berhenti mengetik
+    t0 = setTimeout(() => { const w = wbNorm(v); if(mode === 'web' && w.length > 1 && wbOk(w) && w !== WB.sel) wbSelect(w, false, true); }, 700);
+    return;
+  }
   t0 = setTimeout(() => search(v, false, mode !== 'read'), 280);        // daftar diperbarui, video belum dimuat
   t1 = setTimeout(() => {                                    // berhenti mengetik -> baru putar klip pertama
     if($('q').value === v && results.length && cur < 0) play(0);
@@ -1186,12 +1189,12 @@ function wbChips(){
 }
 /* pilih kata: ambil hubungannya dari Datamuse, cocokkan dengan kata pelajaran, tambahkan ke jaring.
    Mengembalikan jumlah kata terkait yang ditambahkan (-1 jika gagal). */
-async function wbSelect(raw, lone = true){
+async function wbSelect(raw, lone = true, typing = false){
   const w0 = wbNorm(raw);
   if(!wbOk(w0)){ if(w0) wbInfo('miss', w0); return -1; }
   const syn = WB.kind !== 'ctx';                              // selain Related: data pelajaran tidak dipakai
   const w = syn ? w0 : wbBase(w0, true);                      // related: restaurants -> restaurant
-  if(wbNorm($('q').value) === w0) $('q').value = w;
+  if(!typing && wbNorm($('q').value) === w0) $('q').value = w;   // saat mengetik, isi kolom tidak diubah
   const tk = ++WB.req;
   if(WB.nodes[w]){ WB.sel = w; WB.dirty = true; }
   wbInfo('load', w);
@@ -1423,6 +1426,7 @@ function setMode(m){
   if(m === mode) return;
   mode = m;
   const rd = m === 'read', wb = m === 'web';
+  clearTimeout(t0); clearTimeout(t1);
   clearTimeout(advTimer); clipActive = false; pending = null;
   if(ytReady){ try{ ytPlayer.pauseVideo(); }catch(e){} }
   $('app').classList.toggle('rd', rd);
