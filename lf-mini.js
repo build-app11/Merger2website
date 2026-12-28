@@ -25,33 +25,33 @@
   css.textContent =
     '#lfm{position:fixed;inset:0;z-index:2147483000;background:#fff;overflow:hidden}' +
     '#lfm iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block}' +
-    '#lfm .bar{display:none}' +
+    '#lfm>.bar{display:none}' +
     // tombol kecilkan: hanya garis tipis di tepi kanan, muncul penuh saat disorot
     // tombol kecilkan di tepi kanan: tab ungu dengan ikon, selalu terlihat
-    '#lfm .m{position:absolute;right:0;top:50%;translate:0 -50%;width:24px;height:60px;padding:0;border:0;border-radius:14px 0 0 14px;background:#6C3BF5;color:#fff;box-shadow:0 3px 10px #0004;cursor:pointer;display:grid;place-items:center}' +
-    '#lfm.mini .m{display:none}' +
+    '#lfm>.m{position:absolute;right:0;top:50%;translate:0 -50%;width:24px;height:60px;padding:0;border:0;border-radius:14px 0 0 14px;background:#6C3BF5;color:#fff;box-shadow:0 3px 10px #0004;cursor:pointer;display:grid;place-items:center}' +
+    '#lfm.mini>.m{display:none}' +
     '#lfm.mini{box-sizing:border-box;inset:auto;border:1px solid #8884;border-radius:14px;box-shadow:0 8px 26px #0003;background:#F1EFFB}' +
     '#lfm.mini iframe{left:' + EDGE + 'px;top:' + BAR + 'px;border-radius:8px;transform-origin:0 0}' +
-    '#lfm.mini .bar{display:flex;align-items:center;justify-content:flex-end;position:absolute;left:0;right:0;top:0;height:' + BAR + 'px;padding:0 10px;background:#F1EFFB;color:#6B6890;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}' +
-    '#lfm .bar::before{content:"";position:absolute;left:50%;top:11px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:#8886}' +
-    '#lfm .bar button{position:relative;z-index:3;width:28px;height:24px;padding:0;border:0;background:transparent;color:inherit;font:700 16px/1 sans-serif;cursor:pointer}' +
+    '#lfm.mini>.bar{display:flex;align-items:center;justify-content:flex-end;position:absolute;left:0;right:0;top:0;height:' + BAR + 'px;padding:0 10px;background:#F1EFFB;color:#6B6890;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}' +
+    '#lfm>.bar::before{content:"";position:absolute;left:50%;top:11px;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:#8886}' +
+    '#lfm>.bar button{position:relative;z-index:3;width:28px;height:24px;padding:0;border:0;background:transparent;color:inherit;font:700 16px/1 sans-serif;cursor:pointer}' +
     // pegangan ubah ukuran di keempat sisi dan sudut (tidak terlihat)
-    '#lfm .h{display:none;position:absolute;z-index:2;touch-action:none}' +
-    '#lfm.mini .h{display:block}' +
-    '#lfm .h[data-d=n]{left:18px;right:18px;top:0;height:7px;cursor:ns-resize}' +
-    '#lfm .h[data-d=s]{left:18px;right:18px;bottom:0;height:14px;cursor:ns-resize}' +
-    '#lfm .h[data-d=w]{top:18px;bottom:18px;left:0;width:14px;cursor:ew-resize}' +
-    '#lfm .h[data-d=e]{top:18px;bottom:18px;right:0;width:14px;cursor:ew-resize}' +
-    '#lfm .h[data-d=nw]{left:0;top:0;width:18px;height:18px;cursor:nwse-resize}' +
-    '#lfm .h[data-d=se]{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}' +
-    '#lfm .h[data-d=ne]{right:0;top:0;width:10px;height:18px;cursor:nesw-resize}' +
-    '#lfm .h[data-d=sw]{left:0;bottom:0;width:18px;height:18px;cursor:nesw-resize}' +
+    '#lfm>.h{display:none;position:absolute;z-index:2;touch-action:none}' +
+    '#lfm.mini>.h{display:block}' +
+    '#lfm>.h[data-d=n]{left:18px;right:18px;top:0;height:7px;cursor:ns-resize}' +
+    '#lfm>.h[data-d=s]{left:18px;right:18px;bottom:0;height:14px;cursor:ns-resize}' +
+    '#lfm>.h[data-d=w]{top:18px;bottom:18px;left:0;width:14px;cursor:ew-resize}' +
+    '#lfm>.h[data-d=e]{top:18px;bottom:18px;right:0;width:14px;cursor:ew-resize}' +
+    '#lfm>.h[data-d=nw]{left:0;top:0;width:18px;height:18px;cursor:nwse-resize}' +
+    '#lfm>.h[data-d=se]{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}' +
+    '#lfm>.h[data-d=ne]{right:0;top:0;width:10px;height:18px;cursor:nesw-resize}' +
+    '#lfm>.h[data-d=sw]{left:0;bottom:0;width:18px;height:18px;cursor:nesw-resize}' +
     // simbol tarik di sisi dan sudut
-    '#lfm .h[data-d=w]::after,#lfm .h[data-d=e]::after{content:"";position:absolute;left:5px;top:50%;width:4px;height:36px;margin-top:-18px;border-radius:4px;background:#6B6890aa}' +
-    '#lfm .h[data-d=s]::after{content:"";position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:#6B6890aa}' +
-    '#lfm .h[data-d=sw]::after,#lfm .h[data-d=se]::after{content:"";position:absolute;bottom:3px;width:8px;height:8px;border-bottom:3px solid #6B6890}' +
-    '#lfm .h[data-d=sw]::after{left:3px;border-left:3px solid #6B6890;border-radius:0 0 0 6px}' +
-    '#lfm .h[data-d=se]::after{right:3px;border-right:3px solid #6B6890;border-radius:0 0 6px 0}' +
+    '#lfm>.h[data-d=w]::after,#lfm>.h[data-d=e]::after{content:"";position:absolute;left:5px;top:50%;width:4px;height:36px;margin-top:-18px;border-radius:4px;background:#6B6890aa}' +
+    '#lfm>.h[data-d=s]::after{content:"";position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:#6B6890aa}' +
+    '#lfm>.h[data-d=sw]::after,#lfm>.h[data-d=se]::after{content:"";position:absolute;bottom:3px;width:8px;height:8px;border-bottom:3px solid #6B6890}' +
+    '#lfm>.h[data-d=sw]::after{left:3px;border-left:3px solid #6B6890;border-radius:0 0 0 6px}' +
+    '#lfm>.h[data-d=se]::after{right:3px;border-right:3px solid #6B6890;border-radius:0 0 6px 0}' +
     '#lfm.drag iframe{pointer-events:none}' +
     // halaman lain dibuka di bawah mini player supaya player tidak dimuat ulang
     '#lfp{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:2147482000}';
@@ -74,9 +74,9 @@
     '#lfm .isi{position:absolute;overflow:auto;background:var(--bg,#fff)}' +
     '#lfm.mini .isi{left:0;top:' + BAR + 'px;transform-origin:0 0}' +
     // isi penuh: pegangan sisi dibuat tipis dan tanpa garis supaya tidak menutupi tombol
-    '#lfm.view .h[data-d=w],#lfm.view .h[data-d=e]{width:8px}' +
-    '#lfm.view .h[data-d=s]{height:8px}' +
-    '#lfm.view .h[data-d=w]::after,#lfm.view .h[data-d=e]::after,#lfm.view .h[data-d=s]::after{display:none}' +
+    '#lfm.view>.h[data-d=w],#lfm.view>.h[data-d=e]{width:8px}' +
+    '#lfm.view>.h[data-d=s]{height:8px}' +
+    '#lfm.view>.h[data-d=w]::after,#lfm.view>.h[data-d=e]::after,#lfm.view>.h[data-d=s]::after{display:none}' +
     '#lfm.drag .isi{pointer-events:none}';
 
   function viewAktif() {
@@ -103,8 +103,8 @@
     frame.style.setProperty('--lfb', '0px');
     frame.appendChild(el);
     document.body.appendChild(box);
-    box.querySelector('.t').onclick = perbesarView;
-    box.querySelector('.x').onclick = function () {
+    box.querySelector(':scope>.bar>.t').onclick = perbesarView;
+    box.querySelector(':scope>.bar>.x').onclick = function () {
       putBack();
       var tombol = el.querySelector(el.id === 'notes' ? '#n-close' : '#x');
       if (tombol) tombol.click();
@@ -262,9 +262,9 @@
 
   function pegang() {
     // geser lewat bilah atas
-    draggable(box.querySelector('.bar'), function (a, dx, dy) { pos.r = a.r - dx; pos.b = a.b - dy; });
+    draggable(box.querySelector(':scope>.bar'), function (a, dx, dy) { pos.r = a.r - dx; pos.b = a.b - dy; });
     // ubah ukuran lewat sisi dan sudut
-    [].forEach.call(box.querySelectorAll('.h'), function (el) {
+    [].forEach.call(box.querySelectorAll(':scope>.h'), function (el) {
       var d = el.getAttribute('data-d');
       draggable(el, function (a, dx, dy) { resize(d, a, dx, dy); });
     });
@@ -284,9 +284,9 @@
       '</div>' +
       ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se'].map(function (d) { return '<div class="h" data-d="' + d + '"></div>'; }).join('');
     frame = box.querySelector('iframe');
-    box.querySelector('.m').onclick = mini;
-    box.querySelector('.t').onclick = full;
-    box.querySelector('.x').onclick = close;
+    box.querySelector(':scope>.m').onclick = mini;
+    box.querySelector(':scope>.bar>.t').onclick = full;
+    box.querySelector(':scope>.bar>.x').onclick = close;
 
     pegang();
 
@@ -295,8 +295,11 @@
       // di dalam jendela kecil, menu bawah halaman disembunyikan
       try {
         var gaya = frame.contentDocument.createElement('style');
-        gaya.textContent = '#lfnav{display:none!important}body{padding-bottom:0!important;padding-left:0!important}';
+        gaya.textContent = '#lfnav{display:none!important}body{padding-bottom:0!important}';
         frame.contentDocument.head.appendChild(gaya);
+        // jarak kiri disamakan dengan kanan: ruang menu samping hilang, teks tidak mepet
+        var badan = frame.contentDocument.body;
+        badan.style.setProperty('padding-left', frame.contentWindow.getComputedStyle(badan).paddingRight, 'important');
       } catch (err) {}
       // tombol kembali di dalam player menutup player
       try {
