@@ -2737,14 +2737,15 @@ li.putar .pod-wave { display: flex; }
   css.textContent = 'body.film #list{display:none!important}';
   document.head.appendChild(css);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const kartu = (href, img, judul, isi, aksi, label = []) => `<li><a class="card c-coral" href="${href}">
-    <span class="media">${img ? `<img src="${esc(img)}" alt="" width="320" height="180">` : '<span class="big" aria-hidden="true">🎬</span>'}</span>
-    <span class="info"><span class="pills"><span class="prow"><span class="pill cat">Film</span></span></span>
+  const PUTAR = '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>';
+  const kartu = (href, img, judul, isi, aksi, label = [], baru = false) => `<li><a class="card c-coral" href="${href}">
+    <span class="media">${img ? `<img src="${esc(img)}" alt="" width="320" height="180">` : '<span class="big" aria-hidden="true">🎬</span>'}${label.length ? PUTAR : ''}</span>
+    <span class="info"><span class="pills"><span class="prow"><span class="pill cat">Film</span> ${baru ? '<span class="pill new">Baru</span>' : ''}</span></span>
     <span class="t">${esc(judul)}</span><span class="desc">${esc(isi)}</span><span class="tags">${label.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span><span class="go">${aksi}</span></span></a></li>`;
   function gambar() {
     let films = [];
     try { films = (JSON.parse(localStorage.getItem('lf:films')) || []).sort((a, b) => b.at - a.at); } catch (e) {}
-    grid.innerHTML = films.map(f => kartu('player-film.html?f=' + encodeURIComponent(f.id), f.img, f.nama, f.desk || 'Film dari perangkat ini.', 'Mulai latihan', f.n ? [f.n + ' kalimat', f.menit + ' menit'] : [])).join('')
+    grid.innerHTML = films.map(f => kartu('player-film.html?f=' + encodeURIComponent(f.id), f.img, f.nama, (f.n ? f.n + ' baris latihan' : 'Latihan') + ' dengan IPA di setiap kata. Tonton film, tirukan ucapannya, dan lihat cara baca setiap kata lewat IPA.', 'Buka', ['Film', f.menit ? f.menit + ' menit' : 'Lokal'], Date.now() - f.at < 864e5)).join('')
       + kartu('player-film.html?ganti=1', '', 'Tambah film', `Pilih video dan subtitle. Tersimpan ${films.length} dari ${matchMedia('(min-width: 900px)').matches ? 6 : 3}.`, 'Pilih file');
   }
   function mode(on) {

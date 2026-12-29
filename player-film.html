@@ -1012,7 +1012,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
         }
         try { if (v.currentTime > 1) localStorage.setItem(kunci, v.currentTime); } catch (e) {} };
       v.onloadedmetadata = function () { v.onloadedmetadata = null; try { v.currentTime = +localStorage.getItem(kunci) || 0; } catch (e) {} cfg.events.onReady(); var a = $b('ytlink'); if (a) a.hidden = true; };
-      v.onerror = function () { cfg.events.onError(); alert('Video tidak bisa diputar. Ubah ke MP4 (H.264 + AAC).'); };
+      v.onerror = function () { cfg.events.onError(); pesanFilm('Film tidak bisa dibuka. Pilih ulang filenya lewat Tambah film di beranda (MP4 H.264 + AAC).'); };
       v.src = src;
       this.getCurrentTime = function () { return v.currentTime; };
       this.getDuration = function () { return v.duration || 0; };
@@ -1053,14 +1053,12 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     window.LF_LOKAL = d.nama;
     pemutarLokal(URL.createObjectURL(d.video));
     start({ title: d.nama, lang: 'en', lines: d.lines, videoId: id });
-    var yl = $b('ytlink');
-    if (!yl) return;
-    var tambah = document.createElement('a'), buang = document.createElement('a');
-    tambah.href = '?ganti=1'; tambah.textContent = 'Tambah film';
-    buang.href = '#'; buang.textContent = 'Hapus film';
-    buang.onclick = function (e) { e.preventDefault(); if (confirm('Hapus film ini dari perangkat?')) hapus(id).then(function () { location.href = './'; }); };
-    tambah.style.cssText = buang.style.cssText = 'color:inherit;margin-right:12px';
-    yl.after(tambah, buang);
+    pesanFilm('Memuat film…');
+  }
+  function pesanFilm(teks) {
+    var box = document.getElementById('timerbox'), p = box && box.querySelector('p'), a = $b('ytlink');
+    if (p) p.textContent = teks;
+    if (a) a.style.display = 'none';
   }
   // 3 film di HP, 6 di layar lebar; yang paling lama tidak dibuka dihapus otomatis
   function simpan(d) {
@@ -1089,7 +1087,8 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     $b('bootA').before(petunjuk);
     var centang = function (input) {
       var f = input.files[0], label = input.parentNode, tanda = label.querySelector('b');
-      if (!tanda) { tanda = document.createElement('b'); tanda.style.cssText = 'display:block;color:#16a34a;overflow-wrap:anywhere'; label.appendChild(tanda); }
+      if (!tanda) { tanda = document.createElement('b'); tanda.style.cssText = 'display:block;flex-basis:100%;width:100%;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;opacity:.85';
+        label.style.cssText = 'flex-wrap:wrap;min-width:0'; label.appendChild(tanda); }
       tanda.textContent = f ? '✓ ' + f.name : '';
     };
     var bk = document.querySelector('#boot .bk');
