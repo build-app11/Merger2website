@@ -21,6 +21,7 @@
   var BAR = 34, EDGE = 14, BORDER = 1, BASE = 360;   // BASE = lebar "layar" player saat diperkecil
   var MIN_W = 180, MIN_H = 180, GAP = 6;
   var box, frame, page;
+  var alamat = '', dasar = '';   // alamat player, dan alamat halaman di bawahnya
   var LAST = 'lf:mini:url';   // player yang sedang terbuka, untuk dipulihkan
 
   // w,h = ukuran; r,b = jarak dari tepi kanan dan bawah
@@ -238,11 +239,18 @@
     frame.removeAttribute('style');
     document.documentElement.style.overflow = 'hidden';
     var st = history.state || {};
-    if (!st.lfMini) history.pushState({ lfMini: 1, lfPage: st.lfPage }, '');
+    // address bar ikut alamat player, supaya bisa disalin, dibagikan, dan dimuat ulang
+    if (!st.lfMini) { dasar = location.href; history.pushState({ lfMini: 1, lfPage: st.lfPage }, '', alamat); }
+    else {
+      if (!PLAYER.test(location.href.split('/').pop())) dasar = location.href;
+      history.replaceState(st, '', alamat);
+    }
   }
   function mini() {
     box.classList.add('mini');
     document.documentElement.style.overflow = '';
+    // diperkecil: alamat kembali ke halaman di bawahnya
+    if (dasar && history.state && history.state.lfMini) history.replaceState(history.state, '', dasar);
     layout();
   }
   function close() {
@@ -305,7 +313,13 @@
 
     pegang();
 
+    alamat = new URL(url, location.href).href;
     frame.onload = function () {
+      // ikuti alamat di dalam bingkai (mis. ?film=ID setelah film disimpan)
+      try {
+        alamat = frame.contentWindow.location.href;
+        if (!box.classList.contains('mini')) history.replaceState(history.state, '', alamat);
+      } catch (err) {}
       try { frame.contentWindow.addEventListener('keydown', onKey, true); } catch (err) {}
       // di dalam jendela kecil, menu bawah halaman disembunyikan
       try {
