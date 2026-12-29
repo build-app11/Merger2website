@@ -549,13 +549,12 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 
     // tombol mikrofon: tampil/sembunyi dan nyala/mati (tombolnya milik lf-suara.js di jendela teratas)
     var ikon = $('vIkon'), alih = $('vAlih');
-    try { ikon.checked = localStorage.getItem('lf:suara-ikon') !== 'off'; } catch (e) { ikon.checked = true; }
+    try { ikon.checked = localStorage.getItem('lf:suara-ikon') === 'on'; } catch (e) { ikon.checked = false; }
     function atas() { try { return window.top.lfSuaraAlih ? window.top : window; } catch (e) { return window; } }
     function segar() {
       var on = !!atas().lfSuaraNyala;
       alih.textContent = on ? '🔇 Matikan suara' : '🎤 Nyalakan suara';
       alih.setAttribute('aria-pressed', on);
-      alih.disabled = !ikon.checked;
     }
     ikon.onchange = function () {
       try { localStorage.setItem('lf:suara-ikon', ikon.checked ? 'on' : 'off'); } catch (e) {}

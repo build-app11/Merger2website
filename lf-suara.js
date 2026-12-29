@@ -21,7 +21,11 @@
     '#lfs{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483600;width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 12px #0004;font-size:20px;cursor:pointer;opacity:.6}' +
     '#lfs[aria-pressed=true]{background:#6C3BF5;opacity:1}' +
     '#lfst{position:fixed;left:64px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:2147483600;max-width:70vw;padding:6px 12px;border-radius:10px;background:#1E1B3A;color:#fff;font:14px sans-serif}' +
-    '#lfst:empty{display:none}';
+    '#lfst:empty{display:none}' +
+    // di atas navbar (termasuk lingkaran tab aktif); di layar lebar navbar ada di kiri
+    ':root:has(#lfnav) #lfs{bottom:calc(108px + env(safe-area-inset-bottom,0px))}' +
+    ':root:has(#lfnav) #lfst{bottom:calc(116px + env(safe-area-inset-bottom,0px))}' +
+    '@media(min-width:900px){:root:has(#lfnav) #lfs{left:100px;bottom:12px}:root:has(#lfnav) #lfst{left:152px;bottom:20px}}';
   document.head.appendChild(css);
 
   var btn = document.createElement('button');
@@ -989,14 +993,10 @@
   };
 
   // diatur dari halaman Akun: sembunyikan / tampilkan tombol 🎤, dan nyalakan / matikan
-  function ikonTampil() { try { return localStorage.getItem('lf:suara-ikon') !== 'off'; } catch (e) { return true; } }
+  function ikonTampil() { try { return localStorage.getItem('lf:suara-ikon') === 'on'; } catch (e) { return false; } }
   function aturIkon(on) {
-    btn.style.display = info.style.display = on ? '' : 'none';
-    if (!on) {
-      if (nyala) mati();
-      info.textContent = '';
-      try { sessionStorage.removeItem('lf:mic'); } catch (e) {}
-    }
+    // hanya tombolnya yang disembunyikan; suara dan pesan statusnya tetap jalan
+    btn.style.display = on ? '' : 'none';
   }
   window.lfSuaraIkon = aturIkon;
   window.lfSuaraAlih = function () { btn.click(); };
@@ -1009,7 +1009,7 @@
       pesan('Ketuk layar untuk menyalakan suara lagi', true);
       document.addEventListener('click', function (e) {
         info.textContent = '';
-        if (e.target !== btn && e.target.id !== 'vAlih' && !nyala && ikonTampil()) btn.click();
+        if (e.target !== btn && e.target.id !== 'vAlih' && !nyala) btn.click();
       }, { once: true, capture: true });
     }
   } catch (e) {}
