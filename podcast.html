@@ -940,6 +940,13 @@ h1 { font-size: clamp(1.05rem, calc(var(--u) * 2.6), 1.8rem); }
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.trackName, artist: e.collectionName || '', artwork: $('art').src ? [{ src: $('art').src }] : [] });
     try { audio.currentTime = Number(localStorage.getItem('lf:pos:' + e.trackId)) || 0; } catch {}
     cariTranskrip(e);
+    try {
+      const m = JSON.parse(localStorage.getItem('lf:media')) || {};
+      m['podcast-' + e.trackId] = { kind: 'Podcast', title: e.trackName, image: e.artworkUrl600 || e.artworkUrl160 || '', href: 'podcast?id=' + id + '&ep=' + e.trackId, ep: e.trackId, at: Date.now() };
+      Object.keys(m).sort((a, b) => m[b].at - m[a].at).slice(50).forEach(k => delete m[k]);
+      localStorage.setItem('lf:media', JSON.stringify(m));
+      simpanMeta(e);
+    } catch {}
     if (autoplay) audio.play().catch(() => {});
   }
 

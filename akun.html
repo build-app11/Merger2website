@@ -1929,6 +1929,19 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   const posOf = s => { const m = lsGet('lf:pos'), p = m && typeof m === 'object' && m[s]; return p && p.t > 3 && !(p.d && p.t >= p.d - 5) ? p.t : 0; };
   const mmss = t => { t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
   const LFC = window.LFC;
+  /* musik, film, podcast: ditulis pemutarnya ke 'lf:media' */
+  const media = () => { const v = lsGet('lf:media'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const history_ = () => {
+    const md = media(), pos = lsGet('lf:pos') || {};
+    const a = LFC.history().filter(h => !md[h.s]).map(h => ({ s: h.s, at: +(h.at || h.t || (pos[h.s] && pos[h.s].at) || 0) }));
+    return a.concat(Object.keys(md).map(s => ({ s, at: md[s].at || 0 }))).sort((p, q) => q.at - p.at).map(h => h.s);
+  };
+  const dropMedia = s => { const m = media(); if (s) delete m[s]; try { localStorage.setItem('lf:media', JSON.stringify(s ? m : {})); } catch (e) {} };
+  const mediaPos = (s, x) => {
+    if (x && x.ep) return +lsGet('lf:pos:' + x.ep) || 0;
+    if (x && x.file) return +lsGet('lf:lokal:pos:' + x.file) || 0;
+    return posOf(s);
+  };
 
   async function loadMeta() {
     try {
@@ -1942,26 +1955,27 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
 
   function counts() {
     const ls = LFC.lists();
-    return { likes: LFC.likes().length, later: LFC.later().length, hist: LFC.history().length, lists: ls.length, off: Object.keys(offMap()).length };
+    return { likes: LFC.likes().length, later: LFC.later().length, hist: history_().length, lists: ls.length, off: Object.keys(offMap()).length };
   }
 
   function slugsFor(tab) {
     if (tab === 'likes') return LFC.likes();
     if (tab === 'later') return LFC.later();
-    if (tab === 'hist') return LFC.history().map(h => h.s);
+    if (tab === 'hist') return history_();
     if (tab === 'off') return Object.keys(offMap()).sort((a, b) => (offMap()[b] || 0) - (offMap()[a] || 0));
     const cur = LFC.lists().find(l => l.id === st.list);
     return cur ? cur.items.slice() : [];
   }
 
   function row(s) {
-    const x = (lsGet('lf:ekstra') || {})[s], m = st.meta.get(s) || x, title = m && m.title ? m.title : s;
-    const img = m && /^https?:\/\/\S+$/.test(String(m.image || '').trim()) ? String(m.image).trim() : (m && /^[A-Za-z0-9_-]{11}$/.test(m.videoId || '') ? 'https://i.ytimg.com/vi/' + m.videoId + '/mqdefault.jpg' : '');
+    const x = media()[s] || (lsGet('lf:ekstra') || {})[s], m = st.meta.get(s) || x, title = m && m.title ? m.title : s;
+    const film = x && x.file && (lsGet('lf:films') || []).find(f => f.id === s);
+    const img = film && /^data:image\//.test(film.img || '') ? film.img : m && /^https?:\/\/\S+$/.test(String(m.image || '').trim()) ? String(m.image).trim() : (m && /^[A-Za-z0-9_-]{11}$/.test(m.videoId || '') ? 'https://i.ytimg.com/vi/' + m.videoId + '/mqdefault.jpg' : '');
     const kind = x ? x.kind : m ? (m.type === 'read' || m.type === 'reading' ? 'Bacaan' : m.audio ? 'Audio' : 'Video') : 'Tidak ditemukan di daftar';
     const lang = m && m.lang ? ' · ' + String(m.lang).toUpperCase() : '';
     const glyph = esc((title.trim()[0] || '?').toUpperCase());
     const th = `<span class="th" aria-hidden="true">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${glyph}'))">` : glyph}</span>`;
-    const tx = `<span class="tx">${m ? `<a href="${esc(x ? x.href : hrefOf(s, m, st.tab === 'hist'))}">${esc(title)}</a>` : `<span class="t">${esc(title)}</span>`}<small>${esc(kind + lang)}${st.tab === 'hist' && m ? (m.type === 'read' || m.type === 'reading' ? (rdPosOf(s) ? ' · lanjut di paragraf ' + rdPosOf(s) : '') : (posOf(s) ? ' · lanjut di ' + mmss(posOf(s)) : '')) : ''}</small></span>`;
+    const tx = `<span class="tx">${m ? `<a href="${esc(x ? x.href : hrefOf(s, m, st.tab === 'hist'))}">${esc(title)}</a>` : `<span class="t">${esc(title)}</span>`}<small>${esc(kind + lang)}${st.tab === 'hist' && m ? (m.type === 'read' || m.type === 'reading' ? (rdPosOf(s) ? ' · lanjut di paragraf ' + rdPosOf(s) : '') : (mediaPos(s, x) ? ' · lanjut di ' + mmss(mediaPos(s, x)) : '')) : ''}</small></span>`;
     const label = st.tab === 'off' ? 'Hapus unduhan' : st.tab === 'lists' ? 'Keluarkan dari playlist' : st.tab === 'hist' ? 'Hapus dari riwayat' : 'Hapus dari daftar';
     return `<li class="row" data-slug="${esc(s)}">${th}${tx}<button class="x" type="button" data-rm="${esc(s)}" aria-label="${label}: ${esc(title)}" title="${label}">✕</button></li>`;
   }
@@ -2021,7 +2035,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       const s = x.dataset.rm;
       if (st.tab === 'likes') LFC.toggleLike(s);
       else if (st.tab === 'later') LFC.toggleLater(s);
-      else if (st.tab === 'hist') LFC.removeHistory(s);
+      else if (st.tab === 'hist') { dropMedia(s); LFC.removeHistory(s); render(); }
       else if (st.tab === 'lists') LFC.removeFromList(st.list, s);
       else if (st.tab === 'off') offRemove([s]);
       return;
@@ -2031,11 +2045,11 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     if (a.dataset.act === 'new') { const n = prompt('Nama playlist baru'); const l = n && LFC.createList(n); if (l) { st.list = l.id; render(); } }
     else if (a.dataset.act === 'rename' && cur) { const n = prompt('Nama baru untuk playlist ini', cur.name); if (n) LFC.renameList(cur.id, n); }
     else if (a.dataset.act === 'delete' && cur) { if (confirm('Hapus playlist “' + cur.name + '”? Pelajarannya tidak ikut terhapus.')) { LFC.deleteList(cur.id); st.list = ''; } }
-    else if (a.dataset.act === 'clearhist') { if (confirm('Hapus seluruh riwayat?')) LFC.clearHistory(); }
+    else if (a.dataset.act === 'clearhist') { if (confirm('Hapus seluruh riwayat?')) { dropMedia(); LFC.clearHistory(); render(); } }
     else if (a.dataset.act === 'clearoff') { if (confirm('Hapus semua bacaan yang diunduh?')) offRemove(Object.keys(offMap())); }
   });
   addEventListener('lfc:change', render);
-  addEventListener('storage', e => { if (/^lf:(likes|later|hist|lists|offline)$/.test(e.key || '')) render(); });
+  addEventListener('storage', e => { if (/^lf:(likes|later|hist|lists|offline|media)$/.test(e.key || '')) render(); });
   addEventListener('pageshow', render);
   render();
   loadMeta().then(render);

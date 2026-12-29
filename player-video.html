@@ -982,7 +982,8 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
         if (own) u.searchParams.delete('l'); else u.searchParams.set('l', x.id);
         history.replaceState(null, '', u.href); pick = false;
       }
-      try { start(ytLesson(id, x, title)); ytTools(id); simpanMusik(id, x, title, artist); }
+      try { start(ytLesson(id, x, title)); ytTools(id); simpanMusik(id, x, title, artist);
+        lfMedia('music-' + id, { kind: 'Musik', title: [title || x.trackName, artist || x.artistName].filter(Boolean).join(' · ') || 'Musik', image: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', href: 'player-video?music=' + id + '&t=' + encodeURIComponent(title || x.trackName || '') + '&a=' + encodeURIComponent(artist || x.artistName || '') + '&resume=1' }); }
       catch (e) { choose('Lirik ini tidak bisa dipakai. Pilih yang lain.'); }
     }
     var box = null;
@@ -1135,6 +1136,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     window.LF_LOKAL = d.nama;
     pemutarLokal(URL.createObjectURL(d.video));
     start({ title: d.nama, lang: 'en', lines: d.lines, videoId: id });
+    lfMedia(id, { kind: 'Film', title: d.nama, file: d.nama, href: 'player-video?film=' + encodeURIComponent(id) });
     pesanFilm('Memuat film…');
   }
   function pesanFilm(teks) {
@@ -1832,6 +1834,11 @@ function lfPosSave(slug,t,d){try{
   else m[slug]={t:Math.floor(t),d:Math.round(d||0),at:Date.now()};
   var ks=Object.keys(m);if(ks.length>200){ks.sort(function(a,b){return (m[a].at||0)-(m[b].at||0)});ks.slice(0,ks.length-200).forEach(function(k){delete m[k]})}
   localStorage.setItem('lf:pos',JSON.stringify(m))}catch(e){}}
+function lfMedia(key,o){try{
+  var m=JSON.parse(localStorage.getItem('lf:media'));if(!m||typeof m!=='object'||Array.isArray(m))m={};
+  o.at=Date.now();m[key]=o;
+  Object.keys(m).sort(function(a,b){return m[b].at-m[a].at}).slice(50).forEach(function(k){delete m[k]});
+  localStorage.setItem('lf:media',JSON.stringify(m))}catch(e){}}
 function lfPosGet(slug){try{var m=JSON.parse(localStorage.getItem('lf:pos')),p=m&&m[slug];return p&&p.t>3&&!(p.d&&p.t>=p.d-5)?p:null}catch(e){return null}}
 function lfResumeAsked(){try{return new URLSearchParams(location.search).get('resume')==='1'}catch(e){return false}}
 function lessonEnd(slug,mount,self){
@@ -4292,9 +4299,11 @@ document.addEventListener('click', (e) => { if (!pmenu.hidden && !e.target.close
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePmenu(); });
 
 /* ---------- lanjut dari posisi terakhir (Riwayat di akun.html membuka dengan ?resume=1) ---------- */
-const POS_SLUG = (_qs.get('q') || _qs.get('v') || '').replace(/\.json$/i, '').replace(/[^\w.-]/g, '');
+const POS_SLUG = /^[\w-]{11}$/.test(_qs.get('music') || '') ? 'music-' + _qs.get('music') : (_qs.get('q') || _qs.get('v') || '').replace(/\.json$/i, '').replace(/[^\w.-]/g, '');
 const RESUME = lfResumeAsked() ? lfPosGet(POS_SLUG) : null;
 if (RESUME) { clock.t = RESUME.t; setTimeout(() => { if (activeIdx >= 0) scrollToLine(activeIdx, true); }, 700); }
+/* musik: pemutar YouTube baru siap belakangan, jadi lompat setelah siap */
+if (RESUME && POS_SLUG.startsWith('music-')) { let n = 0; const w = setInterval(() => { if (ytMode()) { yt.seekTo(RESUME.t, true); clearInterval(w); } else if (++n > 60) clearInterval(w); }, 500); }
 const posSave = () => { try { lfPosSave(POS_SLUG, time(), dur()); } catch (e) {} };
 setInterval(posSave, 4000); addEventListener('pagehide', posSave);
 document.addEventListener('visibilitychange', () => { if (document.hidden) posSave(); });
