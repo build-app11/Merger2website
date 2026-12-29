@@ -51,6 +51,17 @@
   window.LFC = {
     isLiked: L.is, toggleLike: L.toggle, likes: L.all,
     isLater: Q.is, toggleLater: Q.toggle, later: Q.all,
+    /* nilai latihan: di bawah 60% masuk kelemahan (lf:lemah), 60% ke atas menghapusnya */
+    nilai: function (kind, benar, total) {
+      if (!(total > 0)) return;
+      var pct = Math.round(100 * Math.max(0, benar) / total), m = map('lf:lemah');
+      var u = new URLSearchParams(location.search); u.delete('resume'); u.delete('drill');
+      var href = location.pathname.split('/').pop() + (String(u) ? '?' + u : ''), id = 'nilai|' + kind + '|' + href, o = m[id];
+      if (pct >= 60) { if (!o) return; delete m[id]; }
+      else m[id] = { kind: kind, pct: pct, href: href, title: document.title, n: o ? o.n + (Date.now() - o.at > 60000 ? 1 : 0) : 1, at: Date.now() };
+      Object.keys(m).sort(function (a, b) { return m[b].at - m[a].at; }).slice(200).forEach(function (k) { delete m[k]; });
+      wr('lf:lemah', m);
+    },
     record: function (s) {
       if (!okSlug(s)) return;
       var a = hist().filter(function (x) { return x.s !== s; });

@@ -575,7 +575,7 @@ body.pos .w.w[class*="pos-"] .pl{background-image:linear-gradient(transparent 68
   </div>
   <div class="pane" data-pane="pprac" hidden>
       <div class="g"><div class="gh"><b>Jenis latihan</b></div>
-        <div class="chips"><button class="chip" data-a="pmode" data-v="fib">Isi bagian kosong</button><button class="chip" data-a="pmode" data-v="hiw">Sorot kata salah</button><button class="chip" data-a="pmode" data-v="dnd">Pilih kata (grammar)</button><button class="chip" data-a="pmode" data-v="order">Susun kalimat</button><button class="chip" data-a="pmode" data-v="pick">Pilih kalimat</button></div>
+        <div class="chips"><button class="chip" data-a="pmode" data-v="fib">Isi bagian kosong</button><button class="chip" data-a="pmode" data-v="hiw">Sorot kata salah</button><button class="chip" data-a="pmode" data-v="dnd">Pilih kata (grammar)</button><button class="chip" data-a="pmode" data-v="order">Susun kata</button><button class="chip" data-a="pmode" data-v="pick">Dengar &amp; pilih kalimat</button></div>
         <div class="gl pmd"></div></div>
       <div class="g"><div class="gh"><b>Panjang soal</b></div>
         <div class="chips"><button class="chip" data-a="plen" data-v="0">Semua teks</button><button class="chip" data-a="plen" data-v="3">3 kalimat</button><button class="chip" data-a="plen" data-v="5">5 kalimat</button><button class="chip" data-a="plen" data-v="10">10 kalimat</button></div>
@@ -1727,8 +1727,10 @@ function pnReset(dictOnly){
   }
   function checkPrac(){
     if(!P)return;
-    if(P.mode==='fib'){P.items.forEach(it=>{it.res=pn(it.el.value)===pn(it.core)?'ok':'bad'})}
+    if(P.mode==='fib'){P.items.forEach(it=>{it.res=pn(it.el.value)===pn(it.core)?'ok':'bad';})}
     P.checked=true;paintPrac();lfPracDone();
+    { const pk=[...P.picked],hit=pk.filter(i=>P.tg.has(i)).length;
+      window.LFC&&LFC.nilai&&LFC.nilai(P.mode==='fib'?'Isi bagian kosong':'Sorot kata salah',P.mode==='fib'?P.items.filter(it=>it.res==='ok').length:hit-(pk.length-hit),P.items.length) }
   }
   function retryPrac(){
     if(!P)return;
@@ -2072,7 +2074,7 @@ function pnReset(dictOnly){
   function qzResult(){
     au.pause();Z.phase='result';Z.check=null;zProg(1,'');
     const t=Z.max||Z.total,wrong=Z.wrong;
-    const score=Z.score;
+    const score=Z.score;window.LFC&&LFC.nilai&&LFC.nilai(pref.pm==='order'?'Susun kata':'Dengar & pilih kalimat',score,t);
     const r=mk('div','dqres');zBody().appendChild(r);
     r.appendChild(mk('h2',null,'Skor '+score+' dari '+t));
     if(wrong.length){
@@ -2181,7 +2183,7 @@ function pnReset(dictOnly){
     $q('.dqbar i').style.width='100%';$q('.dqn').textContent='';
     $q('.dqq').hidden=true;const r=$q('.dqres');r.hidden=false;r.textContent='';
     $q('.dqfb').hidden=true;
-    const h=document.createElement('h2');h.textContent='Skor '+Q.score+' dari '+Q.total+' kotak';r.appendChild(h);
+    const h=document.createElement('h2');h.textContent='Skor '+Q.score+' dari '+Q.total+' kotak';window.LFC&&LFC.nilai&&LFC.nilai('Pilih kata (grammar)',Q.score,Q.total);r.appendChild(h);
     const t=document.createElement('p');t.className='dqrt';
     if(Q.wrong.length){
       t.textContent='Yang perlu diulang:';r.appendChild(t);

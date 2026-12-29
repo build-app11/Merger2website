@@ -275,6 +275,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       <div class="duo"><div>Latihan soal<b id="swPrac">…</b><small>kali dikerjakan, sejak awal</small></div><div>Latihan ucapan<b id="swSay">…</b><small>rekaman dinilai di periode ini</small></div><div>Skor pengucapan<b id="swScore">…</b><small id="swScoreSub"></small></div></div>
       <h3>Kata yang pengucapannya masih salah</h3><div id="swWord"></div><a href="latihan-bunyi">Latih ulang kata dan bunyi ini</a>
       <h3>Bunyi yang perlu ditingkatkan</h3><div id="swSound"></div></div>
+    <section class="full" id="lemah"><h3>Kelemahan dari latihan</h3><div id="lmBox"></div></section>
     <section class="full"><h3>Rincian waktu per alat</h3>
     <div class="duo"><div>Pomodoro<b id="swPomo">…</b><small id="swPomoSub"></small></div><div>Anki<b id="swAnki">…</b><small id="swAnkiSub"></small></div><div>Mendengarkan<b id="swEar">…</b><small id="swEarSub"></small></div><div>Streak<b id="dStreak">…</b><small id="dStreakSub"></small></div></div>
     </section><section><h3>Fokus per kegiatan</h3><div class="bar" id="swBar"></div><div class="leg" id="swLeg"></div>
@@ -2361,6 +2362,28 @@ addEventListener('DOMContentLoaded', function () {
   addEventListener('storage', paint);
   addEventListener('lfp:change', paint);
   addEventListener('lfw:change', paint);
+})();
+</script>
+<script>
+/* Kelemahan: latihan dengan nilai di bawah 60% (LFC.nilai). Hilang setelah diulang dan mencapai 60%. */
+(() => {
+  const box = document.querySelector('#lmBox');
+  const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
+  function list() {
+    let m = {}; try { m = JSON.parse(localStorage.getItem('lf:lemah')) || {}; } catch (e) {}
+    const a = Object.values(m).filter(x => x && x.pct < 60).sort((p, q) => p.pct - q.pct || q.at - p.at);
+    box.textContent = '';
+    if (!a.length) return box.append(el('p', 'Belum ada latihan di bawah 60%.'));
+    const ul = el('ul'); ul.style.cssText = 'max-height:260px;overflow:auto;padding-left:18px';
+    a.forEach(x => {
+      const li = el('li'), go = el('a', 'Ulangi latihan'); go.href = x.href;
+      li.append(el('b', x.kind + ' ' + x.pct + '%'), el('small', ' · ' + x.title + ' · ' + x.n + '× di bawah 60% · '), go); ul.append(li);
+    });
+    box.append(ul);
+  }
+  addEventListener('pageshow', list);
+  addEventListener('storage', e => { if (e.key === 'lf:lemah') list(); });
+  list();
 })();
 </script>
 </body>

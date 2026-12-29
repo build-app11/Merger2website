@@ -4202,6 +4202,7 @@ function dGo() {
   let ok = 0;
   inputs.forEach((x, k) => { if (ansOf(x.value) === dwords[k].ans) ok++; });
   st.done = true; st.correct = ok; st.total = inputs.length; st.pct = Math.round((100 * ok) / Math.max(1, inputs.length));
+  { let t = 0, m = 0; dst.forEach((v) => { if (v.done) { t += v.pct; m++; } }); window.LFC&&LFC.nilai&&LFC.nilai('Dictation', t, m * 100); }
   { let nDone = 0; dst.forEach((v) => { if (v.done) nDone++; }); if (nDone >= 5) lfPracDone($('#dMsg')); } // 5 dictation selesai -> tombol Selesai latihan
   if (loopIdx === i) setLoop(null);
   pause();

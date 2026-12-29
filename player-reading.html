@@ -3048,7 +3048,7 @@ function mcShow(){
   if(!n){const f=mk('div','rofb bad','Bacaan ini belum cukup panjang untuk dibuatkan soal pilihan ganda.');b.appendChild(f);return}
   if(PQ.i>=n){
     const need=Math.ceil(n*.6),pass=PQ.score>=need,f=mk('div','rofb mcfb '+(pass?'ok':'bad'));
-    f.appendChild(mk('p','mcsum','Skor '+PQ.score+' dari '+n));
+    window.LFC&&LFC.nilai&&LFC.nilai('Pemahaman',PQ.score,n);f.appendChild(mk('p','mcsum','Skor '+PQ.score+' dari '+n));
     f.appendChild(mk('div',null,pass?'Bagus! Kamu paham isi bacaan ini.':'Baca lagi bagian yang salah, lalu coba Soal baru.'));
     if(pass){roRecord();roFinBtn(f,'Latihan tercatat ✓ Kembali ke path')}else roFinBtn(f);
     b.appendChild(f);$('roSub').textContent='Pilihan ganda · selesai';return;
@@ -3388,7 +3388,7 @@ function fbDraw(){
     const cs=mk('div','fbcs');S.bank.forEach(x=>cs.appendChild(fbChip(S,x)));bk.appendChild(cs);box.appendChild(bk);
   }
   const n=S.blanks.length,right=S.blanks.filter(b=>fbVal(S,b.id).toLowerCase()===b.ans.toLowerCase()).length;
-  chk.textContent=S.checked&&!S.shown?'Perbaiki':'Cek jawaban';
+  chk.textContent=S.checked&&!S.shown?'Perbaiki':'Cek jawaban';if(S.checked&&!S.shown)window.LFC&&LFC.nilai&&LFC.nilai('Isian bacaan',right,n);
   $('fbShow').hidden=!(S.checked&&!S.shown&&right<n);
   if(S.checked){
     const f=mk('div','rofb '+(S.shown||right===n?'ok':'bad'));f.setAttribute('role','status');
@@ -4078,7 +4078,7 @@ function wrDraw(){
     const bt=mk('button','pill','Coba lagi');bt.type='button';bt.onclick=()=>wrStart(false);f.appendChild(bt);b.appendChild(f);return}
   const n=WR.items.length;if(!n)return;
   if(WR.i>=n){
-    const pass=WR.pts>=n*.6,f=mk('div','rofb mcfb '+(pass?'ok':'bad'));
+    const pass=WR.pts>=n*.6,f=mk('div','rofb mcfb '+(pass?'ok':'bad'));window.LFC&&LFC.nilai&&LFC.nilai('Menulis',WR.pts,n);
     f.appendChild(mk('p','mcsum','Skor '+wrPts()+' dari '+n));
     f.appendChild(mk('div',null,pass?'Bagus! Tulisanmu sudah sesuai dengan bacaan.':'Coba lagi dengan Soal baru. Perhatikan kata yang ditandai kuning sebagai kata yang terlewat.'));
     if(pass){roRecord();roFinBtn(f,'Latihan tercatat ✓ Kembali ke path')}else roFinBtn(f);
@@ -4260,5 +4260,9 @@ html #ctl #bPlay{display:grid;place-items:center;padding:0;border:0;width:62px;h
 <script src="lf-tour.js" defer></script>
 <script src="lf-player.js" defer></script>
 <script src="lf-coach.js" defer></script>
+<script>
+/* nilai urutan paragraf: dihitung dari tanda benar/salah setelah "Cek urutan" */
+document.addEventListener('click',e=>{if(!e.target.closest('#roCheck'))return;setTimeout(()=>{const ok=document.querySelectorAll('.roi.ok').length,n=ok+document.querySelectorAll('.roi.bad').length;window.LFC&&LFC.nilai&&LFC.nilai('Urutan paragraf',ok,n)},0)});
+</script>
 </body>
 </html>
