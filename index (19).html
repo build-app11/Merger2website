@@ -820,7 +820,6 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
       <div class="views-row"><div class="chips views" role="group" aria-label="Tampilan daftar">
         <button class="chip" type="button" data-view="all" style="--c: var(--yellow)" aria-pressed="true">Semua<span class="n" id="vtAllN"></span></button>
         <button class="chip" type="button" data-view="subs" style="--c: var(--mint)" aria-pressed="false">Langganan<span class="n" id="vtSubsN"></span></button>
-        <button class="chip" type="button" id="filmChip" style="--c: var(--coral)" aria-pressed="false">Film</button>
       </div><div class="layout-drop"><button type="button" id="layoutBtn" class="layout-btn" aria-label="Pilih tata letak" aria-controls="layoutPick" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M13 3v18M3 12h10"/></svg></button><div hidden class="layout-pick" id="layoutPick" role="group" aria-label="Pilih tata letak"></div></div></div>
       <button id="learnBtn" class="chip" type="button" data-no-i18n style="--c: var(--blue)"></button>
       <div class="searchwrap">
@@ -2721,24 +2720,32 @@ li.putar .pod-wave { display: flex; }
 <script>
 // Tag Film: daftar film yang tersimpan di perangkat (diisi oleh player-film.html)
 (function () {
-  const chip = document.getElementById('filmChip'), list = document.getElementById('list');
-  if (!chip || !list) return;
+  const tags = document.getElementById('tags'), row = document.getElementById('tagrow'), list = document.getElementById('list');
+  if (!tags || !row || !list) return;
+  const li = document.createElement('li'), chip = document.createElement('button');
+  chip.type = 'button'; chip.className = 'tagchip'; chip.textContent = 'Film';
+  li.appendChild(chip);
+  // daftar tag digambar ulang oleh beranda: pasang lagi tag Film setiap kali
+  const pasang = () => { if (li.parentNode !== tags) tags.prepend(li); if (row.hidden) row.hidden = false; };
+  new MutationObserver(pasang).observe(tags, { childList: true });
+  new MutationObserver(pasang).observe(row, { attributes: true, attributeFilter: ['hidden'] });
+  pasang();
   const grid = document.createElement('ul');
   grid.className = 'grid'; grid.hidden = true;
   list.after(grid);
   const css = document.createElement('style');
-  css.textContent = 'body.film #list,body.film #tagrow{display:none!important}';
+  css.textContent = 'body.film #list{display:none!important}';
   document.head.appendChild(css);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const kartu = (href, img, judul, isi, aksi) => `<li><a class="card c-coral" href="${href}">
+  const kartu = (href, img, judul, isi, aksi, label = []) => `<li><a class="card c-coral" href="${href}">
     <span class="media">${img ? `<img src="${esc(img)}" alt="" width="320" height="180">` : '<span class="big" aria-hidden="true">🎬</span>'}</span>
     <span class="info"><span class="pills"><span class="prow"><span class="pill cat">Film</span></span></span>
-    <span class="t">${esc(judul)}</span><span class="desc">${isi}</span><span class="go">${aksi}</span></span></a></li>`;
+    <span class="t">${esc(judul)}</span><span class="desc">${esc(isi)}</span><span class="tags">${label.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span><span class="go">${aksi}</span></span></a></li>`;
   function gambar() {
     let films = [];
     try { films = (JSON.parse(localStorage.getItem('lf:films')) || []).sort((a, b) => b.at - a.at); } catch (e) {}
-    grid.innerHTML = films.map(f => kartu('player-film.html?f=' + encodeURIComponent(f.id), f.img, f.nama, 'Tersimpan di perangkat ini.', 'Lanjut menonton')).join('')
-      + kartu('player-film.html?ganti=1', '', 'Tambah film', `Pilih video dan subtitle. Tersimpan ${films.length} dari 3.`, 'Pilih file');
+    grid.innerHTML = films.map(f => kartu('player-film.html?f=' + encodeURIComponent(f.id), f.img, f.nama, f.desk || 'Film dari perangkat ini.', 'Mulai latihan', f.n ? [f.n + ' kalimat', f.menit + ' menit'] : [])).join('')
+      + kartu('player-film.html?ganti=1', '', 'Tambah film', `Pilih video dan subtitle. Tersimpan ${films.length} dari ${matchMedia('(min-width: 900px)').matches ? 6 : 3}.`, 'Pilih file');
   }
   function mode(on) {
     if (on) gambar();
@@ -2747,7 +2754,8 @@ li.putar .pod-wave { display: flex; }
     chip.setAttribute('aria-pressed', String(on));
     document.querySelectorAll('[data-view]').forEach(b => { if (on) b.setAttribute('aria-pressed', 'false'); });
   }
-  chip.onclick = () => mode(true);
+  chip.onclick = e => { e.stopPropagation(); mode(true); };
+  tags.addEventListener('click', e => { if (!li.contains(e.target) && e.target.closest('button')) mode(false); }, true);
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { mode(false); b.setAttribute('aria-pressed', 'true'); }));
   addEventListener('pageshow', () => { if (!grid.hidden) mode(true); });
 })();

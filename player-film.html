@@ -1037,7 +1037,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
       };
     });
   }
-  var MAKS = 3;
+  var MAKS = matchMedia('(min-width: 900px)').matches ? 6 : 3;
   function films() { try { return JSON.parse(localStorage.getItem('lf:films')) || []; } catch (e) { return []; } }
   function catat(list) { try { localStorage.setItem('lf:films', JSON.stringify(list)); } catch (e) {} }
   function idFilm(nama) { return 'lokal-' + nama.replace(/[^\p{L}\p{N}_-]+/gu, '-'); }
@@ -1062,14 +1062,13 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     tambah.style.cssText = buang.style.cssText = 'color:inherit;margin-right:12px';
     yl.after(tambah, buang);
   }
-  // simpan paling banyak 3 film; yang paling lama tidak dibuka diganti setelah disetujui
+  // 3 film di HP, 6 di layar lebar; yang paling lama tidak dibuka dihapus otomatis
   function simpan(d) {
     var id = idFilm(d.nama), lain = films().filter(function (x) { return x.id !== id; }).sort(function (a, b) { return b.at - a.at; });
     var buang = lain.slice(MAKS - 1);
-    if (buang.length && !confirm('Sudah ada ' + MAKS + ' film. Hapus "' + buang[0].nama + '" untuk menyimpan film ini?')) return Promise.resolve();
     return Promise.all(buang.map(function (x) { return hapus(x.id); }))
       .then(function () { return gudang('readwrite', function (st) { return st.put(d, id); }); })
-      .then(function () { catat([{ id: id, nama: d.nama, at: Date.now() }].concat(lain.slice(0, MAKS - 1))); })
+      .then(function () { catat([{ id: id, nama: d.nama, at: Date.now(), n: d.lines.length, menit: Math.ceil(d.lines[d.lines.length - 1].start / 60), desk: d.lines.slice(0, 4).map(function (l) { return l.text; }).join(' ').slice(0, 160) }].concat(lain.slice(0, MAKS - 1))); })
       .catch(function () { alert('Film tidak bisa disimpan (ruang penyimpanan kurang). Tetap diputar, tetapi nanti perlu dipilih lagi.'); });
   }
   function bukaLokal(ganti) {
@@ -1085,6 +1084,14 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
     $b('bootT').hidden = true;
     $b('bootA').innerHTML = '<label class="pick">Video<input type="file" id="lkV" accept="video/*,.mkv"></label><label class="pick">Subtitle<input type="file" id="lkS" accept=".srt,.vtt"></label>';
     $b('bootA').style.cssText = 'display:flex;flex-direction:column;gap:24px';
+    var petunjuk = document.createElement('p');
+    petunjuk.textContent = 'Pilih video (MP4) dan subtitle. Maksimal ' + MAKS + ' film tersimpan.';
+    $b('bootA').before(petunjuk);
+    var centang = function (input) {
+      var f = input.files[0], label = input.parentNode, tanda = label.querySelector('b');
+      if (!tanda) { tanda = document.createElement('b'); tanda.style.cssText = 'display:block;color:#16a34a;overflow-wrap:anywhere'; label.appendChild(tanda); }
+      tanda.textContent = f ? '✓ ' + f.name : '';
+    };
     var bk = document.querySelector('#boot .bk');
     bk.setAttribute('aria-label', 'Kembali');
     bk.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
@@ -1104,7 +1111,7 @@ let VIDEO_ID = '', JUDUL = '', TRANSKRIP = '';
           .then(function () { putar(d); });
       });
     };
-    $b('lkV').onchange = $b('lkS').onchange = pilih;
+    $b('lkV').onchange = $b('lkS').onchange = function () { centang(this); pilih(); };
   }
   ready(function () {
     $b('bootFile').addEventListener('change', function () { var f = this.files[0]; if (f) f.text().then(fromText); });
