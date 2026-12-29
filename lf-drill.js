@@ -12,13 +12,45 @@
   var NAMES = { role: 'Main peran', blind: 'Dengar dulu', shadow: 'Shadowing' };
   function el(t, cls, x) { var e = document.createElement(t); if (cls) e.className = cls; if (x != null) e.textContent = x; return e; }
   function btn(x, fn, cls) { var b = el('button', cls, x); b.type = 'button'; b.onclick = fn; return b; }
-  var css = '#lfDrill{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);border:1px solid #8886;border-radius:18px;padding:18px;background:Canvas;color:CanvasText;font:16px/1.5 system-ui,sans-serif}' +
-    '#lfDrill::backdrop{background:#000a}#lfDrill h2{margin:0;font-size:18px}#lfDrill .st{margin:6px 0 0;opacity:.75;min-height:1.5em}' +
-    '#lfDrill .ln{font-size:22px;font-weight:600;margin:16px 0 4px;min-height:3em;transition:filter .2s}#lfDrill .ln.hide{visibility:hidden}#lfDrill .ln.blur{filter:blur(6px);user-select:none}' +
-    '#lfDrill .tr{opacity:.7;margin:0;min-height:1.5em}#lfDrill .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
-    '#lfDrill button{font:inherit;font-weight:600;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid #8886;background:ButtonFace;color:ButtonText;cursor:pointer}' +
-    '#lfDrill button.pri,#lfDrill button[aria-pressed="true"]{background:#6c47ff;border-color:#6c47ff;color:#fff}';
-
+  var css = `
+#lfDrill{--i:var(--ink,CanvasText);--s:var(--surface,Canvas);--a:var(--accent,#FFD23F);--on-a:var(--accent-ink,#14162B);--sd:var(--shadow,#14162B);
+ box-sizing:border-box;width:min(480px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:0;border:2.5px solid var(--i);border-radius:24px;background:var(--s);color:var(--i);box-shadow:6px 6px 0 var(--sd);font:16px/1.5 var(--font-ui,system-ui),sans-serif;overflow:auto}
+#lfDrill::backdrop{background:#0b0d1ecc}
+#lfDrill *{box-sizing:border-box}
+#lfDrill .hd{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 18px}
+#lfDrill h2{margin:0;flex:1;font:700 1.15rem var(--font-display,system-ui)}
+#lfDrill .ct{font-variant-numeric:tabular-nums;opacity:.65;font-size:.9rem}
+#lfDrill .bar{height:6px;margin:0 18px;border-radius:9px;background:color-mix(in srgb,var(--i) 14%,transparent);overflow:hidden}
+#lfDrill .bar i{display:block;height:100%;background:var(--a)}
+#lfDrill .bd{padding:16px 18px 18px}
+#lfDrill .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:230px;padding:18px 14px;text-align:center;border-radius:18px;background:color-mix(in srgb,var(--i) 6%,transparent);border:2px solid transparent}
+#lfDrill .stage.me{border-color:var(--i);background:color-mix(in srgb,var(--a) 28%,transparent)}
+#lfDrill .who{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--i);background:var(--a);color:var(--on-a);font:800 1.3rem var(--font-display,system-ui)}
+#lfDrill .st{margin:0;font-size:.9rem;font-weight:600;opacity:.75}
+#lfDrill .ln{margin:0;font-size:clamp(1.25rem,5.5vw,1.6rem);font-weight:700;line-height:1.35;text-wrap:balance;transition:filter .25s}
+#lfDrill .ln.blur{filter:blur(7px);user-select:none}
+#lfDrill .tr{margin:0;opacity:.7;font-size:.95rem}
+#lfDrill .wave{display:flex;align-items:center;gap:5px;height:54px}
+#lfDrill .wave i{width:7px;height:100%;border-radius:9px;background:var(--i);transform:scaleY(.2);animation:lfw .9s ease-in-out infinite alternate}
+#lfDrill .wave i:nth-child(2n){animation-delay:-.5s}#lfDrill .wave i:nth-child(3n){animation-delay:-.25s}
+@keyframes lfw{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#lfDrill .wave i{animation:none;transform:scaleY(.6)}}
+#lfDrill .steps{display:flex;gap:6px;width:100%}
+#lfDrill .steps span{flex:1;padding:4px;border-radius:99px;font-size:.8rem;font-weight:600;border:1.5px solid color-mix(in srgb,var(--i) 25%,transparent)}
+#lfDrill .steps span[aria-current]{background:var(--i);color:var(--s);border-color:var(--i)}
+#lfDrill .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+#lfDrill button{font:600 .95rem var(--font-ui,system-ui),sans-serif;min-height:46px;padding:8px 16px;border-radius:99px;border:2px solid var(--i);background:var(--s);color:var(--i);box-shadow:3px 3px 0 var(--sd);cursor:pointer}
+#lfDrill button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sd)}
+#lfDrill button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+#lfDrill button:disabled{opacity:.3;cursor:default}
+#lfDrill button.pri{background:var(--a);color:var(--on-a)}
+#lfDrill .nav{flex-wrap:nowrap}#lfDrill .nav .main{flex:1}#lfDrill .nav .ar{width:52px;padding:0;font-size:1.4rem;flex:none}
+#lfDrill button.x{width:40px;min-height:40px;padding:0;box-shadow:none}
+#lfDrill .cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:14px}
+#lfDrill .cast button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:18px}
+#lfDrill .cast small{opacity:.65;font-weight:500}
+#lfDrill label{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:44px}
+#lfDrill input{width:20px;height:20px;accent-color:var(--i)}`;
   var dlg, P, lines, mode, i, limit, cancel = null, timer = 0, role = '', hideMine = false, spk = [];
   function halt() { clearTimeout(timer); if (cancel) { cancel(); cancel = null; } if (P) P.pause(); }
   function rolesKey() { return 'lf:role:' + P.slug; }
@@ -32,7 +64,7 @@
     return found.map(function (f, k) { if (known) { last = f.spk || last; return last; } return saved[k] || (k % 2 ? 'B' : 'A'); });
   }
 
-  function shell(title) {
+  function shell(title, count, done) {
     if (!dlg) {
       var s = el('style'); s.textContent = css; document.head.appendChild(s);
       dlg = el('dialog'); dlg.id = 'lfDrill';
@@ -41,19 +73,34 @@
       document.body.appendChild(dlg);
     }
     dlg.textContent = '';
-    dlg.appendChild(el('h2', null, title));
+    dlg.setAttribute('aria-label', title);
+    var hd = el('div', 'hd'), x = btn('✕', function () { dlg.close(); }, 'x'); x.setAttribute('aria-label', 'Tutup');
+    hd.append(el('h2', null, title), el('span', 'ct', count || ''), x); dlg.appendChild(hd);
+    if (done != null) { var bar = el('div', 'bar'), f = el('i'); f.style.width = done * 100 + '%'; bar.appendChild(f); dlg.appendChild(bar); }
+    var bd = el('div', 'bd'); dlg.appendChild(bd);
     if (!dlg.open) dlg.showModal();
+    return bd;
   }
-  function view(status, text, cls, tr, buttons) {
-    shell(NAMES[mode] + ' · ' + (i + 1) + '/' + limit);
-    var st = el('p', 'st', status); st.setAttribute('role', 'status');
-    dlg.append(st, el('p', 'ln ' + (cls || ''), text), el('p', 'tr', tr || ''));
-    var row = el('div', 'row'); buttons.forEach(function (b) { if (b) row.appendChild(b); }); dlg.appendChild(row);
+  function row(items, cls) { var r = el('div', 'row ' + (cls || '')); items.forEach(function (b) { if (b) r.appendChild(b); }); return r; }
+  function view(status, text, cls, tr, extras, main, pass) {
+    var bd = shell(NAMES[mode], (i + 1) + ' / ' + limit, (i + 1) / limit);
+    var stage = el('div', 'stage' + (main ? ' me' : ''));
+    if (pass != null) {
+      var steps = el('div', 'steps');
+      ['Dengar', 'Samar', 'Baca'].forEach(function (n, k) { var t = el('span', null, n); if (k === pass) t.setAttribute('aria-current', 'step'); steps.appendChild(t); });
+      stage.appendChild(steps);
+    }
+    if (mode === 'role') stage.appendChild(el('div', 'who', spk[i].charAt(0).toUpperCase()));
+    var st = el('p', 'st', status); st.setAttribute('role', 'status'); stage.appendChild(st);
+    if (cls === 'hide') { var w = el('div', 'wave'); w.setAttribute('aria-hidden', 'true'); for (var k = 0; k < 9; k++) w.appendChild(el('i')); stage.appendChild(w); }
+    else stage.appendChild(el('p', 'ln ' + (cls || ''), text));
+    if (tr) stage.appendChild(el('p', 'tr', tr));
+    var pv = btn('‹', function () { go(i - 1); }, 'ar'); pv.setAttribute('aria-label', 'Baris sebelumnya'); pv.disabled = i === 0;
+    var nx = btn('›', function () { go(i + 1); }, 'ar'); nx.setAttribute('aria-label', 'Baris berikutnya');
+    bd.append(stage, row(extras));
+    bd.appendChild(row([pv, main || btn('Lewati', function () { go(i + 1); }, 'main'), nx], 'nav'));
   }
   var stopBtn = function () { return btn('Tutup', function () { dlg.close(); }); };
-  var nav = function () {
-    return [i > 0 ? btn('← Sebelumnya', function () { go(i - 1); }) : null, btn('Berikutnya →', function () { go(i + 1); }), stopBtn()];
-  };
   function play(k, after) { halt(); cancel = P.playLine(k, function () { cancel = null; after(); }); }
 
   function go(k) {
@@ -65,15 +112,15 @@
     theirs();
   }
   function blind(pass) {
-    var cls = ['hide', 'blur', ''][pass], l = lines[i];
-    view(['Putaran 1: dengarkan saja', 'Putaran 2: teks samar', 'Putaran 3: baca sambil dengar'][pass], l.text, cls, pass === 2 ? l.tr : '',
-      [btn('🔁 Ulang baris', function () { blind(0); })].concat(nav()));
+    var l = lines[i];
+    view(['Dengarkan saja', 'Coba tangkap dari teks samar', 'Baca sambil dengar'][pass], l.text, ['hide', 'blur', ''][pass], pass === 2 ? l.tr : '',
+      [btn('🔁 Ulang dari awal', function () { blind(0); })], null, pass);
     play(i, function () { timer = setTimeout(function () { if (pass < 2) blind(pass + 1); else go(i + 1); }, pass < 2 ? 500 : 1500); });
   }
   function assignBtn() {
     var known = lines.some(function (l) { return l.spk || l.say !== l.text; });
     if (known) return null;
-    return btn('Pembicara baris ini: ' + spk[i] + ' ⇄', function () {
+    return btn('⇄ Ganti pembicara', function () {
       spk[i] = spk[i] === 'A' ? 'B' : 'A';
       var o = {}; spk.forEach(function (s, k) { o[k] = s; });
       try { localStorage.setItem(rolesKey(), JSON.stringify(o)); } catch (e) {}
@@ -82,37 +129,36 @@
   }
   function theirs() {
     var l = lines[i], isRole = mode === 'role';
-    view(isRole ? spk[i] + ' berbicara…' : 'Dengarkan…', l.say, '', l.tr, [btn('🔁 Ulang', function () { go(i); }), assignBtn()].concat(nav()));
+    view(isRole ? spk[i] + ' berbicara…' : 'Dengarkan…', l.say, '', l.tr, [btn('🔁 Ulang', function () { go(i); }), assignBtn()]);
     play(i, function () { if (isRole) timer = setTimeout(function () { go(i + 1); }, 500); else mine(); });
   }
   function mine() {
     var l = lines[i], sec = Math.max(2, (l.end - l.start) * 1.4 + 1.5);
-    view('🎤 Giliranmu, ucapkan baris ini', l.say, mode === 'role' && hideMine ? 'blur' : '', l.tr, [
-      btn('Sudah →', function () { go(i + 1); }, 'pri'),
-      btn('🔊 Contoh', function () { play(i, function () {}); }),
-      mode === 'role' ? assignBtn() : null,
-      i > 0 ? btn('← Sebelumnya', function () { go(i - 1); }) : null, stopBtn()]);
+    view('🎤 Giliranmu, ucapkan baris ini', l.say, mode === 'role' && hideMine ? 'blur' : '', l.tr,
+      [btn('🔊 Contoh', function () { play(i, function () {}); }), mode === 'role' ? assignBtn() : null],
+      btn('Sudah', function () { go(i + 1); }, 'pri main'));
     if (mode === 'shadow') timer = setTimeout(function () { go(i + 1); }, sec * 1000);
   }
   function finish() {
     halt();
-    shell(NAMES[mode] + ' selesai');
-    dlg.appendChild(el('p', null, limit + ' baris tuntas. Bagus!'));
-    var row = el('div', 'row');
-    row.appendChild(btn('Ulangi', function () { go(0); }));
-    if (/[?&]from=sesi/.test(location.search)) row.appendChild(btn('Kembali ke sesi', function () { location.href = 'sesi?done=shadow'; }, 'pri'));
-    row.appendChild(stopBtn()); dlg.appendChild(row);
+    var bd = shell(NAMES[mode], '', 1), stage = el('div', 'stage me');
+    stage.append(el('div', 'who', '✓'), el('p', 'ln', 'Selesai, bagus!'), el('p', 'tr', limit + ' baris tuntas'));
+    bd.append(stage, row([btn('Ulangi', function () { go(0); }),
+      /[?&]from=sesi/.test(location.search) ? btn('Kembali ke sesi', function () { location.href = 'sesi?done=shadow'; }, 'pri') : null, stopBtn()]));
   }
   function pickRole() {
-    shell('Main peran');
-    dlg.appendChild(el('p', 'st', 'Pilih tokoh yang kamu mainkan. Baris tokoh lain diputar otomatis.'));
-    var row = el('div', 'row');
-    Array.from(new Set(spk)).slice(0, 8).forEach(function (s) { row.appendChild(btn(s, function () { role = s; go(0); }, 'pri')); });
-    dlg.appendChild(row);
-    var lb = el('label', 'row'), c = el('input'); c.type = 'checkbox'; c.checked = hideMine; c.onchange = function () { hideMine = c.checked; };
+    var bd = shell('Main peran');
+    bd.appendChild(el('p', 'st', 'Pilih tokohmu. Baris tokoh lain diputar otomatis.'));
+    var cast = el('div', 'cast');
+    Array.from(new Set(spk)).slice(0, 8).forEach(function (s) {
+      var n = spk.slice(0, limit).filter(function (x) { return x === s; }).length;
+      var b = btn('', function () { role = s; go(0); });
+      b.append(el('span', 'who', s.charAt(0).toUpperCase()), el('span', null, s), el('small', null, n + ' baris'));
+      cast.appendChild(b);
+    });
+    var lb = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = hideMine; c.onchange = function () { hideMine = c.checked; };
     lb.append(c, document.createTextNode('Samarkan teks giliranku'));
-    var r2 = el('div', 'row'); r2.appendChild(stopBtn());
-    dlg.append(lb, r2);
+    bd.append(cast, lb);
   }
   function open(m, n) {
     P = window.LFPlayer;
@@ -123,8 +169,7 @@
     spk = speakers();
     if (m === 'role') pickRole();
     else if (n > 0) {   /* dibuka otomatis: tunggu ketukan dulu, browser menolak memutar suara tanpa ketukan */
-      shell(NAMES[m]); dlg.appendChild(el('p', 'st', limit + ' baris. Dengarkan, lalu tirukan.'));
-      var row = el('div', 'row'); row.append(btn('Mulai', function () { go(0); }, 'pri'), stopBtn()); dlg.appendChild(row);
+      var bd = shell(NAMES[m]); bd.append(el('p', 'st', limit + ' baris. Dengarkan, lalu tirukan.'), row([btn('Mulai', function () { go(0); }, 'pri'), stopBtn()]));
     } else go(0);
   }
 
