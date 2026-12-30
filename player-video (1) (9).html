@@ -4464,7 +4464,7 @@ html.lm #app .ytbox{position:fixed;left:-400px;top:0;width:320px;height:180px;as
 
 #lmHome,#lmStyle{grid-area:top;z-index:5;height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;color:var(--fg);text-decoration:none;font-weight:600;font-size:.85rem}
 #lmHome{justify-self:start}#lmStyle{justify-self:end}
-#lmHome,#lmStyle,#lmBar,#lmQueue,#lmPick > div{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shine);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+#lmHome,#lmStyle,#lmBar,#lmPick > div{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shine);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
 #lmUI svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* sampul: ukurannya mengikuti ruang yang tersedia */
@@ -4513,9 +4513,8 @@ html.lm #list .line.active .w.sung b{opacity:1;color:var(--hi);text-shadow:0 0 2
 #lmBar button[aria-pressed="true"]{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 #lmBar #lmPlay{width:62px;height:62px;color:#1b2433;background:linear-gradient(160deg,#fff,#dfe6f1);box-shadow:inset 0 2px 0 #fff,inset 0 -4px 10px rgba(60,80,120,.2),0 10px 24px rgba(0,0,0,.28)}
 #lmBar #lmPlay svg{width:26px;height:26px;fill:currentColor;stroke:none}
-#lmBar #lmMode{width:auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);font-weight:600;font-size:.8rem}
 
-#lmWave,#lmExtra,#lmRing,#lmArm,#lmQueue,#lmHead,#lmPick{display:none}
+#lmWave,#lmArm,#lmHead,#lmPick{display:none}
 html.lm #lmPick.on{display:flex;position:fixed;inset:0;z-index:30;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);padding:12px}
 #lmPick > div{width:min(600px,100%);max-height:86dvh;overflow:auto;border-radius:32px;padding:18px;color:#fff;background:linear-gradient(145deg,rgba(60,66,84,.78),rgba(24,26,36,.72))}
 #lmPick h3{margin:0 0 12px}
@@ -4525,9 +4524,9 @@ html.lm #lmPick.on{display:flex;position:fixed;inset:0;z-index:30;align-items:fl
 #lmPick button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.24)}
 
 /* piringan */
-html:is([data-lms="vinil"],[data-lms="biru"],[data-lms="editorial"]) #lmSpin{border-radius:50%;background:repeating-radial-gradient(circle,#0d0d0f 0 2px,#202024 3px 4px);animation:lmspin 8s linear infinite paused}
-html:is([data-lms="vinil"],[data-lms="biru"],[data-lms="editorial"]) #lmImg{position:absolute;left:21%;top:21%;width:58%;height:58%;border-radius:50%}
-html:is([data-lms="vinil"],[data-lms="biru"],[data-lms="editorial"]) #lmArt::after{border-radius:50%;background:conic-gradient(from 20deg,transparent,rgba(255,255,255,.2) 40deg,transparent 80deg 180deg,rgba(255,255,255,.14) 220deg,transparent 260deg)}
+html:is([data-lms="vinil"],[data-lms="editorial"]) #lmSpin{border-radius:50%;background:repeating-radial-gradient(circle,#0d0d0f 0 2px,#202024 3px 4px);animation:lmspin 8s linear infinite paused}
+html:is([data-lms="vinil"],[data-lms="editorial"]) #lmImg{position:absolute;left:21%;top:21%;width:58%;height:58%;border-radius:50%}
+html:is([data-lms="vinil"],[data-lms="editorial"]) #lmArt::after{border-radius:50%;background:conic-gradient(from 20deg,transparent,rgba(255,255,255,.2) 40deg,transparent 80deg 180deg,rgba(255,255,255,.14) 220deg,transparent 260deg)}
 html.lmOn #lmSpin{animation-play-state:running!important}
 @keyframes lmspin{to{transform:rotate(360deg)}}
 
@@ -4535,30 +4534,8 @@ html.lm[data-lms="vinil"]{--tone:#4a5040}
 html[data-lms="vinil"] #lmArm{display:block;position:absolute;z-index:2;right:2%;top:-3%;width:4%;height:52%;border-radius:9px;background:linear-gradient(90deg,#fff,#9a9a9a);box-shadow:0 4px 10px rgba(0,0,0,.4);transform-origin:50% 0;transform:rotate(3deg);transition:transform .6s}
 html.lmOn[data-lms="vinil"] #lmArm{transform:rotate(27deg)}
 
-/* orbit dan vinil biru: satu kolom di tengah */
-html.lm:is([data-lms="orbit"],[data-lms="biru"]) #app{max-width:500px;grid-template-columns:minmax(0,1fr)}
-html:is([data-lms="orbit"],[data-lms="biru"]) .lmName{display:none}
-html:is([data-lms="orbit"],[data-lms="biru"]) #lmArt{--sz:min(100cqw - 20px,100cqh - 14px)}
-html:is([data-lms="orbit"],[data-lms="biru"]) .lmRight .lmVolWrap{visibility:hidden}
-html:is([data-lms="orbit"],[data-lms="biru"]) #list .line{text-align:center;padding:7px 10px}
-html:is([data-lms="orbit"],[data-lms="biru"]) #list .ws{justify-content:center;font-size:calc(clamp(1.05rem,2.7vh,1.4rem) * var(--fs,1))}
-html:is([data-lms="orbit"],[data-lms="biru"]) #list::before,html:is([data-lms="orbit"],[data-lms="biru"]) #list::after{height:11vh}
 
-html.lm[data-lms="orbit"]{--tone:#7d3019}
-html.lm[data-lms="orbit"] #app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,.85fr);grid-template-areas:"top" "list" "bar" "cover"}
-html[data-lms="orbit"] #lmSpin,html[data-lms="orbit"] #lmArt::after{border-radius:50%}
-html[data-lms="orbit"] #lmRing{display:block;position:absolute;z-index:2;inset:4%;border-radius:50%;border:2px solid rgba(255,255,255,.55);transform:rotate(calc(var(--p,0) * 360deg))}
-html[data-lms="orbit"] #lmRing::after{content:'';position:absolute;left:calc(50% - 8px);top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8)}
 
-html.lm[data-lms="biru"]{--tone:#0d2f8a}
-html.lm[data-lms="biru"] #app{row-gap:0;grid-template-rows:auto minmax(0,1fr) minmax(0,.9fr) auto;grid-template-areas:"top" "cover" "list" "bar"}
-html[data-lms="biru"] #lmCover{padding-bottom:8px}
-html[data-lms="biru"] #lmRing{display:block;position:absolute;z-index:2;inset:2%;border-radius:50%;background:conic-gradient(#fff calc(var(--p,0) * 360deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93%);mask:radial-gradient(closest-side,transparent 92%,#000 93%)}
-html[data-lms="biru"] #app #list{background:linear-gradient(160deg,#3d7bff,#1d55f5);-webkit-mask-image:none;mask-image:none;border-radius:34px 34px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-html[data-lms="biru"] #lmBar{max-width:none;background:#1d55f5;border:0;box-shadow:0 18px 40px rgba(0,0,0,.3);border-radius:0 0 34px 34px}
-html[data-lms="biru"] #lmExtra{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-html[data-lms="biru"] #lmBar #lmExtra button{width:auto;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:.74rem;font-weight:600}
-html[data-lms="biru"] #lmBar #lmExtra button[aria-pressed="true"]{background:#fff;color:#1d55f5}
 
 /* kaca ungu: dua panel kaca */
 html.lm[data-lms="kaca"]{--tone:#7666c9}
@@ -4572,29 +4549,27 @@ html[data-lms="kaca"] #app #list{border-radius:34px;padding:0 12px;-webkit-mask-
 /* lensa gelap */
 html.lm[data-lms="lensa"]{--tone:#140c08}
 html[data-lms="lensa"] #lmBg{filter:blur(70px) saturate(1.5) brightness(.34)}
-html.lm[data-lms="lensa"] #app{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "cover list" "cover bar" "queue queue"}
+html.lm[data-lms="lensa"] #app{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "cover list" "cover bar"}
 html[data-lms="lensa"] #lmBar{max-width:none}
 html[data-lms="lensa"] #lmTrack input{position:absolute;inset:0;height:40px;opacity:0;z-index:2}
 html[data-lms="lensa"] #lmWave{display:flex;align-items:center;gap:2px;width:100%;height:40px}
 #lmWave i{flex:1;border-radius:3px;background:rgba(255,255,255,.26)}
 #lmWave i.on{background:#fff}
-html[data-lms="lensa"] #lmQueue{grid-area:queue;display:flex;gap:10px;min-width:0;overflow-x:auto;padding:9px;border-radius:30px;scrollbar-width:none}
-#lmQueue a{flex:none;width:54px;height:54px;border-radius:17px;background:#333 center/cover;border:2px solid transparent}
-#lmQueue a.now{border-color:#fff}
 
 /* editorial terang */
-html.lm[data-lms="editorial"]{--tone:#f3f1ec;--fg:#17150f;--hi:#a23b3b;--glass:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--edge:rgba(23,21,15,.12);--shine:inset 0 1px 0 #fff,0 14px 34px rgba(60,50,30,.16)}
+html.lm[data-lms="editorial"]{--tone:#f3f1ec;--fg:#17150f;--hi:#a23b3b;--glass:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.65));--edge:rgba(23,21,15,.16);--shine:inset 0 1px 0 #fff,0 14px 34px rgba(60,50,30,.16)}
 html[data-lms="editorial"] #lmBg{display:none}
-html.lm[data-lms="editorial"] #app{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "cover head" "cover list" "bar bar"}
+html.lm[data-lms="editorial"] #app{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "cover head" "cover list" "bar list"}
 html[data-lms="editorial"] .lmName{display:none}
-html[data-lms="editorial"] #lmCover{container-type:normal;position:relative;overflow:hidden;margin-left:calc(-1 * clamp(10px,2.5vw,28px))}
-html[data-lms="editorial"] #lmArt{--sz:min(64vw,70vh,760px);position:absolute;right:8%;top:calc(50% - var(--sz) / 2);transform:none}
-html[data-lms="editorial"] #lmHead{display:block;grid-area:head;min-width:0;padding:0 12px}
-#lmHead h2{margin:0;font-size:clamp(1.8rem,5vw,4.2rem);line-height:1;text-transform:uppercase;letter-spacing:-.03em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-lms="editorial"] #lmArt{--sz:min(100cqw - 16px,100cqh - 16px);transform:none}
+html[data-lms="editorial"] #lmHead{display:block;grid-area:head;min-width:0;padding:0 18px}
+#lmHead h2{margin:0;font-size:clamp(1.5rem,2.6vw,2.8rem);line-height:1.12;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #lmHead p{margin:6px 0 0;color:#a23b3b;text-transform:uppercase;font-weight:600;letter-spacing:.08em;font-size:.8rem}
-html[data-lms="editorial"] #list::before,html[data-lms="editorial"] #list::after{height:18vh}
+html[data-lms="editorial"] #list::before,html[data-lms="editorial"] #list::after{height:22vh}
 html[data-lms="editorial"] #list .line.active .w.sung b{text-shadow:none}
-html[data-lms="editorial"] #lmBar{max-width:640px}
+html[data-lms="editorial"] #lmBar #lmPlay{background:#17150f;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+html[data-lms="editorial"] #lmBar input[type=range]::-webkit-slider-thumb{background:#17150f}
+html[data-lms="editorial"] #lmBar input[type=range]::-moz-range-thumb{background:#17150f}
 
 /* HP tegak dan layar sempit: satu kolom */
 @media (max-width:760px),(orientation:portrait){
@@ -4605,18 +4580,15 @@ html[data-lms="editorial"] #lmBar{max-width:640px}
   html:is([data-lms="vinil"],[data-lms="kaca"],[data-lms="lensa"]) #lmCover{flex-direction:column;text-align:center;gap:6px}
   html:is([data-lms="vinil"],[data-lms="kaca"],[data-lms="lensa"]) #lmArt{--sz:min(62vw,25vh)}
   html:is([data-lms="vinil"],[data-lms="kaca"],[data-lms="lensa"]) .lmName{flex:none}
-  html:is([data-lms="orbit"],[data-lms="biru"]) #lmCover{container-type:size;justify-content:center;padding:0}
-  html.lm[data-lms="orbit"] #app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,.8fr);grid-template-areas:"top" "list" "bar" "cover"}
-  html.lm[data-lms="biru"] #app{grid-template-rows:auto minmax(0,1fr) minmax(0,.85fr) auto;grid-template-areas:"top" "cover" "list" "bar"}
   html.lm[data-lms="kaca"] #app{row-gap:10px}
   html[data-lms="kaca"] #lmCover{border:1px solid var(--edge);border-radius:30px}
   html[data-lms="kaca"] #lmBar{border:1px solid var(--edge);border-radius:30px}
-  html.lm[data-lms="lensa"] #app{grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top" "cover" "list" "bar" "queue"}
-  html.lm[data-lms="editorial"] #app{grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "cover head" "list list" "bar bar"}
-  html[data-lms="editorial"] #lmCover{min-height:116px;padding:0}
-  html[data-lms="editorial"] #lmArt{--sz:150px;right:6px}
-  html[data-lms="editorial"] #lmHead{align-self:center;padding:0}
-  #lmHead h2{font-size:clamp(1.4rem,7vw,2.4rem)}
+  html.lm[data-lms="lensa"] #app{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "cover" "list" "bar"}
+  html.lm[data-lms="editorial"] #app{grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "cover" "head" "list" "bar"}
+  html[data-lms="editorial"] #lmCover{justify-content:center}
+  html[data-lms="editorial"] #lmArt{--sz:min(56vw,22vh)}
+  html[data-lms="editorial"] #lmHead{text-align:center;padding:0 8px}
+  #lmHead h2{font-size:clamp(1.2rem,5.6vw,2rem);-webkit-line-clamp:2}
   #list .ws{font-size:calc(clamp(1.25rem,6vw,1.8rem) * var(--fs,1))}
 }
 /* layar pendek (HP miring) */
@@ -4625,19 +4597,18 @@ html[data-lms="editorial"] #lmBar{max-width:640px}
   #lmCover,html[data-lms] #lmCover{container-type:size;display:flex;flex-direction:row;justify-content:flex-start;gap:12px;margin:0;text-align:left}
   html[data-lms] #lmArt{--sz:min(100cqh - 4px,30vw);position:relative;right:auto;top:auto}
   html[data-lms] .lmName{display:block;flex:1}
-  html[data-lms] #lmHead,html[data-lms] #lmQueue,#lmExtra,html[data-lms] #lmExtra,.lmRight .lmVolWrap{display:none}
+  html[data-lms] #lmHead,.lmRight{display:none}
   #lmBar,html[data-lms] #lmBar{padding:6px 14px;gap:2px;border-radius:22px}
   #lmBar #lmPlay{width:46px;height:46px}
   #lmBar button{height:36px;width:36px}
   .lmRight{justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){#lmBg,#lmSpin{animation:none!important}}
-@media (prefers-reduced-transparency:reduce){#lmHome,#lmStyle,#lmBar,#lmQueue,#lmPick > div{background:#232734;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){#lmHome,#lmStyle,#lmBar,#lmPick > div{background:#232734;-webkit-backdrop-filter:none;backdrop-filter:none}}
 html[data-lms="editorial"] #lmSpin{box-shadow:none}
 /* HP kecil: beri ruang lebih untuk lirik */
 @media (orientation:portrait) and (max-height:700px){
-  html[data-lms="lensa"] #lmQueue{display:none}
-  html:is([data-lms="vinil"],[data-lms="kaca"],[data-lms="lensa"]) #lmArt{--sz:18vh}
+    html:is([data-lms="vinil"],[data-lms="kaca"],[data-lms="lensa"]) #lmArt{--sz:18vh}
   #lmBar{padding:8px 14px;gap:2px}
   #lmBar #lmPlay{width:52px;height:52px}
 }
@@ -4645,15 +4616,14 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
 
 <div id="lmUI">
   <div id="lmBg"></div>
-  <a id="lmHome" href="./" target="_top"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Kembali</a>
+  <button type="button" id="lmHome"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Video</button>
   <button type="button" id="lmStyle"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Gaya</button>
   <div id="lmHead"><h2 id="lmTitle3"></h2><p id="lmArtist3"></p></div>
-  <div id="lmCover"><div id="lmArt"><div id="lmSpin"><img id="lmImg" alt="Sampul lagu"></div><div id="lmRing"></div><div id="lmArm"></div></div><div class="lmName"><h2 id="lmTitle"></h2><p id="lmArtist"></p></div></div>
+  <div id="lmCover"><div id="lmArt"><div id="lmSpin"><img id="lmImg" alt="Sampul lagu"></div><div id="lmArm"></div></div><div class="lmName"><h2 id="lmTitle"></h2><p id="lmArtist"></p></div></div>
   <div id="lmBar">
     <div id="lmTrack"><input type="range" id="lmSeek" min="0" max="1" step="0.1" value="0" aria-label="Posisi lagu">
     <div id="lmWave" aria-hidden="true"></div></div>
     <div class="lmTimes" style="width:100%"><span id="lmTime">0:00</span><span id="lmLen">0:00</span></div>
-    <div id="lmExtra"><button type="button" data-j="-10">−10 dtk</button><button type="button" data-r="0.75">×0.75</button><button type="button" data-r="1">×1</button><button type="button" data-r="1.25">×1.25</button><button type="button" data-j="10">+10 dtk</button></div>
     <div class="lmCtl">
       <button type="button" id="lmShuffle" aria-pressed="false" aria-label="Acak"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
       <button type="button" id="lmPrev" aria-label="Lagu sebelumnya"><svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8zM5 19V5"/></svg></button>
@@ -4661,9 +4631,8 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
       <button type="button" id="lmNext" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></svg></button>
       <button type="button" id="lmRepeat" aria-pressed="false" aria-label="Ulangi lagu"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3"/></svg></button>
     </div>
-    <div class="lmRight"><span class="lmVolWrap" style="flex:1"><input type="range" id="lmVol" min="0" max="100" value="100" aria-label="Volume"></span><button type="button" id="lmMode" title="Kembali ke video dan latihan">Video</button></div>
+    <div class="lmRight"><svg aria-hidden="true" style="flex:none" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg><span class="lmVolWrap" style="flex:1"><input type="range" id="lmVol" min="0" max="100" value="100" aria-label="Volume"></span></div>
   </div>
-  <div id="lmQueue" aria-label="Antrean lagu"></div>
   <div id="lmPick" role="dialog" aria-label="Pilih gaya"><div><h3>Pilih gaya pemutar</h3><div class="g"></div></div></div>
 </div>
 
@@ -4671,12 +4640,12 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
 (function () {
   var sp = new URLSearchParams(location.search), id = sp.get('music');
   var direct = /^[\w-]{11}$/.test(id || '');
-  /* juga musik: ?q= yang mengandung "music"/"musik", atau pelajaran dengan category/tags music */
+  /* juga musik: judul (atau nama di ?q=) berisi "official music video", "official lyric(s) video", "lyric video", atau "lyrics" */
   function isMusic() {
     if (direct) return true;
     if (sp.has('film')) return false;
-    if (/musi[ck]/i.test(sp.get('q') || sp.get('v') || '')) return true;
-    return [].some.call(document.querySelectorAll('meta[name="category"], meta[name="keywords"]'), function (m) { return /\bmusi[ck]\b/i.test(m.content); });
+    var teks = (typeof JUDUL === 'string' ? JUDUL : '') + ' | ' + (sp.get('q') || sp.get('v') || '');
+    return /\b(official music video|(official )?lyrics? video|lyrics)\b/i.test(teks.replace(/[-_\/]+/g, ' '));
   }
   var $i = function (x) { return document.getElementById(x); };
   var load = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -4695,8 +4664,11 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
     var t = sp.get('t') || m.t || JUDUL, a = sp.get('a') || m.a || '';
     $i('lmTitle').textContent = t;
     $i('lmArtist').textContent = a;
-    var src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
-    $i('lmImg').src = src; $i('lmBg').style.backgroundImage = 'url("' + src + '")';
+    var base = 'https://i.ytimg.com/vi/' + id + '/', img = $i('lmImg');
+    var kecil = function () { img.onload = img.onerror = null; img.src = base + 'mqdefault.jpg'; $i('lmBg').style.backgroundImage = 'url("' + base + 'mqdefault.jpg")'; };
+    img.onerror = kecil;
+    img.onload = function () { if (img.naturalWidth <= 120) kecil(); else $i('lmBg').style.backgroundImage = 'url("' + img.src + '")'; };
+    img.src = base + 'maxresdefault.jpg';
   }
   /* sebelumnya/berikutnya memakai daftar musik yang tersimpan; urutannya dibekukan selama sesi supaya tidak berputar di dua lagu */
   function queue() {
@@ -4735,13 +4707,11 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
     var pr = len ? Math.min(1, t / len) : 0, root = document.documentElement;
     root.classList.toggle('lmOn', on); root.style.setProperty('--p', pr);
     var bars = $i('lmWave').children; for (var k = 0; k < bars.length; k++) bars[k].className = k / bars.length <= pr ? 'on' : '';
-    document.querySelectorAll('#lmExtra button[data-r]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.r === rate)); });
     var done = ytMode() && yt.getPlayerState() === 0;
     if (done && !ended && document.documentElement.classList.contains('lm')) { if (repeat) { seek(0); play(); } else if (direct) go(1); }
     ended = done;
   }
   var STYLES = [['lirik', 'Lirik besar', 'linear-gradient(175deg,#5f8f74,#3f7893)'], ['vinil', 'Piringan hitam', 'radial-gradient(circle at 30% 50%,#111 26px,#6a705a 27px)'],
-    ['orbit', 'Orbit', 'radial-gradient(circle at 50% 100%,#161616 40px,#7d3019 41px)'], ['biru', 'Vinil biru', 'linear-gradient(#0b2f86 50%,#1d5cff 50%)'],
     ['kaca', 'Kaca ungu', 'linear-gradient(160deg,#6b5fc7,#d7b3e8)'], ['lensa', 'Lensa gelap', 'radial-gradient(circle at 70% 20%,#5a2b14,#0b0908)'], ['editorial', 'Editorial terang', 'radial-gradient(circle at 0 50%,#111 38px,#f3f1ec 39px)']];
   function style(k) {
     if (!STYLES.some(function (x) { return x[0] === k; })) k = 'lirik';
@@ -4760,16 +4730,6 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
     pick.onclick = function (e) { if (e.target === pick) { save('lf:music:style', document.documentElement.getAttribute('data-lms')); pick.classList.remove('on'); } };
     addEventListener('keydown', function (e) { if (e.key === 'Escape') pick.classList.remove('on'); });
     var h = 7; for (var n = 0; n < 56; n++) { h = (h * 31 + id.charCodeAt(n % 11)) % 997; var bar = document.createElement('i'); bar.style.height = (20 + h % 80) + '%'; $i('lmWave').appendChild(bar); }
-    queue().forEach(function (m) {
-      var a = document.createElement('a'); a.href = location.pathname + '?music=' + m.id + '&t=' + encodeURIComponent(m.t || '') + '&a=' + encodeURIComponent(m.a || '');
-      a.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(m.id) + '/mqdefault.jpg")'; a.title = m.t || 'Lagu'; a.setAttribute('aria-label', a.title);
-      if (m.id === id) a.className = 'now'; $i('lmQueue').appendChild(a);
-    });
-    document.querySelectorAll('#lmExtra button').forEach(function (b) {
-      b.onclick = function () {
-        if (b.dataset.j) seek(Math.max(0, Math.min(dur() - 1, time() + +b.dataset.j))); else setRate(+b.dataset.r);
-      };
-    });
     var seen = load('lf:music:style', null);
     style(seen || 'lirik');
   }
@@ -4790,16 +4750,17 @@ html[data-lms="editorial"] #lmSpin{box-shadow:none}
     $i('lmSeek').onchange = function () { drag = false; seek(+this.value); };
     $i('lmVol').oninput = function () { fill(this); if (ytMode()) yt.setVolume(+this.value); };
     fill($i('lmVol'));
-    $i('lmMode').onclick = function () { $i('mVideo').click(); view(false); };
+    $i('lmHome').onclick = function () { $i('mVideo').click(); view(false); };
     app.appendChild($i('lmUI'));
     /* halaman musik langsung masuk mode Audio, tanpa mengubah pilihan untuk video lain */
-    if (isMusic()) { avAudio = true; applyAV(); }
+    avAudio = true; applyAV();
     extras();
     setInterval(frame, 100);
   }
   /* tunggu sampai lirik selesai dimuat (layar pilih lirik tetap seperti biasa) */
   var wait = setInterval(function () { if (!document.querySelector('#list .line')) return;
     clearInterval(wait);
+    if (!isMusic()) return; /* video pelajaran biasa: mode Audio tetap tampilan aslinya */
     if (!direct) id = typeof VIDEO_ID === 'string' && /^[\w-]{11}$/.test(VIDEO_ID) ? VIDEO_ID : '';
     if (id) init(); /* tanpa video YouTube tetap memakai tampilan biasa */ }, 200);
 })();
