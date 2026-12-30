@@ -4,7 +4,7 @@
    Kunci:
      lf:likes   { slug: waktu }
      lf:later   { slug: waktu }
-     lf:hist    [ { s: slug, t: waktu } ]   terbaru di depan, satu entri per slug, maksimal 200
+     lf:hist    [ { s: slug, t: waktu } ]   terbaru di depan, satu entri per slug, maksimal 50
      lf:lists   [ { id, name, items: [slug], at } ]
 
    LFC.isLiked(s) / toggleLike(s)        LFC.isLater(s) / toggleLater(s)
@@ -17,7 +17,7 @@
    Setiap perubahan memicu window event 'lfc:change'. Semua fungsi aman dipanggil kapan saja. */
 (function () {
   'use strict';
-  var K = { like: 'lf:likes', later: 'lf:later', hist: 'lf:hist', lists: 'lf:lists' }, MAXH = 200;
+  var K = { like: 'lf:likes', later: 'lf:later', hist: 'lf:hist', lists: 'lf:lists' }, MAXH = 50;
   function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return false; } try { window.dispatchEvent(new CustomEvent('lfc:change', { detail: { key: k } })); } catch (e) {} return true; }
   var isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
@@ -55,11 +55,11 @@
     nilai: function (kind, benar, total) {
       if (!(total > 0)) return;
       var pct = Math.round(100 * Math.max(0, benar) / total), m = map('lf:lemah');
-      var u = new URLSearchParams(location.search); u.delete('resume'); u.delete('drill');
+      var u = new URLSearchParams(location.search); u.delete('resume'); u.delete('drill'); u.delete('latih');
       var href = location.pathname.split('/').pop() + (String(u) ? '?' + u : ''), id = 'nilai|' + kind + '|' + href, o = m[id];
       if (pct >= 60) { if (!o) return; delete m[id]; }
       else m[id] = { kind: kind, pct: pct, href: href, title: document.title, n: o ? o.n + (Date.now() - o.at > 60000 ? 1 : 0) : 1, at: Date.now() };
-      Object.keys(m).sort(function (a, b) { return m[b].at - m[a].at; }).slice(200).forEach(function (k) { delete m[k]; });
+      Object.keys(m).sort(function (a, b) { return m[b].at - m[a].at; }).slice(100).forEach(function (k) { delete m[k]; });
       wr('lf:lemah', m);
     },
     record: function (s) {
@@ -97,6 +97,18 @@
     listsOf: function (s) { return lists().filter(function (y) { return y.items.indexOf(s) >= 0; }); },
     slug: function () { try { return (new URLSearchParams(location.search).get('q') || '').trim(); } catch (e) { return ''; } }
   };
+
+  /* posisi terakhir: total 50 untuk semua jenis (lf:pos, podcast lf:pos:<ep>, film lokal lf:lokal:pos:<nama>) */
+  try {
+    var pos = map('lf:pos'), md = map('lf:media'), waktu = {}, semua = [];
+    Object.keys(md).forEach(function (k) { var x = md[k] || {}; if (x.ep) waktu['lf:pos:' + x.ep] = +x.at || 0; if (x.file) waktu['lf:lokal:pos:' + x.file] = +x.at || 0; });
+    Object.keys(pos).forEach(function (k) { semua.push({ o: k, at: +(pos[k] && pos[k].at) || 0 }); });
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf('lf:pos:') === 0 || k.indexOf('lf:lokal:pos:') === 0) semua.push({ k: k, at: waktu[k] || 0 }); });
+    if (semua.length > 50) {
+      semua.sort(function (a, b) { return b.at - a.at; }).slice(50).forEach(function (x) { if (x.k) localStorage.removeItem(x.k); else delete pos[x.o]; });
+      localStorage.setItem('lf:pos', JSON.stringify(pos));
+    }
+  } catch (e) {}
 
   /* pemutar (video, audio, bacaan) memuat berkas ini lewat <script data-record>: pelajaran yang dibuka dicatat ke riwayat */
   try {

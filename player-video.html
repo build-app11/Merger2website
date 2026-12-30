@@ -1832,7 +1832,7 @@ function lfPosSave(slug,t,d){try{
   var m=JSON.parse(localStorage.getItem('lf:pos'));if(!m||typeof m!=='object'||Array.isArray(m))m={};
   if(d&&t>=d-5)delete m[slug];   // sudah tamat: kembali mulai dari awal
   else m[slug]={t:Math.floor(t),d:Math.round(d||0),at:Date.now()};
-  var ks=Object.keys(m);if(ks.length>200){ks.sort(function(a,b){return (m[a].at||0)-(m[b].at||0)});ks.slice(0,ks.length-200).forEach(function(k){delete m[k]})}
+  var ks=Object.keys(m);if(ks.length>50){ks.sort(function(a,b){return (m[a].at||0)-(m[b].at||0)});ks.slice(0,ks.length-50).forEach(function(k){delete m[k]})}
   localStorage.setItem('lf:pos',JSON.stringify(m))}catch(e){}}
 function lfMedia(key,o){try{
   var m=JSON.parse(localStorage.getItem('lf:media'));if(!m||typeof m!=='object'||Array.isArray(m))m={};
@@ -4295,7 +4295,7 @@ pbtn.addEventListener('click', (e) => {
   const o = pmenu.hidden; pmenu.hidden = !o; pbtn.setAttribute('aria-expanded', String(o));
 });
 pmenu.addEventListener('click', (e) => { if (e.target.closest('.pitem:not([data-keep])')) closePmenu(); });
-try { if (new URLSearchParams(location.search).get('step') === 'practice') setTimeout(() => { try { if (!dictOn()) setDict(true); if (!dictOn()) pbtn.click(); } catch (e) { try { pbtn.click(); } catch (e2) {} } }, 700); } catch (e) {}   // dari path: langsung masuk Dictation (tanpa izin mikrofon); bila tak ada baris, menu Practice dibuka
+try { if (new URLSearchParams(location.search).get('step') === 'practice' || new URLSearchParams(location.search).get('latih') === 'Dictation') setTimeout(() => { try { if (!dictOn()) setDict(true); if (!dictOn()) pbtn.click(); } catch (e) { try { pbtn.click(); } catch (e2) {} } }, 700); } catch (e) {}   // dari path: langsung masuk Dictation (tanpa izin mikrofon); bila tak ada baris, menu Practice dibuka
 document.addEventListener('click', (e) => { if (!pmenu.hidden && !e.target.closest('#pwrap')) closePmenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePmenu(); });
 

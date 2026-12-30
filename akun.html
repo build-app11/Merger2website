@@ -1935,7 +1935,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
   const history_ = () => {
     const md = media(), pos = lsGet('lf:pos') || {};
     const a = LFC.history().filter(h => !md[h.s]).map(h => ({ s: h.s, at: +(h.at || h.t || (pos[h.s] && pos[h.s].at) || 0) }));
-    return a.concat(Object.keys(md).map(s => ({ s, at: md[s].at || 0 }))).sort((p, q) => q.at - p.at).map(h => h.s);
+    return a.concat(Object.keys(md).map(s => ({ s, at: md[s].at || 0 }))).sort((p, q) => q.at - p.at).slice(0, 50).map(h => h.s);
   };
   const dropMedia = s => { const m = media(); if (s) delete m[s]; try { localStorage.setItem('lf:media', JSON.stringify(s ? m : {})); } catch (e) {} };
   const mediaPos = (s, x) => {
@@ -2371,12 +2371,12 @@ addEventListener('DOMContentLoaded', function () {
   const el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
   function list() {
     let m = {}; try { m = JSON.parse(localStorage.getItem('lf:lemah')) || {}; } catch (e) {}
-    const a = Object.values(m).filter(x => x && x.pct < 60).sort((p, q) => p.pct - q.pct || q.at - p.at);
+    const a = Object.values(m).filter(x => x && x.pct < 60).sort((p, q) => q.at - p.at).slice(0, 100).sort((p, q) => p.pct - q.pct || q.at - p.at);
     box.textContent = '';
     if (!a.length) return box.append(el('p', 'Belum ada latihan di bawah 60%.'));
     const ul = el('ul'); ul.style.cssText = 'max-height:260px;overflow:auto;padding-left:18px';
     a.forEach(x => {
-      const li = el('li'), go = el('a', 'Ulangi latihan'); go.href = x.href;
+      const li = el('li'), go = el('a', 'Ulangi latihan'); go.href = x.href + (x.href.indexOf('?') < 0 ? '?' : '&') + 'latih=' + encodeURIComponent(x.kind);
       li.append(el('b', x.kind + ' ' + x.pct + '%'), el('small', ' · ' + x.title + ' · ' + x.n + '× di bawah 60% · '), go); ul.append(li);
     });
     box.append(ul);

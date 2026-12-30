@@ -2535,7 +2535,7 @@ function lfPosSave(slug,t,d){try{
   var m=JSON.parse(localStorage.getItem('lf:pos'));if(!m||typeof m!=='object'||Array.isArray(m))m={};
   if(d&&t>=d-5)delete m[slug];   // sudah tamat: kembali mulai dari awal
   else m[slug]={t:Math.floor(t),d:Math.round(d||0),at:Date.now()};
-  var ks=Object.keys(m);if(ks.length>200){ks.sort(function(a,b){return (m[a].at||0)-(m[b].at||0)});ks.slice(0,ks.length-200).forEach(function(k){delete m[k]})}
+  var ks=Object.keys(m);if(ks.length>50){ks.sort(function(a,b){return (m[a].at||0)-(m[b].at||0)});ks.slice(0,ks.length-50).forEach(function(k){delete m[k]})}
   localStorage.setItem('lf:pos',JSON.stringify(m))}catch(e){}}
 function lfPosGet(slug){try{var m=JSON.parse(localStorage.getItem('lf:pos')),p=m&&m[slug];return p&&p.t>3&&!(p.d&&p.t>=p.d-5)?p:null}catch(e){return null}}
 function lfResumeAsked(){try{return new URLSearchParams(location.search).get('resume')==='1'}catch(e){return false}}
@@ -2963,5 +2963,11 @@ html .w.on .t{color:var(--ink)}
 <script src="lf-tour.js" defer></script>
 <script src="lf-player.js" defer></script>
 <script src="lf-coach.js" defer></script>
+<script>
+/* dari akun (Kelemahan): ?latih=jenis langsung memulai latihannya */
+(()=>{const v={'Isi bagian kosong':'fib','Sorot kata salah':'hiw','Pilih kata (grammar)':'dnd','Susun kata':'order','Dengar & pilih kalimat':'pick'}[new URLSearchParams(location.search).get('latih')];
+if(!v)return;let n=0;const w=setInterval(()=>{const m=document.querySelector('[data-a="pmode"][data-v="'+v+'"]'),go=document.querySelector('[data-a="pstart"]');
+if(m&&go&&document.querySelector('.w')){clearInterval(w);m.click();go.click()}else if(++n>60)clearInterval(w)},300)})();
+</script>
 </body>
 </html>

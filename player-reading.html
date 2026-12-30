@@ -722,7 +722,7 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* posisi terakhir untuk "Lanjutkan" dari Riwayat (akun.html): lf:pos[slug] = { p: indeks paragraf, pn: nomor paragraf isi, at: waktu }.
    Berbagi lf:pos dengan pemutar audio/video; hanya 200 pelajaran terakhir yang disimpan. Lanjut hanya jika dibuka dengan ?resume=1. */
-const LF_POS_MAX=200;
+const LF_POS_MAX=50;
 let RESUME=false,POSOK=true;try{RESUME=new URLSearchParams(location.search).get('resume')==='1'}catch(e){}
 function lfPosGet(slug){try{const m=JSON.parse(localStorage.getItem('lf:pos')),p=m&&m[slug];return p&&p.p>=1?p:null}catch(e){return null}}
 function lfPosSave(i){try{
@@ -3388,7 +3388,7 @@ function fbDraw(){
     const cs=mk('div','fbcs');S.bank.forEach(x=>cs.appendChild(fbChip(S,x)));bk.appendChild(cs);box.appendChild(bk);
   }
   const n=S.blanks.length,right=S.blanks.filter(b=>fbVal(S,b.id).toLowerCase()===b.ans.toLowerCase()).length;
-  chk.textContent=S.checked&&!S.shown?'Perbaiki':'Cek jawaban';if(S.checked&&!S.shown)window.LFC&&LFC.nilai&&LFC.nilai('Isian bacaan',right,n);
+  chk.textContent=S.checked&&!S.shown?'Perbaiki':'Cek jawaban';if(S.checked&&!S.shown)window.LFC&&LFC.nilai&&LFC.nilai(dd?'Isi kosong: dropdown':'Isi kosong: seret',right,n);
   $('fbShow').hidden=!(S.checked&&!S.shown&&right<n);
   if(S.checked){
     const f=mk('div','rofb '+(S.shown||right===n?'ok':'bad'));f.setAttribute('role','status');
@@ -4205,6 +4205,9 @@ document.querySelectorAll('.sptab').forEach(b=>b.onclick=()=>spTab(b.dataset.sp)
 document.querySelectorAll('.spc').forEach(b=>b.onclick=()=>{if(b.disabled)return;SPSEL=b.dataset.t;spRefresh()});
 $('spGo').onclick=()=>{if(!SPSEL)return;setPanel(false);roOpen(SPSEL)};
 $('tabWr').onclick=()=>setTab('wr');
+/* dari akun (Kelemahan): ?latih=jenis langsung membuka latihannya */
+{const tab={'Urutan paragraf':'ro','Pemahaman':'mc','Isi kosong: dropdown':'dd','Isi kosong: seret':'dn','Menulis':'wr'}[new URLSearchParams(location.search).get('latih')];
+if(tab){let n=0;const w=setInterval(()=>{if(D){clearInterval(w);roOpen(tab)}else if(++n>60)clearInterval(w)},300)}}
 $('tabRo').onclick=()=>setTab('ro');$('tabMc').onclick=()=>setTab('mc');$('tabDd').onclick=()=>setTab('dd');$('tabDn').onclick=()=>setTab('dn');
 $('fbCheck').onclick=fbCheck;$('fbShow').onclick=fbShow;$('fbNew').onclick=fbNew;
 /* jumlah soal dipilih di Pengaturan › Practice; soal dibuat ulang saat Mulai practice */
