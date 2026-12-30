@@ -104,19 +104,33 @@ main:has(#pairCard[hidden])>.card{grid-column:1/-1}
 
   /* pasangan minimal (hanya English): [id, bunyi A, bunyi B, pasangan kata...] */
   const CONTRASTS = [
-    ['i', 'iː', 'ɪ', 'sheep ship|seat sit|leave live|feel fill|heel hill'],
-    ['th', 'θ', 't', 'thin tin|three tree|thank tank|bath bat|math mat'],
-    ['ths', 'θ', 's', 'think sink|thick sick|mouth mouse|path pass'],
-    ['dh', 'ð', 'd', 'they day|then den|those doze|breathe breed'],
-    ['sh', 'ʃ', 's', 'she see|ship sip|shoe sue|shell sell'],
-    ['v', 'v', 'f', 'van fan|vine fine|leave leaf|save safe'],
-    ['ae', 'æ', 'ɛ', 'bad bed|man men|sand send|pan pen'],
-    ['au', 'æ', 'ʌ', 'cat cut|hat hut|cap cup|bag bug'],
-    ['rl', 'r', 'l', 'right light|road load|rice lice|correct collect'],
-    ['u', 'uː', 'ʊ', 'pool pull|fool full|Luke look'],
-    ['ch', 'tʃ', 'ʃ', 'chair share|cheap sheep|watch wash|chip ship'],
-    ['z', 'z', 's', 'zoo sue|prize price|eyes ice|zip sip'],
-    ['ng', 'ŋ', 'n', 'sing sin|thing thin|wing win|rang ran']
+    ['i', 'iː', 'ɪ', 'sheep ship|seat sit|leap lip|feel fill|heel hill|beat bit|peak pick|deed did|sleep slip|green grin|steal still|wheel will|least list|leaving living|feet fit|reach rich|heat hit|field filled|seek sick|meal mill|seen sin|cheap chip|feeling filling|meals mills|beats bits|heating hitting|seats sits|seeks six|reed rid|heels hills|deep dip|scenes sins|teen tin|bean bin|gene jin|cheek chick|eats its|feast fist|peaks picks'],
+    ['th', 'θ', 't', 'thin tin|three tree|thank tank|bath bat|math mat|thought taught|theme team|thread tread|faith fate|both boat|tooth toot|through true|fourth fort|thanks tanks|path pat|themes teams|booth boot|ruth root|tenth tent|beth bet|thrust trust|thick tick|heath heat|thigh tie|wrath rat|baths bats|thighs ties|hath hat|themed teamed'],
+    ['ths', 'θ', 's', 'think sink|thick sick|mouth mouse|path pass|thank sank|thumb sum|thing sing|worth worse|truth truce|tenth tense|fourth force|faith face|theme seem|thought sought|growth gross|math mass|thin sin|themes seems|myth miss|themed seemed|things sings|thinking sinking|thickness sickness|thigh sigh|theorem serum|thumbs sums|thighs size'],
+    ['dh', 'ð', 'd', 'they day|then den|those doze|breathe breed|than Dan|there dare|though dough|worthy wordy|loathe load|thy die|breathing breeding|heather header|thee dee|this dis|thou dow'],
+    ['sh', 'ʃ', 's', 'she see|ship sip|shoe sue|shell sell|sheet seat|shock sock|shore sore|mesh mess|leash lease|short sort|shoot suit|shame same|shake sake|shed said|shine sign|sheets seats|shield sealed|shaw saw|shorts sorts|shelf self|shining signing|clash class|shoots suits|shy sigh|shells cells|shuttle subtle|shave save|rushed rust|dish dis|crushed crust|shale sale|shin sin|showing sewing|chic seek|partial parcel|shaved saved|shaving saving|shines signs'],
+    ['v', 'v', 'f', 'van fan|vine fine|leave leaf|save safe|vast fast|veil fail|view few|prove proof|believe belief|serve surf|have half|divine define|rival rifle|very fairy|vinyl final|rev ref|vault fault|rivals rifles|viewer fewer|dev deaf|serving surfing|vest fest|vocal focal|viewed feud|views fuse|vile file'],
+    ['ae', 'æ', 'ɛ', 'bad bed|man men|sand send|pan pen|had head|sat set|pat pet|band bend|laughed left|flash flesh|gas guess|sad said|mass mess|latter letter|ban ben|matt met|shall shell|bat bet|blast blessed|cant kent|brad bread|bag beg|hack heck|mansion mention|dan den|san sen|tan ten|dance dense|track trek|land lend|sack sec|lad led|rack wreck|mad med|bath beth|jam gem|landing lending|batting betting|bats bets|sands sends'],
+    ['au', 'æ', 'ʌ', 'cat cut|hat hut|cap cup|bag bug|ran run|lack luck|match much|ankle uncle|drank drunk|track truck|staff stuff|san son|fan fun|sam some|dan done|cats cuts|apps ups|bat but|drag drug|hang hung|tracks trucks|crash crush|dam dumb|mad mud|caps cups|backs bucks|cam come|bad bud|stack stuck|bags bugs|crashed crushed|back buck|tan ton|sack suck|sang sung|yang young|lang lung|tab tub'],
+    ['rl', 'r', 'l', 'right light|road load|rice lice|correct collect|pray play|crowd cloud|fry fly|grass glass|wrist list|arrive alive|pirate pilot|wrong long|rate late|red led|hair hell|war wall|wear well|fair fell|core call|rise lies|beer bill|poor pool|fear fill|ray lay|rights lights|force false|row low|sort salt|bear bell|wars walls|rain lane|rock lock|mirror miller|fort fault|agree ugly|readers leaders|bro blow|share shell|reader leader|dare del'],
+    ['u', 'uː', 'ʊ', 'pool pull|fool full|Luke look|suit soot|stewed stood|pools pulls'],
+    ['ch', 'tʃ', 'ʃ', 'chair share|cheap sheep|watch wash|chip ship|choose shoes|chop shop|cheese she’s|match mash|witch wish|catch cash|chose shows|chips ships|watching washing|cheat sheet|chairs shares|cheer sheer|ditch dish|march marsh|batch bash|cha shah|chin shin|cheek chic|chew shoe|hatch hash'],
+    ['z', 'z', 's', 'zoo sue|prize price|eyes ice|zip sip|lies lice|peas peace|rise rice|lose loose|buzz bus|ones once|laws loss|plays place|raise race|phase face|falls false|raising racing|jews juice|pays pace|grows gross|sins since|sees cease|peers pierce|fears fierce|tens tense|knees niece|dies dice|spies spice|lays lace|pens pence|zinc sink|scares scarce'],
+    ['ng', 'ŋ', 'n', 'sing sin|thing thin|wing win|rang ran|bang ban|sung sun|king kin|ping pin|wings wins|tongue ton|sang san|long lawn|ing inn|sings sins|banging banning|dang dan|bing bin'],
+    ['fp', 'f', 'p', 'fan pan|fin pin|fast past|coffee copy|leaf leap|cuff cup|fool pool|free pre|foot put|full pull|fair pair|chief cheap|fort port|fashion passion|face pace|defending depending|found pound|fact packed|phrase praise|fit pit|phase pays|fat pat|fix picks|defend depend|laugh lap|physician position|far par|fear peer|file pile|cliff clip|fig pig|four pour|fail pale|fairy perry|faster pastor|fill pill|fork pork|fur per|shift shipped|fears peers'],
+    ['vb', 'v', 'b', 'van ban|vest best|very berry|vote boat|curve curb|votes boats|varied buried|marvel marble|vet bet|vent bent|veil bail'],
+    ['vw', 'v', 'w', 'vest west|vine wine|veil whale|vet wet|vow wow|verse worse|vent went'],
+    ['pb', 'p', 'b', 'pin bin|pack back|cap cab|rope robe|rapid rabid|paul ball|pay bay|pair bear|push bush|pet bet|path bath|pro bro|pan ban|pace base|pen ben|poll bowl|pull bull|pound bound|punch bunch|simple symbol|pit bit|packed backed|pat bat|pie buy|played blade|lap lab|par bar|peer beer|pig big|pressed breast|pairs bears|pride bride|packing backing|pills bills|harper harbor|pill bill|pad bad|pale bail|pond bond'],
+    ['td', 't', 'd', 'ten den|bat bad|write ride|seat seed|coat code|set said|got god|heart hard|town down|site side|sent send|let led|built build|wrote road|spent spend|hurt heard|great grade|bet bed|eight aid|try dry|joint joined|plant planned|feet feed|grant grand|sat sad|late laid|matt mad|mate made|plate played|brought broad|hat had|height hide|state stayed|tie die|writing riding|tied died|true drew|fort ford|threat thread|kit kid'],
+    ['kg', 'k', 'g', 'coat goat|cold gold|back bag|pick pig|lock log|clue glue|came game|class glass|card guard|crew grew|coal goal|cap gap|coast ghost|creek greek|cards guards|cave gave|leak league|anchor anger|cage gauge|cut gut|buck bug|ankle angle|kane gain|chi guy|come gum|kay gay|crane grain|caps gaps|duck dug|rick rig|calories galleries|decree degree|crow grow|cuts guts|crab grab|core gore|coats goats|beck beg|mac mag'],
+    ['jch', 'dʒ', 'tʃ', 'jeep cheap|gin chin|badge batch|ridge rich|large larch|jews choose|jane chain|jerry cherry|surge search|jill chill|joke choke|jess chess|jew chew|junk chunk'],
+    ['jy', 'dʒ', 'j', 'jet yet|joke yolk|jail Yale|Jess yes|jay yea|jew you|gel yell|gen yen'],
+    ['ei', 'eɪ', 'ɛ', 'late let|wait wet|pain pen|taste test|paper pepper|raid red|based best|main men|sale sell|later letter|waste west|sales cells|age edge|date debt|take tech|fail fell|laid led|mate met|trained trend|saint sent|tail tell|jane gen|sake sec|wales wells|shade shed|haven heaven|tales tells|tastes tests|bailey belly|bail bell|dates debts|sailing selling|dale del|lanes lens|kane ken|chase chess|hail hell|raids reds|made med|fade fed'],
+    ['ou', 'oʊ', 'ɔː', 'coat caught|boat bought|low law|so saw|woke walk|bowl ball|cold called|whole hall|coal call|poll paul|shown sean|show shaw|toll tall|drone drawn|pose pause|joe jaw|loan lawn|mode mod|flows flaws|holes halls|bold bald|stole stall|bowls balls|toast tossed|holt halt|mole mall|soul saul|flow flaw'],
+    ['ah', 'ʌ', 'ɑː', 'hut hot|cut cot|luck lock|nut not|duck dock|color collar|none non|shut shot|stuck stock|done don|mum mom|buddy body|cup cop|bucks box|cups cops|sucks socks|gut got|rub rob|dull doll|jun john|fund fond|buddies bodies|one wan|ups ops|wondering wandering|dumb dom|addition audition|wonder wander|bunny bonnie|pup pop|nuts knots|rum rom|suck sock'],
+    ['er', 'ɝ', 'ɑːr', 'hurt heart|firm farm|stir star|heard hard|fur far|hurts hearts|per par|firms farms|burn barn|burke bark|further farther|borough borrow|curved carved|surrey sorry|bird barred|stirring starring|perks parks|burton barton|persons parsons'],
+    ['mn', 'm', 'n', 'some sun|ram ran|seem seen|game gain|term turn|might night|mine nine|more nor|met net|terms turns|sam san|seems scenes|dumb done|merely nearly|team teen|warm worn|games gains|mobile noble|male nail|dam dan|motion notion|teams teens|screaming screening|scream screen|gaming gaining|mere near|moon noon|medium median|spam span|warming warning|males nails|messed nest|meet neat|beam bean|gym jin|came kane|lame lane|gum gun|scam scan|meme mean'],
+    ['thf', 'θ', 'f', 'three free|thin fin|thought fought|death deaf|Ruth roof|author offer|authors offers|thirst first|hath half']
   ];
 
   /* ---------- suara contoh (bawaan perangkat) ---------- */
@@ -213,14 +227,18 @@ main:has(#pairCard[hidden])>.card{grid-column:1/-1}
     const rank = c => { const i = ss.findIndex(s => s.ipa === c[1] || s.ipa === c[2]); return i < 0 ? 999 : i; };
     return CONTRASTS.slice().sort((a, b) => rank(a) - rank(b));
   }
-  let cur = null, target = '', right = 0, total = 0, answered = false;
+  let cur = null, target = '', right = 0, total = 0, answered = false, deck = [];
   function pick(id) {
-    cur = CONTRASTS.find(c => c[0] === id); right = total = 0;
+    cur = CONTRASTS.find(c => c[0] === id); right = total = 0; deck = [];
     document.querySelectorAll('#contrasts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     next();
   }
   function next() {
-    const pairs = cur[3].split('|'), pair = pairs[Math.floor(Math.random() * pairs.length)].split(' ');
+    if (!deck.length) { // kocok, supaya tidak ada pasangan yang terulang sebelum semua muncul
+      deck = cur[3].split('|');
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    }
+    const pair = deck.pop().split(' ');
     target = pair[Math.floor(Math.random() * 2)]; answered = false;
     $('#pMsg').textContent = ''; $('#pSpeak').replaceChildren();
     $('#pScore').textContent = total ? right + ' dari ' + total + ' benar' : '';
