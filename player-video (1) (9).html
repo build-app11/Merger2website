@@ -4664,6 +4664,22 @@ html[data-lms="lanskap"] #lmPrev svg,html[data-lms="lanskap"] #lmNext svg{fill:c
   html[data-lms="lanskap"] #list .line{padding:6px 12px}
   html[data-lms="lanskap"] .lmTimes{display:none}
 }
+/* lanskap mendatar: piringan jadi setengah lingkaran menempel di tepi kiri layar */
+@media (orientation:landscape){
+  html[data-lms="lanskap"]{--lpd:min(96vh,80vw);--lpd:min(96dvh,80vw)}
+  html.lm[data-lms="lanskap"] #app{grid-template-columns:calc(var(--lpd) / 2) minmax(0,1fr)}
+  html[data-lms="lanskap"] #lmCover{container-type:normal}
+  html[data-lms="lanskap"] #lmArt{--sz:var(--lpd);position:fixed;left:calc(var(--lpd) / -2);top:calc(50% - var(--lpd) / 2)}
+}
+/* lanskap di HP (layar tegak): setengah lingkaran menempel di tepi atas */
+@media (orientation:portrait){
+  html[data-lms="lanskap"]{--lpd:min(100vw,60vh);--lpd:min(100vw,60dvh)}
+  html.lm[data-lms="lanskap"] #app{grid-template-rows:auto max(0px,calc(var(--lpd) / 2 - 56px)) auto minmax(0,1fr) auto}
+  html[data-lms="lanskap"] #lmCover{container-type:normal;padding:0}
+  html[data-lms="lanskap"] #lmArt{--sz:var(--lpd);position:fixed;left:calc(50% - var(--lpd) / 2);top:calc(var(--lpd) / -2)}
+  html[data-lms="lanskap"] #lmArm{right:3%;top:64%;height:24%;transform:rotate(12deg)}
+  html.lmOn[data-lms="lanskap"] #lmArm{transform:rotate(45deg)}
+}
 </style>
 
 <div id="lmUI">
