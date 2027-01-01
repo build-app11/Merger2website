@@ -1,35 +1,36 @@
 #!/usr/bin/env python3
-"""Ganti judul yang masih berupa ID video dengan judul asli YouTube.
+"""Ganti judul yang masih berupa ID video dengan judul asli YouTube (tanpa API key).
 
-Jalankan dari folder utama proyek (yang berisi folder data/):
-    python perbaiki_judul.py                 -> memakai data/index.json
-    python perbaiki_judul.py path/index.json
+    python3 perbaiki_judul.py data/index.json
 Hanya kolom "title" yang diubah. slug, videoId, dan nama file tetap.
 """
-import json, shutil, sys, time, urllib.error, urllib.parse, urllib.request
+import json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 
-def judul_youtube(video_id):
-    url = "https://www.youtube.com/oembed?" + urllib.parse.urlencode(
-        {"url": "https://www.youtube.com/watch?v=" + video_id, "format": "json"})
-    for percobaan in range(3):
+def ambil_judul(video_id):
+    """Coba YouTube dulu, lalu noembed.com (layanan pihak ketiga, tanpa kunci)."""
+    video = "https://www.youtube.com/watch?v=" + video_id
+    alasan = []
+    for nama, alamat in (("youtube", "https://www.youtube.com/oembed?format=json&"),
+                         ("noembed", "https://noembed.com/embed?")):
+        req = urllib.request.Request(alamat + urllib.parse.urlencode({"url": video}),
+                                     headers={"User-Agent": "Mozilla/5.0"})
         try:
-            with urllib.request.urlopen(url, timeout=20) as r:
-                return json.load(r)["title"].strip()
+            with urllib.request.urlopen(req, timeout=20) as r:
+                hasil = json.load(r)
+            if str(hasil.get("title", "")).strip():
+                return hasil["title"].strip(), ""
+            alasan.append(f"{nama}: {hasil.get('error', 'tanpa judul')}")
         except urllib.error.HTTPError as e:
-            if e.code in (400, 401, 403, 404):   # video privat / dihapus
-                return None
-        except (OSError, ValueError, KeyError):
-            pass
-        time.sleep(2 * (percobaan + 1))
-    return None
+            alasan.append(f"{nama}: HTTP {e.code}")
+        except (OSError, ValueError) as e:
+            alasan.append(f"{nama}: {e}")
+    return None, "; ".join(alasan)
 
 
-def simpan(path, isi):
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(isi, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(path)
+def simpan(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -37,32 +38,22 @@ def main():
     data = json.loads(path.read_text(encoding="utf-8"))
     rusak = [x for x in data["lessons"]
              if x.get("videoId") and x.get("title", "").strip() in ("", x["videoId"])]
-    print(len(rusak), "judul perlu diperbaiki")
-    if not rusak:
-        return
+    print(len(rusak), "judul perlu diperbaiki", flush=True)
 
-    cadangan = path.with_name(path.name + ".bak")
-    if not cadangan.exists():
-        shutil.copy2(path, cadangan)
-
-    gagal = []
+    berhasil = 0
     for n, pelajaran in enumerate(rusak, 1):
-        judul = judul_youtube(pelajaran["videoId"])
+        judul, alasan = ambil_judul(pelajaran["videoId"])
         if judul:
             pelajaran["title"] = judul
-            print(f"[{n}/{len(rusak)}] {pelajaran['videoId']} -> {judul}")
-        else:
-            gagal.append(pelajaran["videoId"])
-            print(f"[{n}/{len(rusak)}] {pelajaran['videoId']} GAGAL")
-        if n % 25 == 0:
-            simpan(path, data)
-        time.sleep(0.2)
-    simpan(path, data)
+            berhasil += 1
+        print(f"[{n}/{len(rusak)}] {pelajaran['videoId']} -> {judul or 'GAGAL (' + alasan + ')'}", flush=True)
+        time.sleep(1)
+    if berhasil:
+        simpan(path, data)
 
-    print(f"\nSelesai: {len(rusak) - len(gagal)} diperbaiki, {len(gagal)} gagal.")
-    if gagal:
-        print("Gagal (jalankan lagi, atau cek apakah videonya privat/dihapus):")
-        print("\n".join(gagal))
+    print(f"Selesai: {berhasil} diperbaiki, {len(rusak) - berhasil} gagal.")
+    if rusak and not berhasil:
+        sys.exit("Tidak ada judul yang berhasil diambil.")
 
 
 if __name__ == "__main__":
