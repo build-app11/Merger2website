@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   perbaiki:
@@ -19,3 +20,7 @@ jobs:
           git add data/index.json
           git diff --cached --quiet || git commit -m "Perbaiki judul pelajaran"
           git push
+      - name: Bangun ulang GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
