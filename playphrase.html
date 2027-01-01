@@ -60,7 +60,8 @@ header{grid-area:head;display:flex;align-items:center;justify-content:space-betw
 
 /* ---- pemutar + kontrol (selalu selebar video) ---- */
 .player{grid-area:player;justify-self:center;position:relative;background:#000;aspect-ratio:16/9;width:calc(100% - 2*var(--gut));width:var(--pw);margin:6px 0 0;border:2.5px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);overflow:hidden}
-.player #yt,.player iframe{position:absolute;inset:0;width:100%;height:100%}
+.player #yt,.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%}
+.player video{background:#000;object-fit:contain}
 .shield{position:absolute;inset:0;z-index:2;cursor:pointer;display:flex;align-items:center;justify-content:center;background:transparent;user-select:none}
 .shield.cover{background:#000}
 .shield .big{display:none;width:clamp(52px,12vw,72px);height:clamp(52px,12vw,72px);border-radius:50%;background:var(--yellow);border:2.5px solid var(--line);box-shadow:4px 4px 0 var(--shadow);color:var(--on);font-size:clamp(20px,4.5vw,28px);align-items:center;justify-content:center;padding-left:5px}
@@ -472,7 +473,7 @@ main{animation:lfin .45s cubic-bezier(.2,.7,.2,1) both}
     </div>
   </header>
 
-  <div class="player"><div id="yt"></div><div class="shield cover show" id="shield"><span class="big">▶</span></div><div class="reader" id="reader" hidden>
+  <div class="player"><div id="yt"></div><video id="film" playsinline preload="auto" hidden></video><div class="shield cover show" id="shield"><span class="big">▶</span></div><div class="reader" id="reader" hidden>
     <div class="rd-top">
       <span class="rd-src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg><span id="rdSrcT">Bacaan</span></span>
       <span class="rd-tools"><button type="button" id="fMinus" aria-label="Perkecil teks">A−</button><button type="button" id="fPlus" aria-label="Perbesar teks">A+</button></span>
@@ -535,7 +536,10 @@ let ytPlayer = null, ytReady = false, pending = null;
 let mode = 'video';       // 'video' | 'read' | 'web'
 let readCorpus = [];      // semua paragraf dari materi bacaan (type: "read")
 let okV = 0, okR = 0;
-const idleStatus = () => mode === 'read' ? `${okR} bacaan • ${readCorpus.length} paragraf` : `${okV} video • ${corpus.length} kalimat`;
+let filmLines = [], filmN = 0;   // subtitle film yang tersimpan di perangkat (dari pemutar film)
+const videoSrc = () => filmLines.concat(corpus);
+const idleStatus = () => mode === 'read' ? `${okR} bacaan • ${readCorpus.length} paragraf`
+  : `${okV} video${filmN ? ` • ${filmN} film` : ''} • ${corpus.length + filmLines.length} kalimat`;
 const BOOK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>';
 
 /* ---------- Cache di perangkat (IndexedDB) ----------
@@ -663,6 +667,51 @@ async function loadKind(kind){
   }
 }
 
+/* ---------- Film di perangkat ----------
+   Pemutar film (player-video) menyimpan video + subtitle di IndexedDB 'lf-lokal' dan daftarnya di localStorage 'lf:films'.
+   Di sini hanya dibaca; tidak ada yang diunggah atau diubah. */
+function filmGet(id){
+  return new Promise((ok, no) => {
+    const o = indexedDB.open('lf-lokal', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('f');
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const db = o.result, q = db.transaction('f').objectStore('f').get(id);
+      q.onsuccess = () => { db.close(); ok(q.result); };
+      q.onerror = () => { db.close(); no(q.error); };
+    };
+  });
+}
+const filmListRaw = () => { try{ return localStorage.getItem('lf:films') || '[]'; }catch(e){ return '[]'; } };
+let filmSig = '';
+async function loadFilms(){
+  const raw = filmListRaw();
+  if(raw === filmSig) return;
+  filmSig = raw;
+  let list = []; try{ list = JSON.parse(raw) || []; }catch(e){}
+  const lines = []; let n = 0;
+  for(const f of list){
+    let d = null; try{ d = await filmGet(f.id); }catch(e){}
+    if(!d || !Array.isArray(d.lines)) continue;
+    n++;
+    d.lines.forEach(l => {
+      if(!l.text) return;
+      const end = l.end > l.start ? Math.min(l.end, l.start + MAX_LEN) : l.start + LAST_LINE_LEN;
+      lines.push({film: f.id, slug: f.id, title: d.nama, start: l.start, end, text: l.text, ipa: ''});
+    });
+  }
+  if(raw !== filmSig) return;                     // daftar berubah lagi saat dibaca
+  filmLines = lines; filmN = n; topCache = {n: -1, words: []};
+  if(mode !== 'video') return;
+  const q = $('q').value;
+  if(q.trim()) search(q, cur >= 0, true); else { showSuggestions(); $('status').textContent = idleStatus(); }
+  // klip yang sedang diputar tetap disorot walau urutan daftar bergeser
+  if(playing && results.length){
+    cur = results.findIndex(r => r.slug === playing.slug && r.start === playing.start);
+    render(); scrollToCurrent();
+  }
+}
+
 /* ---------- Saran kata ---------- */
 const STOP = new Set('the a an and or but to of in on at for with is are was were be been i you he she it we they me my your this that so do does did not no yes have has had will would can just like as if then than there what when who how its'.split(' '));
 let topCache = {n: -1, words: []};
@@ -677,7 +726,7 @@ function showSuggestions(){
     words = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);
     $('chips').dataset.mode = 'next';
   } else {
-    const src = mode === 'read' ? readCorpus : corpus;
+    const src = mode === 'read' ? readCorpus : videoSrc();
     if(topCache.n !== src.length || topCache.m !== mode){  // hitung sekali saja, bukan tiap ketikan
       const freq = {};
       src.forEach(c => (c.text.toLowerCase().match(/[a-z']+/g) || []).forEach(w => {
@@ -755,6 +804,7 @@ function search(raw, keep, quiet){
   // saring cepat dulu dengan includes() pada kata terpanjang, baru regex pada kandidat yang tersisa
   const key = q.toLowerCase().split(/\s+/).sort((a,b)=>b.length-a.length)[0];
   results = []; qKey = key;
+  if(mode === 'video') matchFrom(filmLines, 0);               // klip film tampil paling atas
   matchFrom(src, 0); scanFrom = src.length;
   if(!keep) cur = -1;
   render();
@@ -796,7 +846,7 @@ function fmt(t){ t = Math.floor(t); return Math.floor(t/60) + ':' + String(t%60)
 /* Daftar digambar bertahap (50 baris), sisanya ditambahkan saat digulir / saat klip maju */
 const CHUNK = 50;
 let shownN = 0, hlRe = null;
-const liHtml = (r, i) => `<li data-i="${i}" class="${i===cur?'on':''}"><span class="n">${i+1}</span>${hl(r.text, hlRe)}${r.para ? `<span class="ls">${esc(r.title)}</span>` : ''}${r.ipa ? `<div class="ipa">${esc(r.ipa)}</div>` : ''}</li>`;
+const liHtml = (r, i) => `<li data-i="${i}" class="${i===cur?'on':''}"><span class="n">${i+1}</span>${hl(r.text, hlRe)}${r.para ? `<span class="ls">${esc(r.title)}</span>` : ''}${r.film ? `<span class="ls">🎬 ${esc(r.title)}</span>` : ''}${r.ipa ? `<div class="ipa">${esc(r.ipa)}</div>` : ''}</li>`;
 function render(){
   hlRe = queryRe ? new RegExp(queryRe.source, 'giu') : null;
   shownN = Math.min(results.length, Math.max(CHUNK, cur + 1));
@@ -840,8 +890,9 @@ function onYouTubeIframeAPIReady(){
     // tampilan bersih: tanpa kontrol, keyboard, fullscreen, anotasi, dan video terkait
     playerVars:{playsinline:1, rel:0, modestbranding:1, controls:0, disablekb:1, fs:0, iv_load_policy:3, cc_load_policy:0},
     events:{
-      onReady(){ ytReady = true; if(pending != null){ play(pending); pending = null; } },
+      onReady(){ ytReady = true; if(pending != null){ const p = pending; pending = null; play(p); } },
       onStateChange(e){
+        if(filmOn) return;                                             // sedang memutar film: abaikan YouTube
         const S = YT.PlayerState, sh = $('shield');
         if(e.data === S.PLAYING){
           clipActive = true;                                          // klip benar-benar mulai
@@ -853,7 +904,7 @@ function onYouTubeIframeAPIReady(){
           clipEnded();
         }
       },
-      onError(){ clipActive = true; clipEnded(); }                    // video tak bisa diputar -> lanjut
+      onError(){ if(filmOn) return; clipActive = true; clipEnded(); }                    // video tak bisa diputar -> lanjut
     }
   });
 }
@@ -874,6 +925,63 @@ function clipEnded(){
     advTimer = setTimeout(() => { if(cur === from) play(from + 1); }, GAP_MS);
   }
 }
+
+/* ---------- Pemutar film lokal ---------- */
+const filmEl = $('film');
+let filmOn = false, filmId = '', filmUrl = '', filmEnd = 0, filmReq = 0, filmRaf = 0;
+let playing = null;                                  // klip video yang terakhir diputar
+function stopFilm(){
+  filmReq++; filmOn = false; cancelAnimationFrame(filmRaf);
+  filmEl.pause(); filmEl.hidden = true;
+}
+async function playFilm(r){
+  const tk = ++filmReq, sh = $('shield');
+  filmOn = true; cancelAnimationFrame(filmRaf);
+  if(ytReady){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+  filmEl.pause(); filmEl.hidden = false;
+  sh.classList.add('cover'); sh.classList.remove('show');
+  try{
+    if(filmId !== r.film){
+      const d = await filmGet(r.film);
+      if(tk !== filmReq) return;
+      if(!d || !d.video) throw 0;
+      if(filmUrl) URL.revokeObjectURL(filmUrl);
+      filmId = r.film; filmUrl = URL.createObjectURL(d.video);
+      filmEl.src = filmUrl;
+    }
+    if(filmEl.readyState < 1) await new Promise((ok, no) => {
+      filmEl.addEventListener('loadedmetadata', ok, {once: true});
+      filmEl.addEventListener('error', no, {once: true});
+    });
+    if(tk !== filmReq) return;
+    let geser = 0; try{ geser = +localStorage.getItem('lf:lokal:geser:' + r.title) || 0; }catch(e){}   // koreksi waktu subtitle dari pemutar film
+    filmEl.currentTime = Math.max(0, r.start + geser - PAD_BEFORE);
+    filmEnd = r.end + geser + PAD_AFTER;
+  }catch(e){
+    if(tk !== filmReq) return;
+    filmId = '';
+    $('status').textContent = 'Film tidak bisa dibuka. Tambahkan lagi lewat pemutar film.';
+    clipActive = true; clipEnded(); return;
+  }
+  try{ await filmEl.play(); }
+  catch(e){ if(tk === filmReq){ sh.classList.remove('cover'); sh.classList.add('show'); $('replay').textContent = '▶'; } }   // autoplay ditolak: ketuk untuk memutar
+}
+function filmCheck(){
+  if(!filmOn || !clipActive || (filmEl.currentTime < filmEnd && !filmEl.ended)) return;
+  filmEl.pause();
+  $('shield').classList.add('show'); $('replay').textContent = '▶';
+  clipEnded();
+}
+function filmWatch(){ filmCheck(); if(filmOn && !filmEl.paused) filmRaf = requestAnimationFrame(filmWatch); }
+filmEl.addEventListener('playing', () => {
+  if(!filmOn) return;
+  clipActive = true;
+  $('shield').classList.remove('cover', 'show'); $('replay').textContent = '⏸';
+  cancelAnimationFrame(filmRaf); filmWatch();
+});
+filmEl.addEventListener('pause', () => { if(filmOn){ $('shield').classList.add('show'); $('replay').textContent = '▶'; } });
+filmEl.addEventListener('timeupdate', filmCheck);     // cadangan saat tab tidak terlihat
+filmEl.addEventListener('ended', filmCheck);
 
 /* Mode Baca: tampilkan paragraf lengkap di kartu bacaan, kata yang cocok disorot */
 function rdEmpty(){
@@ -1428,6 +1536,7 @@ function setMode(m){
   const rd = m === 'read', wb = m === 'web';
   clearTimeout(t0); clearTimeout(t1);
   clearTimeout(advTimer); clipActive = false; pending = null;
+  stopFilm(); playing = null;
   if(ytReady){ try{ ytPlayer.pauseVideo(); }catch(e){} }
   $('app').classList.toggle('rd', rd);
   $('app').classList.toggle('wb', wb);
@@ -1481,6 +1590,9 @@ function play(i){
   $('title').textContent = `${r.title} • ${fmt(r.start)}`;
   scrollToCurrent();
 
+  playing = r; pending = null;
+  if(r.film){ playFilm(r); return; }
+  stopFilm();
   const start = Math.max(0, r.start - PAD_BEFORE), end = r.end + PAD_AFTER;
   if(!ytReady){ pending = i; return; }
   ytPlayer.loadVideoById({videoId:r.videoId, startSeconds:start, endSeconds:end});
@@ -1490,7 +1602,14 @@ $('prev').onclick = () => play(cur-1);
 $('next').onclick = () => play(cur+1);
 /* play / pause (tap video atau tombol); jika klip sudah selesai, putar ulang klip itu */
 function toggle(){
-  if(mode === 'read' || !ytReady || cur < 0) return;
+  if(mode === 'read' || cur < 0) return;
+  if(filmOn){
+    if(!filmEl.paused) filmEl.pause();
+    else if(filmEl.currentTime < filmEnd && !filmEl.ended) filmEl.play().catch(() => {});
+    else play(cur);
+    return;
+  }
+  if(!ytReady) return;
   const s = ytPlayer.getPlayerState();
   if(s === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
   else if(s === YT.PlayerState.PAUSED) ytPlayer.playVideo();
@@ -1502,6 +1621,10 @@ $('shield').onclick = toggle;
 setRs(rs);
 try{ const sm = localStorage.getItem('lf:pc-mode'); if(sm === 'read' || sm === 'web') setMode(sm); }catch(e){}
 if(mode !== 'web' && !loaded[mode]) ensureLoaded(mode);
+loadFilms();
+/* film baru ditambahkan / dihapus di tab lain atau lewat tombol kembali */
+addEventListener('pageshow', loadFilms);
+addEventListener('storage', e => { if(e.key === 'lf:films') loadFilms(); });
 </script>
 <script src="lf-mini.js"></script>
 <script src="lf-suara.js" defer></script>
